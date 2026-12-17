@@ -217,6 +217,108 @@ const ScrollableTable = ({ children, minWidth = "480px" }: { children: React.Rea
 
 // ─── Topic Content Components ─────────────────────────────────────────────────
 
+// Phase 2 content-depth upgrade: worked HACCP plan example.
+// Limits below are the well-established values already used elsewhere in
+// DairyHub content (e.g. HTST 72 °C / 15 s). Plants must validate their own
+// critical limits; this is a teaching example, not a regulatory citation.
+const HACCP_HAZARDS: [string, string, string, string][] = [
+  ["Raw milk reception", "Biological: Salmonella, Listeria, E. coli from raw milk", "High — raw milk is the main pathogen entry point", "Supplier approval, chilling, platform tests; controlled later at pasteurisation (CCP-1)"],
+  ["Raw milk reception", "Chemical: antibiotic residues, added neutralisers/preservatives", "High — residues survive pasteurisation", "Platform screening tests, reject positive tankers (oPRP)"],
+  ["Pasteurisation (HTST)", "Biological: survival of vegetative pathogens if time/temperature not met", "High — this is the kill step", "CCP-1: 72 °C for 15 s minimum, flow diversion on deviation"],
+  ["Filling & packing", "Biological: recontamination after pasteurisation", "High — no later kill step", "Hygienic filling, seal integrity checks (CCP-2)"],
+  ["Filling & packing", "Physical: metal/plastic fragments", "Medium", "Metal detection / strainers, packaging inspection (oPRP/CCP as validated)"],
+  ["Cold storage & dispatch", "Biological: growth of surviving/recontaminating organisms", "Medium–High if cold chain breaks", "Chilled storage, temperature monitoring, FEFO dispatch (oPRP)"],
+];
+
+const HACCP_PLAN: [string, string, string, string, string][] = [
+  ["CCP-1 Pasteurisation", "≥72 °C for ≥15 s (HTST); flow diversion valve must divert below set point", "Continuous temperature recording + chart review each shift; phosphatase test negative", "Divert/reprocess affected milk; hold product since last good check; find and fix cause before restart", "Pasteurisation chart, phosphatase result, deviation & corrective-action log"],
+  ["CCP-2 Filling seal integrity", "Complete, leak-free seal on every pack (validated sealer settings)", "Visual + leak/squeeze checks at defined frequency; sealer temperature checks", "Stop filler, hold packs since last good check, rework only if safety assured, otherwise destroy", "Seal-check log, hold/release records"],
+  ["oPRP Raw milk screening", "Antibiotic/neutraliser screen negative; acidity within plant acceptance limit", "Every tanker/compartment tested before unloading", "Reject or segregate positive milk; inform supplier; repeat-offender action", "Platform test register, rejection records"],
+  ["oPRP Cold chain", "Storage/dispatch at plant-validated chilled temperature without break", "Continuous/periodic temperature logs, vehicle checks before loading", "Hold product, assess time–temperature exposure, QA disposition decision", "Cold store & dispatch temperature logs"],
+];
+
+const HACCP_FAQS: [string, string][] = [
+  ["What makes pasteurisation a CCP and chilling only an oPRP?", "Pasteurisation is the step specifically designed to eliminate vegetative pathogens, and no later step will do it — that is the decision-tree test for a CCP. Chilling slows growth but does not eliminate the hazard, so it is managed as an operational prerequisite programme with monitoring."],
+  ["Can I copy these critical limits into my plant HACCP plan?", "Use them as a starting example only. Your food safety team must validate limits for your equipment, product and applicable requirements, and record that validation — an unvalidated copied plan will fail an audit."],
+  ["What records prove the HACCP plan is working?", "Monitoring records (charts, logs), corrective-action records showing product disposition, and verification records (calibration, phosphatase/micro results, internal audit). If it is not recorded, an auditor treats it as not done."],
+];
+
+function HaccpWorkedPlan() {
+  return (
+    <div className="mt-4 space-y-4">
+      <SubHeading palette="red">Worked Example — HACCP Plan for Pasteurised Milk</SubHeading>
+      <p className="text-sm text-gray-700">
+        The tables below turn the seven principles into a plant-ready example.
+        Critical limits shown are the established values used across DairyHub
+        content; every plant must validate its own limits before adoption.
+      </p>
+      <div className="overflow-x-auto rounded-xl border border-red-100">
+        <Table>
+          <TableCaption>Hazard analysis summary</TableCaption>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Process step</TableHead>
+              <TableHead>Significant hazard</TableHead>
+              <TableHead>Risk</TableHead>
+              <TableHead>Control measure</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {HACCP_HAZARDS.map((row) => (
+              <TableRow key={row[0] + row[1]}>
+                {row.map((cell, i) => (
+                  <TableCell key={i} className="text-xs align-top">{cell}</TableCell>
+                ))}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+      <div className="overflow-x-auto rounded-xl border border-red-100">
+        <Table>
+          <TableCaption>HACCP plan — CCPs, monitoring, corrective action and records</TableCaption>
+          <TableHeader>
+            <TableRow>
+              <TableHead>CCP / oPRP</TableHead>
+              <TableHead>Critical limit</TableHead>
+              <TableHead>Monitoring</TableHead>
+              <TableHead>Corrective action</TableHead>
+              <TableHead>Records</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {HACCP_PLAN.map((row) => (
+              <TableRow key={row[0]}>
+                {row.map((cell, i) => (
+                  <TableCell key={i} className="text-xs align-top">{cell}</TableCell>
+                ))}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+      <InfoCard title="Verification (Principle 6) for this plan" palette="red">
+        <p className="text-sm text-gray-700">
+          Daily: chart and log review by QA. Weekly/monthly: phosphatase and
+          microbiological verification, thermometer and flow-diversion
+          calibration checks. Quarterly: internal HACCP audit and review of
+          deviations, complaints and supplier performance. Revalidate whenever
+          equipment, product or process changes.
+        </p>
+      </InfoCard>
+      <div className="space-y-2">
+        <p className="text-sm font-bold text-gray-800">Frequently Asked Questions</p>
+        {HACCP_FAQS.map(([q, a]) => (
+          <div key={q} className="rounded-lg bg-red-50 p-3">
+            <p className="text-sm font-semibold text-gray-800">{q}</p>
+            <p className="mt-1 text-sm text-gray-700">{a}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 const topicComponents = {
   intro: function Content({ content }: { content: any }) {
     return (
@@ -506,6 +608,7 @@ const topicComponents = {
     );
   },
 
+
   haccp: function Content({ content }: { content: any }) {
     const c = content.haccp;
     return (
@@ -530,6 +633,7 @@ const topicComponents = {
             </div>
           ))}
         </div>
+        <HaccpWorkedPlan />
       </SectionCard>
     );
   },

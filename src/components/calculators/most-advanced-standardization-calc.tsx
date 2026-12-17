@@ -1372,6 +1372,7 @@ Generated via DairyHub Advanced Standardization Engine`;
                   {[
                     { label: "Plant (0.20F+0.29)", a: 0.20, b: 0.29 },
                     { label: "Richmond (0.21F+0.36)", a: 0.21, b: 0.36 },
+                    { label: "Modified / Pricing (0.25F+0.72)", a: 0.25, b: 0.72 },
                     { label: "ISI (0.25F+0.44)", a: 0.25, b: 0.44 },
                     { label: "Pb/Hr (0.22F+0.32)", a: 0.22, b: 0.32 }
                   ].map((item) => (

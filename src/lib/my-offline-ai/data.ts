@@ -9,7 +9,8 @@ export const milkStandards = {
 
 export const snfFormulas: Record<string, { name: string; formulaText: string; calc: (clr: number, fat: number, c?: number) => number; inverse: (snf: number, fat: number, c?: number) => number }> = {
     'isi': { name: 'ISI / BIS (Official)', formulaText: 'SNF % = (CLR/4) + (0.25 * Fat) + 0.44', calc: (clr, fat) => (clr / 4) + (0.25 * fat) + 0.44, inverse: (snf, fat) => (snf - (0.25 * fat) - 0.44) * 4 },
-    'richmond': { name: 'Richmond’s Formula', formulaText: 'SNF % = (CLR/4) + (0.21 * Fat) + 0.36', calc: (clr, fat) => (clr / 4) + (0.21 * fat) + 0.36, inverse: (snf, fat) => (snf - (0.21 * fat) - 0.36) * 4 },
+    'richmond': { name: 'Richmond (0.21F + 0.36)', formulaText: 'SNF % = (CLR/4) + (0.21 * Fat) + 0.36', calc: (clr, fat) => (clr / 4) + (0.21 * fat) + 0.36, inverse: (snf, fat) => (snf - (0.21 * fat) - 0.36) * 4 },
+    'modified_pricing': { name: 'Modified / Pricing (0.25F + 0.72)', formulaText: 'SNF % = (CLR/4) + (0.25 * Fat) + 0.72', calc: (clr, fat) => (clr / 4) + (0.25 * fat) + 0.72, inverse: (snf, fat) => (snf - (0.25 * fat) - 0.72) * 4 },
     'new_formula': { name: 'New Formula', formulaText: 'SNF % = (CLR/4) + (0.21 * Fat) + 0.29', calc: (clr, fat) => (clr / 4) + (0.21 * fat) + 0.29, inverse: (snf, fat) => (snf - (0.21 * fat) - 0.29) * 4 },
     'special_variation': { name: 'Special Variation (0.20 * Fat)', formulaText: 'SNF % = (CLR/4) + (0.20 * Fat) + 0.29', calc: (clr, fat) => (clr / 4) + (0.20 * fat) + 0.29, inverse: (snf, fat) => (snf - (0.20 * fat) - 0.29) * 4 },
     'cooperative': { name: 'Modified ISI / Cooperative', formulaText: 'SNF % = (CLR/4) + (0.25 * Fat) + 0.14', calc: (clr, fat) => (clr / 4) + (0.25 * fat) + 0.14, inverse: (snf, fat) => (snf - (0.25 * fat) - 0.14) * 4 },

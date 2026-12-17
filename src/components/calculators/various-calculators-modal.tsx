@@ -25,10 +25,11 @@ import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 // Make sure component imports exist in your actual file
 import { componentProps } from "@/lib/data";
-import { getSnf } from "@/lib/utils";
+import { SnfFormulaSelector, SnfFormulaComparison, SNF_FORMULA_OPTIONS, formatSnfPercent, useSnfFormula } from "@/components/snf-formula-selector";
 import { cn } from "@/lib/utils"; 
 import { CheckCircle, XCircle, Beaker, Thermometer, Weight, Percent, Calculator, FlaskConical, ArrowLeft, Dna, Atom, Droplet, DollarSign, ShieldCheck, Search, Factory, Info, TrendingDown, TrendingUp, FlaskRound as Flask, AlertCircle, Sparkles, ChevronDown, FileText, Gauge, Snowflake, TestTube2, CircleDollarSign, Scale, Pipette, Video, Fuel, Layers, Flame, FunctionSquare, Waves } from "lucide-react";  
 import { triggerVideoTutorial } from "@/components/tutorial-videos-modal";
+import { LabCalcGuides, type LabGuideKey } from "./lab-calc-guides";
 import { useToast } from "@/hooks/use-toast";
 
 import { QRCodeSVG } from "qrcode.react"; // Ensure you run: npm install qrcode.react
@@ -187,6 +188,17 @@ const labVideoMap: Record<string, string> = {
   'qa-gmp-formats': 'platform-test',
 };
 
+
+// Phase 2: explanation guides shown below the relevant calculator.
+const labGuideMap: Record<string, LabGuideKey[]> = {
+  pricing: ["fat", "snf"],
+  acidity: ["acidity"],
+  "protein-casein": ["protein-casein"],
+  cream: ["fat", "snf"],
+  gravimetric: ["moisture", "ash", "fat"],
+  formulas: ["lactose", "specific-gravity", "freezing-point", "snf"],
+};
+
 export function VariousCalculatorsModal({
   isOpen,
   setIsOpen,
@@ -240,6 +252,7 @@ export function VariousCalculatorsModal({
                 <ScrollArea className="h-full mt-4 pr-4 w-full min-w-0">
                     <div className="p-4 sm:p-0 px-1 w-full min-w-0">
                       <ActiveCalculatorComponent />
+                      <LabCalcGuides keys={labGuideMap[activeCalculator] ?? []} />
                     </div>
                 </ScrollArea>
             </>
@@ -3160,6 +3173,7 @@ function TwoAxisPricingCalc() {
         fatRate: '300',
         snfRate: '200'
     });
+    const [snfFormula, setSnfFormula] = useSnfFormula("modified_pricing", "two-axis-pricing");
     const [showSteps, setShowSteps] = useState(false);
     const [isCalculating, setIsCalculating] = useState(false);
 
@@ -3178,7 +3192,7 @@ function TwoAxisPricingCalc() {
             return null;
         }
 
-        const snf = getSnf(fat, clr);
+        const snf = SNF_FORMULA_OPTIONS[snfFormula].calc(clr, fat);
         
         // Two-axis pricing formula
         const pricePerKg = ((fat / 100) * fatRate) + ((snf / 100) * snfRate);
@@ -3217,7 +3231,7 @@ function TwoAxisPricingCalc() {
         const snfContribution = (snf / 100) * snfRate;
         
         return {
-            snf: snf.toFixed(2),
+            snf: formatSnfPercent(snf),
             pricePerKg: pricePerKg.toFixed(2),
             pricePerLitre: pricePerLitre.toFixed(2),
             milkType,
@@ -3227,7 +3241,7 @@ function TwoAxisPricingCalc() {
             fatContribution: fatContribution.toFixed(2),
             snfContribution: snfContribution.toFixed(2)
         };
-    }, [inputs]);
+    }, [inputs, snfFormula]);
 
     const calculate = () => {
         if (!results) {
@@ -3342,7 +3356,10 @@ function TwoAxisPricingCalc() {
                     </div>
                 </div>
                 
-                <Button 
+                                <SnfFormulaSelector value={snfFormula} onChange={setSnfFormula} />
+                <SnfFormulaComparison clr={parseFloat(inputs.clr) || 0} fat={parseFloat(inputs.fatPercent) || 0} selected={snfFormula} />
+
+<Button 
                     onClick={calculate} 
                     className="w-full h-14 text-lg font-semibold bg-gradient-to-r from-emerald-600 to-green-700 hover:from-emerald-700 hover:to-green-800 shadow-lg"
                     disabled={isCalculating || !results}
@@ -3395,6 +3412,7 @@ function TwoAxisPricingCalc() {
                                     <div>
                                         <span className="text-gray-600">Calculated SNF:</span>
                                         <span className="font-bold text-gray-900 ml-2">{results.snf}%</span>
+                                        <span className="text-xs text-gray-500 ml-1">({SNF_FORMULA_OPTIONS[snfFormula].label})</span>
                                     </div>
                                     <div>
                                         <span className="text-gray-600">Milk Type:</span>
@@ -3436,7 +3454,7 @@ function TwoAxisPricingCalc() {
                                     
                                     <div className="space-y-2 pl-4 border-l-4 border-purple-400">
                                         <div className="text-gray-600"><strong>Step 1: Calculate SNF</strong></div>
-                                        <div className="text-xs text-gray-500">Formula: SNF = (CLR/4) + 0.2F + 0.14</div>
+                                        <div className="text-xs text-gray-500">Formula: {SNF_FORMULA_OPTIONS[snfFormula].formulaText}</div>
                                         <div>SNF = <span className="text-purple-600 font-bold">{results.snf}%</span></div>
                                     </div>
                                     
@@ -3497,6 +3515,7 @@ function PointBasedPricingCalc() {
         ratePerFat: '7.0',
         ratePerClr: '3.0'
     });
+    const [snfFormula, setSnfFormula] = useSnfFormula("modified_pricing", "point-based-pricing");
     const [showSteps, setShowSteps] = useState(false);
     const [isCalculating, setIsCalculating] = useState(false);
 
@@ -3515,7 +3534,7 @@ function PointBasedPricingCalc() {
             return null;
         }
 
-        const snf = getSnf(fat, clr);
+        const snf = SNF_FORMULA_OPTIONS[snfFormula].calc(clr, fat);
         
         // Point-based calculation
         const pricePerLitre = (fat * ratePerFat) + (clr * ratePerClr);
@@ -3553,7 +3572,7 @@ function PointBasedPricingCalc() {
         const clrPoints = clr * ratePerClr;
 
         return {
-            snf: snf.toFixed(2),
+            snf: formatSnfPercent(snf),
             pricePerLitre: pricePerLitre.toFixed(2),
             pricePerKg: pricePerKg.toFixed(2),
             milkType,
@@ -3563,7 +3582,7 @@ function PointBasedPricingCalc() {
             fatPoints: fatPoints.toFixed(2),
             clrPoints: clrPoints.toFixed(2)
         };
-    }, [inputs]);
+    }, [inputs, snfFormula]);
 
     const calculate = () => {
         if (!results) {
@@ -3671,6 +3690,9 @@ function PointBasedPricingCalc() {
                     </div>
                 </div>
 
+                <SnfFormulaSelector value={snfFormula} onChange={setSnfFormula} />
+                <SnfFormulaComparison clr={parseFloat(inputs.clr) || 0} fat={parseFloat(inputs.fatPercent) || 0} selected={snfFormula} />
+
                 <div className="bg-cyan-50 border-2 border-cyan-300 rounded-lg p-4">
                     <div className="flex items-start gap-2">
                         <Info size={20} className="text-cyan-600 flex-shrink-0 mt-0.5" />
@@ -3733,6 +3755,7 @@ function PointBasedPricingCalc() {
                                     <div>
                                         <span className="text-gray-600">Calculated SNF:</span>
                                         <span className="font-bold text-gray-900 ml-2">{results.snf}%</span>
+                                        <span className="text-xs text-gray-500 ml-1">({SNF_FORMULA_OPTIONS[snfFormula].label})</span>
                                     </div>
                                     <div>
                                         <span className="text-gray-600">Milk Type:</span>
@@ -3774,7 +3797,7 @@ function PointBasedPricingCalc() {
                                     
                                     <div className="space-y-2 pl-4 border-l-4 border-purple-400">
                                         <div className="text-gray-600"><strong>Step 1: Calculate SNF (Reference)</strong></div>
-                                        <div className="text-xs text-gray-500">Formula: SNF = (CLR/4) + 0.2F + 0.14</div>
+                                        <div className="text-xs text-gray-500">Formula: {SNF_FORMULA_OPTIONS[snfFormula].formulaText}</div>
                                         <div>SNF = <span className="text-purple-600 font-bold">{results.snf}%</span></div>
                                         <div className="text-xs text-gray-500 mt-1">Note: SNF is for quality reference only</div>
                                     </div>

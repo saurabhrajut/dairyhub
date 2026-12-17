@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { SnfFormulaSelector, SnfFormulaComparison, SNF_FORMULA_OPTIONS, formatSnfPercent, useSnfFormula } from "@/components/snf-formula-selector";
 
 interface ToolsHubProps {
   onOpenModal: (modalId: string) => void;
@@ -31,8 +32,9 @@ export function ToolsHub({ onOpenModal }: ToolsHubProps) {
   // 1. SNF & TS Calculator State
   const [clrInput, setClrInput] = useState<string>("28");
   const [fatInput, setFatInput] = useState<string>("4.5");
-  const [snfResult, setSnfResult] = useState<number | null>(7.91);
-  const [tsResult, setTsResult] = useState<number | null>(12.41);
+  const [snfFormula, setSnfFormula] = useSnfFormula("richmond", "tools-hub-snf");
+  const [snfResult, setSnfResult] = useState<number | null>(8.31);
+  const [tsResult, setTsResult] = useState<number | null>(12.81);
 
   // 2. CLR Temperature Correction State
   const [obsClr, setObsClr] = useState<string>("28");
@@ -54,9 +56,9 @@ export function ToolsHub({ onOpenModal }: ToolsHubProps) {
     const clr = parseFloat(clrInput);
     const fat = parseFloat(fatInput);
     if (!isNaN(clr) && !isNaN(fat)) {
-      const snf = clr / 4 + 0.2 * fat + 0.36;
+      const snf = SNF_FORMULA_OPTIONS[snfFormula].calc(clr, fat);
       const ts = fat + snf;
-      setSnfResult(parseFloat(snf.toFixed(2)));
+      setSnfResult(parseFloat(formatSnfPercent(snf)));
       setTsResult(parseFloat(ts.toFixed(2)));
     }
   };
@@ -279,7 +281,7 @@ export function ToolsHub({ onOpenModal }: ToolsHubProps) {
                 1. Milk SNF % & Total Solids (TS) Tool
               </span>
               <Badge variant="outline" className="text-[10px] bg-white border-blue-200 text-blue-700 font-bold">
-                ISI Formula
+                Both SNF Formulas
               </Badge>
             </CardTitle>
           </CardHeader>
@@ -308,6 +310,21 @@ export function ToolsHub({ onOpenModal }: ToolsHubProps) {
                 />
               </div>
             </div>
+
+            <SnfFormulaSelector
+              value={snfFormula}
+              onChange={(key) => {
+                setSnfFormula(key);
+                const clr = parseFloat(clrInput);
+                const fat = parseFloat(fatInput);
+                if (!isNaN(clr) && !isNaN(fat)) {
+                  const snf = SNF_FORMULA_OPTIONS[key].calc(clr, fat);
+                  setSnfResult(parseFloat(formatSnfPercent(snf)));
+                  setTsResult(parseFloat(formatSnfPercent(fat + snf)));
+                }
+              }}
+            />
+            <SnfFormulaComparison clr={parseFloat(clrInput) || 0} fat={parseFloat(fatInput) || 0} selected={snfFormula} />
 
             <Button
               onClick={handleCalcSnf}
