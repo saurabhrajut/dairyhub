@@ -17,6 +17,7 @@ import { useLanguage } from "@/context/language-context";
 import { adulterationContent } from "@/lib/content/adulteration-content";
 import { cn } from "@/lib/utils";
 import { LearningCheck } from "@/components/learning-check";
+import { AdulterationFlowDiagram } from "@/components/dairy-diagrams";
 
 type AdulterationCategory = 'platform-tests' | 'preservatives' | 'adulterants';
 
@@ -149,6 +150,7 @@ export function AdulterationModal({
                 </div>
 
                 {/* Accordion */}
+<AdulterationFlowDiagram />
                 <Accordion type="single" collapsible className="w-full space-y-3">
                   {selectedCategory.data.map((item: any) => (
                     <AccordionItem

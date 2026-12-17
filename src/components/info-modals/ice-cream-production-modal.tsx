@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import { IceCreamOverrunDiagram } from "@/components/dairy-diagrams";
 import {
   Dialog,
   DialogContent,
@@ -229,6 +230,7 @@ export function IceCreamProductionModal({ isOpen, setIsOpen }: { isOpen: boolean
             <ScrollArea className="flex-1 mt-4 sm:pr-4">
               <div className="p-4 pt-0 sm:p-0 prose prose-sm max-w-none break-words">
                 <ActiveComponent content={content} />
+{activeTopic === "process" && <IceCreamOverrunDiagram />}
               </div>
             </ScrollArea>
           </div>

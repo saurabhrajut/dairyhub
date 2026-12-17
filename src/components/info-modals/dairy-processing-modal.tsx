@@ -37,7 +37,7 @@ import {
 import { useLanguage } from "@/context/language-context";
 
 import { pasteurizationContent } from "@/lib/content/dairy-processing/pasteurization";
-import { HtstFlowDiagram } from "@/components/dairy-diagrams";
+import { HtstFlowDiagram, PearsonSquareDiagram, SeparatorDiagram, HomogenizerDiagram, RefrigerationCycleDiagram, ButterPhaseDiagram, SprayDryerDiagram } from "@/components/dairy-diagrams";
 import { standardizationContent } from "@/lib/content/dairy-processing/standardization";
 import { separationContent } from "@/lib/content/dairy-processing/separation";
 import { clarificationContent } from "@/lib/content/dairy-processing/clarification";
@@ -461,6 +461,12 @@ export function DairyProcessingModal({
                     <div className="p-3 sm:p-6 max-w-5xl mx-auto w-full pb-10">
                       <div className="bg-white rounded-xl sm:rounded-2xl shadow-sm border border-gray-200 p-4 sm:p-6 dairy-content">
                         {activeTopic === "pasteurization" && <HtstFlowDiagram />}
+                        {activeTopic === "standardization" && <PearsonSquareDiagram />}
+                        {activeTopic === "separation" && <SeparatorDiagram />}
+                        {activeTopic === "homogenization" && <HomogenizerDiagram />}
+                        {activeTopic === "refrigeration" && <RefrigerationCycleDiagram />}
+                        {activeTopic === "churning" && <ButterPhaseDiagram />}
+                        {activeTopic === "spray-drying" && <SprayDryerDiagram />}
                         <div dangerouslySetInnerHTML={{ __html: processTablesForMobile(selectedContent.content) }} />
                       </div>
                     </div>
@@ -482,6 +488,12 @@ export function DairyProcessingModal({
                 <div className="p-3 sm:p-6 max-w-5xl mx-auto w-full pb-10">
                   <div className="bg-white rounded-xl sm:rounded-2xl shadow-sm border border-gray-200 p-4 sm:p-6 dairy-content">
                     {activeTopic === "pasteurization" && <HtstFlowDiagram />}
+                        {activeTopic === "standardization" && <PearsonSquareDiagram />}
+                        {activeTopic === "separation" && <SeparatorDiagram />}
+                        {activeTopic === "homogenization" && <HomogenizerDiagram />}
+                        {activeTopic === "refrigeration" && <RefrigerationCycleDiagram />}
+                        {activeTopic === "churning" && <ButterPhaseDiagram />}
+                        {activeTopic === "spray-drying" && <SprayDryerDiagram />}
                         <div dangerouslySetInnerHTML={{ __html: processTablesForMobile(selectedContent.content) }} />
                   </div>
                 </div>

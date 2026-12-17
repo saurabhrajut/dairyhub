@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/context/language-context";
 import { paneerProcessingContent } from "@/lib/content/paneer-processing-modal-content";
+import { PaneerFlowDiagram } from "@/components/dairy-diagrams";
 
 const Section = ({ title, children }: { title: string, children: React.ReactNode }) => (
     <section className="mb-8">
@@ -198,6 +199,7 @@ export function PaneerProcessingModal({
                 <ScrollArea className="flex-1 mt-4 sm:pr-4">
                     <div className="p-4 pt-0 sm:p-0">
                         <ActiveComponent content={content} content_en={paneerProcessingContent.en} content_hi={paneerProcessingContent.hi} />
+{activeTopic === "process" && <PaneerFlowDiagram />}
                     </div>
                 </ScrollArea>
             </div>
