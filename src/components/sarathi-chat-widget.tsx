@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
+import { BoldText } from "@/components/bold-text";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -1303,7 +1304,7 @@ function ChatInterface({ isOpen, onClose, activeMode, setActiveMode }: { isOpen:
                                       ? "bg-gradient-to-br from-indigo-600 to-purple-600 text-white ml-auto rounded-tr-none" 
                                       : "bg-white border border-slate-200/80 text-slate-800 mr-auto rounded-tl-none shadow-slate-100"
                                 )}>
-                                    <span className="whitespace-pre-wrap leading-relaxed">{msg.text}</span>
+                                    <span className="whitespace-pre-wrap leading-relaxed"><BoldText text={msg.text} /></span>
                                     <span className="text-[8px] opacity-70 mt-1 text-right block self-end">{msg.timestamp}</span>
                                 </div>
                             )}

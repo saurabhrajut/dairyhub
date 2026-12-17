@@ -138,8 +138,16 @@ export default function Home() {
             >
               Terms of Service
             </a>
+            <a
+              href="https://play.google.com/store/apps/details?id=in.co.dairyhub"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-blue-600 hover:underline transition-colors px-4 py-2 rounded-lg hover:bg-white/50"
+            >
+              Get the Android App
+            </a>
           </div>
-          <p className="mt-4 text-xs text-gray-400">© 2025 Dairy Hub. All rights reserved.</p>
+          <p className="mt-4 text-xs text-gray-400">© {new Date().getFullYear()} Dairy Hub. All rights reserved.</p>
         </footer>
       </div>
 

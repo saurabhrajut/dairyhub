@@ -200,7 +200,7 @@ export function StandardizationIIModal({ isOpen, setIsOpen }: { isOpen: boolean;
                 variant="outline"
                 size="sm"
                 onClick={() => triggerVideoTutorial(std2VideoMap[activeCalculator] || 'std2-batch')}
-                className="shrink-0 text-[11px] sm:text-xs font-semibold text-blue-600 hover:text-blue-800 bg-blue-50 border-blue-200 gap-1 rounded-full px-2 sm:px-3 h-7 sm:h-8"
+                className="hidden shrink-0 text-[11px] sm:text-xs font-semibold text-blue-600 hover:text-blue-800 bg-blue-50 border-blue-200 gap-1 rounded-full px-2 sm:px-3 h-7 sm:h-8"
               >
                 <Video className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-blue-600" /> <span className="hidden sm:inline">Watch Video</span> 📺
               </Button>

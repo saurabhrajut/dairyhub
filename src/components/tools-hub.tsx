@@ -180,6 +180,35 @@ export function ToolsHub({ onOpenModal }: ToolsHubProps) {
         </Button>
       </div>
 
+      {/* FEATURED: Advanced Standardization (Standardization II) */}
+      <div className="p-4 bg-gradient-to-r from-fuchsia-600 via-pink-600 to-purple-700 text-white rounded-2xl shadow-lg border border-fuchsia-400/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-white shrink-0 shadow-inner">
+            <Calculator className="w-7 h-7 text-white" />
+          </div>
+          <div>
+            <span className="inline-flex items-center gap-1 bg-amber-400 text-slate-950 font-extrabold text-[10px] px-2 py-0.5 rounded-full uppercase tracking-wider mb-1">
+              Advanced Dairy Calculator
+            </span>
+            <h3 className="font-extrabold text-base text-white leading-tight">
+              Advanced Standardization (Multi-Stream Blending)
+            </h3>
+            <p className="text-xs text-fuchsia-100 mt-0.5">
+              Multi-stream milk, cream, skim milk, SMP & water blending with batch economics and QA certificate export.
+            </p>
+          </div>
+        </div>
+
+        <Button
+          onClick={() => onOpenModal("std2")}
+          className="bg-white hover:bg-fuchsia-50 text-purple-900 font-extrabold text-xs px-5 py-2.5 rounded-xl shrink-0 shadow-md flex items-center gap-1.5 transition-transform active:scale-95 border border-white/40"
+        >
+          <Calculator className="w-4 h-4 text-purple-600" />
+          Open Advanced Standardization
+          <ChevronRight className="w-4 h-4 text-purple-600" />
+        </Button>
+      </div>
+
       {/* FEATURED: Dairy & Food Professional Job Launchpad Card */}
       <div className="p-4 bg-gradient-to-r from-emerald-700 via-teal-800 to-indigo-900 text-white rounded-2xl shadow-lg border border-emerald-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">

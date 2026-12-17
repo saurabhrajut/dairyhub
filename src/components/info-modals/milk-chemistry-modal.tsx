@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
+import { BoldText, boldMarkersToHtml } from "@/components/bold-text";
 import {
   Dialog,
   DialogContent,
@@ -94,13 +95,13 @@ const P = ({
       <p
         className={`text-sm leading-6 text-slate-700 ${className}`}
         style={style}
-        dangerouslySetInnerHTML={dangerouslySetInnerHTML}
+        dangerouslySetInnerHTML={{ __html: boldMarkersToHtml(dangerouslySetInnerHTML.__html) }}
       />
     );
   }
   return (
     <p className={`text-sm leading-6 text-slate-700 ${className}`} style={style}>
-      {children}
+      {typeof children === "string" ? <BoldText text={children} /> : children}
     </p>
   );
 };
@@ -989,7 +990,7 @@ export function MilkChemistryModal({
                 <LayoutGrid className="w-3 h-3 shrink-0" /> {totalTopics} {lbl.topics}
               </span>
               <span className="inline-flex items-center gap-1 bg-white/10 text-white text-[10px] sm:text-xs px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border border-white/20">
-                <Droplet className="w-3 h-3 shrink-0" /> 3 {lbl.modules}
+                <Droplet className="w-3 h-3 shrink-0" /> {TOPIC_GROUPS.length} {lbl.modules}
               </span>
               <span className="inline-flex items-center gap-1 bg-teal-500/30 text-teal-200 text-[10px] sm:text-xs px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border border-teal-500/40">
                 <Beaker className="w-3 h-3 shrink-0" /> {lbl.langPill}

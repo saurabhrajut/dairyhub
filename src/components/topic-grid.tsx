@@ -144,6 +144,44 @@ const topics: Topic[] = [
   { id: 'about-us', title: 'About Us', description: 'Our Mission & Vision', category: 'production', icon: Users, modal: AboutUsModal, isPro: false, color: 'from-slate-500 via-gray-500 to-stone-600', iconColor: 'text-white' },
 ];
 
+
+// Search keywords/synonyms per topic so homepage search finds topics,
+// calculators and tests by the words users actually type (fat, paneer,
+// milawat, HTST...) instead of only matching category tile names.
+const topicSearchKeywords: Record<string, string> = {
+  'test-series': 'exam mock test series mcq practice question paper gate nta interview',
+  'industry': 'dairy industry cooperative operation flood market economics scheme policy statistics milk production procurement payment',
+  'fssai-standards': 'fssai standard limit regulation paneer chhena cheese butter ghee khoa ice cream milk powder infant food labelling',
+  'quality-concept': 'quality haccp iso gmp ghp fsms six sigma kaizen 5s spc tqm pdca capa traceability recall audit',
+  'microbiology': 'microbiology bacteria pathogen spoilage starter culture probiotic spc plate count tntc tftc coliform yeast mold biofilm phage',
+  'audits': 'audit internal external fssai schedule inspection checklist nonconformance',
+  'validation-verification': 'validation verification food safety assurance qualification',
+  'expert-support': 'expert support advice help consultant question',
+  'calibration': 'calibration pipette burette balance thermometer glassware instrument accuracy',
+  'lab-equipments': 'lab equipment instrument gerber butyrometer lactometer centrifuge colony counter microscope hplc',
+  'milk-chemistry': 'milk chemistry composition fat snf protein casein whey lactose mineral vitamin enzyme ph acidity',
+  'lab-calculations': 'lab calculation calculator fat snf clr lactometer richmond acidity protein casein lactose ash moisture specific gravity freezing point gerber butyrometer titration',
+  'production-calculations': 'production calculation calculator yield recovery mass balance loss utility boiler steam refrigeration ammonia compressed air costing economics paneer cheese ghee butter',
+  'adulteration': 'adulteration milawat urea detergent neutralizer preservative antibiotic rapid test detection fake milk',
+  'solutions-prep': 'solution preparation reagent normality molarity dilution naoh acid buffer calculator',
+  'compositional-analysis': 'compositional analysis ghee rm value polenske baudouin paneer cheese butter milk powder moisture fat protein ash',
+  'food-testing': 'food testing sop cereal oil spice honey tea coffee meat fruit vegetable contaminant nutrition sensory shelf life',
+  'water-testing': 'water testing wtp bod cod tds hardness alkalinity chlorine effluent',
+  'packaging-testing': 'packaging testing film laminate seal strength migration material',
+  'chromatography': 'chromatography hplc gc gc-ms lc-ms ic tlc method',
+  'std1': 'standardization standardisation pearson square blending fat snf cream skim milk smp water batch calculator',
+  'std2': 'advanced standardization standardisation multi stream blending pearson fat snf cream skim smp water economics calculator',
+  'processing': 'dairy processing pasteurization pasturisation htst ltlt uht homogenization separation clarification evaporation spray drying membrane chilling',
+  'milk-handling': 'milk handling reception chilling storage preservation transport tanker raw milk',
+  'products-processing': 'products processing paneer chhena cheese butter ghee dahi yoghurt curd ice cream khoa condensed milk powder flavoured fermented whey sweets cream',
+  'cip-process': 'cip cleaning in place caustic lye naoh acid sanitizer dosing concentration',
+  'etp': 'etp effluent wastewater treatment bod cod uasb activated sludge mbr cpcb',
+  'pest-control': 'pest control insect rodent fumigation prevention',
+  'about-us': 'about dairyhub mission founder contact',
+};
+
+const popularSearches = ['SNF', 'Paneer', 'HTST', 'Milawat', 'FSSAI', 'Exam'];
+
 const ToolsHub = dynamic(() => import("./tools-hub").then(m => ({ default: m.ToolsHub })), { ssr: false });
 const BookmarksWorkspace = dynamic(() => import("./bookmarks-workspace").then(m => ({ default: m.BookmarksWorkspace })), { ssr: false });
 
@@ -160,13 +198,18 @@ export function TopicGrid({ activeTab = "home" }: TopicGridProps) {
   const { isFavorite, toggleFavorite } = useFavorites();
 
   const filteredTopics = topics.filter((topic) => {
-    // Hide Test Series from Home Screen Grid cards - accessible only via Tools Hub
-    if (topic.id === "test-series") {
+    const query = searchTerm.trim().toLowerCase();
+    const isSearching = query.length > 0;
+
+    // Hide Test Series from Home Screen Grid cards - accessible only via Tools Hub.
+    // While searching, surface it so "exam/mock/mcq" searches find the test series.
+    if (topic.id === "test-series" && !isSearching) {
       return false;
     }
 
-    // Hide Standardization I from Main Page (Home) - accessible only via Tools Hub
-    if (topic.id === "std1" && activeTab !== "bookmarks") {
+    // Hide Standardization I from Main Page (Home) - accessible only via Tools Hub.
+    // While searching, surface it so standardization searches find the calculator.
+    if (topic.id === "std1" && activeTab !== "bookmarks" && !isSearching) {
       return false;
     }
 
@@ -187,11 +230,11 @@ export function TopicGrid({ activeTab = "home" }: TopicGridProps) {
       if (!isToolOrCalc) return false;
     }
 
-    const matchesSearch =
-      topic.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      topic.description.toLowerCase().includes(searchTerm.toLowerCase());
-
-    return matchesSearch;
+    if (!isSearching) return true;
+    const haystack = `${topic.title} ${topic.description} ${topic.category} ${topicSearchKeywords[topic.id] ?? ""}`.toLowerCase();
+    // Every typed word must match somewhere (partial matching included),
+    // so "fat test", "paneer" and "milawat" all find relevant topics.
+    return query.split(/\s+/).every((word) => haystack.includes(word));
   });
 
   const openModal = (id: string, isProFeature: boolean) => {
@@ -380,6 +423,28 @@ export function TopicGrid({ activeTab = "home" }: TopicGridProps) {
                 );
               })}
             </div>
+
+            {searchTerm.trim() && filteredTopics.length === 0 && (
+              <div className="max-w-md mx-auto mt-8 text-center bg-white/90 backdrop-blur-sm border border-slate-200/80 shadow-sm rounded-2xl p-6">
+                <Search className="w-8 h-8 text-slate-300 mx-auto mb-2" />
+                <p className="text-sm font-semibold text-slate-700">
+                  No results for &ldquo;{searchTerm.trim()}&rdquo;
+                </p>
+                <p className="text-xs text-slate-500 mt-1">Try one of these popular searches:</p>
+                <div className="flex flex-wrap justify-center gap-2 mt-3">
+                  {popularSearches.map((term) => (
+                    <button
+                      key={term}
+                      type="button"
+                      onClick={() => setSearchTerm(term)}
+                      className="text-xs font-semibold px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition-colors"
+                    >
+                      {term}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </>
         )}
 
