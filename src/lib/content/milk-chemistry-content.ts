@@ -1,7 +1,7 @@
 export const milkChemistryContent = {
   hi: {
       mainTitle: "Advanced Dairy Chemistry, Physics & Microbiology (Doodh ka Vishleshnatmak Rasayan Vigyan aur Sookshmjeev Vigyan)",
-      description: "Milk ke molecular structure, thermodynamics, biochemical pathways, reaction kinetics, colloidal science, microbiology, bioactive peptides, thermal processing, fermentation science, quality analysis, aur industrial processing technology ka comprehensive thesis-level deep analysis — covering 18+ major topics with 200+ scientific concepts.",
+      description: "Milk ke molecular structure, thermodynamics, biochemical pathways, reaction kinetics, colloidal science, microbiology, bioactive peptides, thermal processing, fermentation science, quality analysis, aur industrial processing technology ka comprehensive thesis-level deep analysis — covering 9 in-depth topics across 2 modules with 200+ scientific concepts.",
       backToTopics: "Back to Topics",
 
       // ═══════════════════════════════════════════════════
@@ -3992,7 +3992,7 @@ export const milkChemistryContent = {
   en: {
     mainTitle: "Advanced Dairy Chemistry, Physics & Microbiology (Analytical Chemistry and Microbiology of Milk)",
     // ... baaki english ka content
-    description: "A comprehensive thesis-level deep analysis of milk's molecular structure, thermodynamics, biochemical pathways, reaction kinetics, colloidal science, microbiology, bioactive peptides, thermal processing, fermentation science, quality analysis, and industrial processing technology — covering 18+ major topics with 200+ scientific concepts.",
+    description: "A comprehensive thesis-level deep analysis of milk's molecular structure, thermodynamics, biochemical pathways, reaction kinetics, colloidal science, microbiology, bioactive peptides, thermal processing, fermentation science, quality analysis, and industrial processing technology — covering 9 in-depth topics across 2 modules with 200+ scientific concepts.",
     backToTopics: "Back to Topics",
     
     // ═══════════════════════════════════════════════════

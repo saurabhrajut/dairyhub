@@ -1735,7 +1735,7 @@ Generated via DairyHub Advanced Standardization Engine`;
 
               <CardContent className="p-0 w-full min-w-0 max-w-full overflow-hidden">
                 <div className="w-full min-w-0 max-w-full overflow-x-auto touch-pan-x overscroll-x-contain scrollbar-thin">
-                  <table className="min-w-[700px] w-full text-xs font-sans border-collapse">
+                  <table className="min-w-[880px] w-full text-xs font-sans border-collapse">
                     <thead>
                       <tr className="bg-slate-100/90 text-slate-700 border-b border-slate-200 font-extrabold text-[11px] uppercase tracking-wider">
                         <th className="py-2.5 px-2 text-center w-10">S.No</th>
@@ -1802,7 +1802,7 @@ Generated via DairyHub Advanced Standardization Engine`;
                                   type="text"
                                   value={row.name}
                                   onChange={(e) => handleUpdateCell(row.id, "name", e.target.value)}
-                                  className="h-7 text-xs font-bold border-transparent hover:border-slate-300 focus:border-indigo-500 bg-transparent px-1.5 flex-1 min-w-0"
+                                  className="h-7 text-xs font-bold border-transparent hover:border-slate-300 focus:border-indigo-500 bg-transparent px-1.5 flex-1 min-w-[130px]"
                                 />
                                 {isRowLocked ? (
                                   <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-200 text-amber-900 border border-amber-300 shrink-0">
@@ -1877,20 +1877,29 @@ Generated via DairyHub Advanced Standardization Engine`;
                             {row.kgSnf.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                           </td>
 
-                          {/* CLR (Auto Calculated or Editable) */}
+                          {/* CLR — only meaningful for milk; cream/water/powder show n/a */}
                           <td className="py-2 px-2.5 text-right">
-                            <Input
-                              type="number"
-                              step="any"
-                              inputMode="decimal"
-                              value={row.clr}
-                              onFocus={(e) => e.target.select()}
-                              onChange={(e) => {
-                                const val = e.target.value;
-                                handleUpdateCell(row.id, "clr", val === "" ? 0 : parseFloat(val) || 0);
-                              }}
-                              className="h-7 text-xs font-mono font-bold text-right border-slate-200 focus:border-indigo-500 bg-slate-50/80 px-1.5"
-                            />
+                            {row.clr < 0 || row.clr > 60 ? (
+                              <span
+                                className="inline-flex h-7 items-center justify-end px-1.5 text-xs font-mono font-bold text-slate-400"
+                                title="CLR is not applicable for cream, water or powder"
+                              >
+                                n/a
+                              </span>
+                            ) : (
+                              <Input
+                                type="number"
+                                step="any"
+                                inputMode="decimal"
+                                value={row.clr}
+                                onFocus={(e) => e.target.select()}
+                                onChange={(e) => {
+                                  const val = e.target.value;
+                                  handleUpdateCell(row.id, "clr", val === "" ? 0 : parseFloat(val) || 0);
+                                }}
+                                className="h-7 text-xs font-mono font-bold text-right border-slate-200 focus:border-indigo-500 bg-slate-50/80 px-1.5"
+                              />
+                            )}
                           </td>
 
                           {/* Actions */}
