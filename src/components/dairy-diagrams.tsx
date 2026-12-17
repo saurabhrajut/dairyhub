@@ -44,7 +44,7 @@ export function CaseinMicelleDiagram() {
       title="Casein Micelle — Structure"
       caption="κ-casein hairs form a stabilising brush on the surface; calcium phosphate nanoclusters hold αs- and β-casein together inside. Rennin cleaves κ-casein, the brush collapses and micelles aggregate into curd."
     >
-      <svg viewBox="0 0 360 215" className="h-auto w-full max-w-[520px] text-slate-700" role="img" aria-label="Casein micelle diagram">
+      <svg viewBox="0 0 420 215" className="h-auto w-full max-w-[560px] text-slate-700" role="img" aria-label="Casein micelle diagram">
         {hairs}
         <circle cx={160} cy={105} r={64} fill="#e0e7ff" stroke="#6366f1" strokeWidth={2} />
         {clusters.map(([x, y], i) => (

@@ -196,7 +196,7 @@ export function OnboardingTourModal({
       <DialogContent className="max-w-md p-0 overflow-hidden rounded-3xl border border-slate-800 shadow-2xl bg-slate-950 text-white">
         {/* Step Banner */}
         <div className={`p-7 bg-gradient-to-br ${stepData.bgGradient} relative flex flex-col items-center text-center space-y-3`}>
-          <div className="absolute top-4 right-4">
+          <div className="absolute top-4 left-4">
             <Button
               variant="ghost"
               size="sm"
