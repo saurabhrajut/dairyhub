@@ -36,6 +36,7 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/context/language-context";
 import { milkChemistryContent } from "@/lib/content/milk-chemistry-content";
+import { CaseinMicelleDiagram } from "@/components/dairy-diagrams";
 
 // ─────────────────────────────────────────────────────────────────
 // Language-aware UI label helpers
@@ -348,6 +349,7 @@ function ProteinsContent({ content }: { content: any }) {
   return (
     <div className="space-y-5">
       <SectionHead title={d.title} icon={Dna} />
+      <CaseinMicelleDiagram />
       {d.overview && (
         <Card title={d.overview.title} accent="teal">
           <P dangerouslySetInnerHTML={{ __html: d.overview.p1 }} />

@@ -841,6 +841,16 @@ export function FssaiStandardsModal({
               {getDialogDescription()}
             </DialogDescription>
           </DialogHeader>
+          <p className="mx-auto mt-2 max-w-3xl text-center text-[10px] leading-relaxed text-indigo-200/90 sm:text-xs">
+            Source: Food Safety and Standards (Food Products Standards and Food
+            Additives) Regulations, 2011 — Chapter 2, Regulation 2.1 (Dairy
+            Products and Analogues), incl. 2.1.1 General Standards for Milk and
+            Milk Products. Always verify the latest amendment at{" "}
+            <a href="https://fssai.gov.in" target="_blank" rel="noreferrer" className="font-semibold underline">
+              fssai.gov.in
+            </a>{" "}
+            before compliance use. Last reviewed: 17 December 2026.
+          </p>
 
           {/* Stats pills — hidden on mobile to save vertical space */}
           {!activeTopic && (

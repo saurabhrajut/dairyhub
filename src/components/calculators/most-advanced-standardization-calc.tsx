@@ -1120,7 +1120,7 @@ export function MostAdvancedStandardizationCalc() {
     let tsv = "S.No\tComponent / Source\tQTY (L/Kg)\tFat%\tkg fat\tSnf%\tkg snf\tClr\n";
 
     batchSummary.computedRows.forEach((r, idx) => {
-      tsv += `${idx + 1}\t${r.name}\t${r.qty}\t${r.fat}\t${r.kgFat}\t${r.snf}\t${r.kgSnf}\t${r.clr}\n`;
+      tsv += `${idx + 1}\t${r.name}\t${r.qty}\t${r.fat}\t${r.kgFat}\t${r.snf}\t${r.kgSnf}\t${r.clr < 0 || r.clr > 60 ? 'n/a' : r.clr}\n`;
     });
 
     tsv += `Total\tGrand Total\t${batchSummary.totalQty}\t${batchSummary.weightedFat}\t${batchSummary.totalKgFat}\t${batchSummary.weightedSnf}\t${batchSummary.totalKgSnf}\t${batchSummary.weightedClr}\n`;
@@ -1138,7 +1138,7 @@ export function MostAdvancedStandardizationCalc() {
     let csv = "S.No,Component / Source,QTY (L/Kg),Fat%,kg fat,Snf%,kg snf,Clr\n";
 
     batchSummary.computedRows.forEach((r, idx) => {
-      csv += `${idx + 1},"${r.name}",${r.qty},${r.fat},${r.kgFat},${r.snf},${r.kgSnf},${r.clr}\n`;
+      csv += `${idx + 1},"${r.name}",${r.qty},${r.fat},${r.kgFat},${r.snf},${r.kgSnf},${r.clr < 0 || r.clr > 60 ? 'n/a' : r.clr}\n`;
     });
 
     csv += `Total,"Grand Total",${batchSummary.totalQty},${batchSummary.weightedFat},${batchSummary.totalKgFat},${batchSummary.weightedSnf},${batchSummary.totalKgSnf},${batchSummary.weightedClr}\n`;
@@ -1172,7 +1172,7 @@ ${batchSummary.computedRows
   .filter((r) => r.qty > 0)
   .map(
     (r, i) =>
-      `• ${i + 1}. *${r.name}*: ${r.qty.toLocaleString()} L/kg | Fat: ${r.fat}% (${r.kgFat} kg) | SNF: ${r.snf}% (${r.kgSnf} kg) | CLR: ${r.clr}`
+      `• ${i + 1}. *${r.name}*: ${r.qty.toLocaleString()} L/kg | Fat: ${r.fat}% (${r.kgFat} kg) | SNF: ${r.snf}% (${r.kgSnf} kg) | CLR: ${r.clr < 0 || r.clr > 60 ? 'n/a (not applicable for cream/water/powder)' : r.clr}`
   )
   .join("\n")}
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -2055,7 +2055,7 @@ Generated via DairyHub Advanced Standardization Engine`;
                   <div className="flex items-center justify-between pt-1 border-t border-slate-100 text-[11px] font-mono">
                     <span className="text-amber-800">Kg Fat: <strong>{row.kgFat} kg</strong></span>
                     <span className="text-blue-800">Kg SNF: <strong>{row.kgSnf} kg</strong></span>
-                    <span className="text-emerald-700">CLR: <strong>{row.clr}</strong></span>
+                    <span className="text-emerald-700">CLR: <strong>{row.clr < 0 || row.clr > 60 ? "n/a" : row.clr}</strong></span>
                   </div>
                 </div>
               );
@@ -2583,13 +2583,15 @@ Generated via DairyHub Advanced Standardization Engine`;
                   </div>
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-1">
-                  <h4 className="font-extrabold text-emerald-950 text-xs flex items-center gap-2">
-                    <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+                <div className={`p-3.5 rounded-2xl border space-y-1 ${batchSummary.isBatchPerfect ? "bg-emerald-50 border-emerald-200" : "bg-amber-50 border-amber-300"}`}>
+                  <h4 className={`font-extrabold text-xs flex items-center gap-2 ${batchSummary.isBatchPerfect ? "text-emerald-950" : "text-amber-950"}`}>
+                    <CheckCircle2 className={`w-5 h-5 ${batchSummary.isBatchPerfect ? "text-emerald-600" : "text-amber-600"}`} />
                     Quality Assurance (QA) Batch Release Certification
                   </h4>
-                  <p className="text-emerald-800 leading-relaxed text-[11px] pl-7">
-                    Batch composition strictly conforms to FSSAI standards. No fat or SNF legal non-compliance detected. Ready for HTST Pasteurization (72°C / 15 sec) or UHT processing.
+                  <p className={`leading-relaxed text-[11px] pl-7 ${batchSummary.isBatchPerfect ? "text-emerald-800" : "text-amber-900"}`}>
+                    {batchSummary.isBatchPerfect
+                      ? `Batch composition matches the selected target (${currentTarget.targetFat}% Fat, ${currentTarget.targetSnf}% SNF) within ±0.02%. Verify against the applicable FSSAI product standard and plant specification before release for HTST Pasteurization (72°C / 15 sec) or UHT processing.`
+                      : `Batch does NOT yet match the selected target (${currentTarget.targetFat}% Fat, ${currentTarget.targetSnf}% SNF): current ${batchSummary.weightedFat}% Fat (${batchSummary.fatDiff > 0 ? "+" : ""}${batchSummary.fatDiff}%) and ${batchSummary.weightedSnf}% SNF (${batchSummary.snfDiff > 0 ? "+" : ""}${batchSummary.snfDiff}%). Adjust streams with the optimizer before QA release — do not certify yet.`}
                   </p>
                 </div>
               </div>

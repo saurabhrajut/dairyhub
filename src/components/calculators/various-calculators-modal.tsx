@@ -30,6 +30,7 @@ import { cn } from "@/lib/utils";
 import { CheckCircle, XCircle, Beaker, Thermometer, Weight, Percent, Calculator, FlaskConical, ArrowLeft, Dna, Atom, Droplet, DollarSign, ShieldCheck, Search, Factory, Info, TrendingDown, TrendingUp, FlaskRound as Flask, AlertCircle, Sparkles, ChevronDown, FileText, Gauge, Snowflake, TestTube2, CircleDollarSign, Scale, Pipette, Video, Fuel, Layers, Flame, FunctionSquare, Waves } from "lucide-react";  
 import { triggerVideoTutorial } from "@/components/tutorial-videos-modal";
 import { LabCalcGuides, type LabGuideKey } from "./lab-calc-guides";
+import { LearningCheck } from "@/components/learning-check";
 import { useToast } from "@/hooks/use-toast";
 
 import { QRCodeSVG } from "qrcode.react"; // Ensure you run: npm install qrcode.react
@@ -253,6 +254,7 @@ export function VariousCalculatorsModal({
                     <div className="p-4 sm:p-0 px-1 w-full min-w-0">
                       <ActiveCalculatorComponent />
                       <LabCalcGuides keys={labGuideMap[activeCalculator] ?? []} />
+                      {(labGuideMap[activeCalculator] ?? []).includes("snf") && <LearningCheck topic="snf-clr" />}
                     </div>
                 </ScrollArea>
             </>

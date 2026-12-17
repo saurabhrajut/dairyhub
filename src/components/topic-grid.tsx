@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -34,6 +34,8 @@ import { useAuth } from "@/context/auth-context";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { TOPIC_SLUGS, SLUG_TO_TOPIC_ID } from "@/lib/topic-slugs";
+import { Share2 } from "lucide-react";
 
 import { useFavorites } from "@/context/favorites-context";
 
@@ -192,7 +194,7 @@ interface TopicGridProps {
 export function TopicGrid({ activeTab = "home" }: TopicGridProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const [activeModal, setActiveModal] = useState<string | null>(null);
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
   const { isFavorite, toggleFavorite } = useFavorites();
@@ -237,8 +239,23 @@ export function TopicGrid({ activeTab = "home" }: TopicGridProps) {
     return query.split(/\s+/).every((word) => haystack.includes(word));
   });
 
+  const setTopicParam = (id: string | null) => {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    if (id) url.searchParams.set("topic", TOPIC_SLUGS[id] ?? id);
+    else url.searchParams.delete("topic");
+    window.history.replaceState(null, "", url.toString());
+  };
+
+  const closeModal = () => {
+    setActiveModal(null);
+    setTopicParam(null);
+  };
+
   const openModal = (id: string, isProFeature: boolean) => {
     if (user?.isAnonymous && id !== 'about-us') {
+      // Keep the deep link in the URL so it opens after sign-up.
+      setTopicParam(id);
       toast({
         title: "Sign Up to Access",
         description: "This feature is locked for guests. Please create an account to continue.",
@@ -249,6 +266,37 @@ export function TopicGrid({ activeTab = "home" }: TopicGridProps) {
       return;
     }
     setActiveModal(id);
+    setTopicParam(id);
+  };
+
+  // Deep link: /?topic=<slug> opens that topic on load, respecting the
+  // existing guest lock (openModal handles it). Runs once auth is known.
+  const deepLinkHandled = useRef(false);
+  useEffect(() => {
+    if (authLoading || deepLinkHandled.current) return;
+    deepLinkHandled.current = true;
+    const slug = new URLSearchParams(window.location.search).get("topic");
+    if (!slug) return;
+    const id = SLUG_TO_TOPIC_ID[slug] ?? (topics.some((t) => t.id === slug) ? slug : null);
+    if (id) openModal(id, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authLoading]);
+
+  const shareActiveTopic = async () => {
+    if (!activeModal) return;
+    const slug = TOPIC_SLUGS[activeModal] ?? activeModal;
+    const url = `${window.location.origin}/?topic=${slug}`;
+    const title = topics.find((t) => t.id === activeModal)?.title ?? "DairyHub";
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: `DairyHub — ${title}`, url });
+      } else {
+        await navigator.clipboard.writeText(url);
+        toast({ title: "Link copied", description: url });
+      }
+    } catch {
+      // User dismissed the share sheet; nothing to do.
+    }
   };
 
   return (
@@ -451,20 +499,31 @@ export function TopicGrid({ activeTab = "home" }: TopicGridProps) {
         {topics.map(topic => {
           const ModalComponent = topic.modal;
           if (!ModalComponent) return null;
-          return <ModalComponent key={`${topic.id}-modal`} isOpen={activeModal === topic.id} setIsOpen={() => setActiveModal(null)} />
+          return <ModalComponent key={`${topic.id}-modal`} isOpen={activeModal === topic.id} setIsOpen={closeModal} />
         })}
-        <TestSeriesModal isOpen={activeModal === 'test-series'} setIsOpen={() => setActiveModal(null)} />
-        <ResumeMakerModal isOpen={activeModal === 'resume-maker'} setIsOpen={() => setActiveModal(null)} />
-        <JobLaunchpadModal isOpen={activeModal === 'job-launchpad'} setIsOpen={() => setActiveModal(null)} />
-        <FoodTestingLaunchpadModal isOpen={activeModal === 'food-testing-launchpad'} setIsOpen={() => setActiveModal(null)} />
+        <TestSeriesModal isOpen={activeModal === 'test-series'} setIsOpen={closeModal} />
+        <ResumeMakerModal isOpen={activeModal === 'resume-maker'} setIsOpen={closeModal} />
+        <JobLaunchpadModal isOpen={activeModal === 'job-launchpad'} setIsOpen={closeModal} />
+        <FoodTestingLaunchpadModal isOpen={activeModal === 'food-testing-launchpad'} setIsOpen={closeModal} />
         {activeModal === 'sarathi-bot' && (
-          <Dialog open={true} onOpenChange={() => setActiveModal(null)}>
+          <Dialog open={true} onOpenChange={closeModal}>
             <DialogContent className="max-w-4xl w-full h-[92vh] sm:h-[90vh] p-0 rounded-2xl overflow-hidden border border-slate-200 shadow-2xl bg-slate-50">
               <SarathiChatWidget />
             </DialogContent>
           </Dialog>
         )}
       </div>
+
+      {activeModal && (
+        <button
+          type="button"
+          onClick={shareActiveTopic}
+          className="fixed bottom-24 right-4 z-[120] flex items-center gap-2 rounded-full bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white shadow-xl hover:bg-indigo-700"
+          aria-label="Share link to this topic"
+        >
+          <Share2 className="h-4 w-4" /> Share
+        </button>
+      )}
 
       <style jsx>{`
         @keyframes gradient-shift {
