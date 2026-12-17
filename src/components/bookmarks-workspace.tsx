@@ -53,6 +53,7 @@ import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { useFavorites } from "@/context/favorites-context";
+import { SnfFormulaSelector, SnfFormulaComparison, SNF_FORMULA_OPTIONS, formatSnfPercent, useSnfFormula } from "@/components/snf-formula-selector";
 
 interface BookmarksWorkspaceProps {
   bookmarkedTopics: any[];
@@ -312,6 +313,7 @@ export function BookmarksWorkspace({
   // ── SOLVER STATES ──
   // Solver 1: Richmond SNF & TS
   const [richmondFat, setRichmondFat] = useState<number>(4.2);
+  const [snfFormula, setSnfFormula] = useSnfFormula("richmond", "bookmarks-snf-solver");
   const [richmondClr, setRichmondClr] = useState<number>(28.5);
   const [richmondTemp, setRichmondTemp] = useState<number>(20);
 
@@ -412,8 +414,8 @@ export function BookmarksWorkspace({
   const richmondResults = useMemo(() => {
     const tempDiff = richmondTemp - 20;
     const correctedClr = Number((richmondClr + tempDiff * 0.2).toFixed(2));
-    const snf = Number(((correctedClr / 4) + (0.2 * richmondFat) + 0.36).toFixed(2));
-    const ts = Number((richmondFat + snf).toFixed(2));
+    const snf = Number(formatSnfPercent(SNF_FORMULA_OPTIONS[snfFormula].calc(correctedClr, richmondFat)));
+    const ts = Number(formatSnfPercent(richmondFat + snf));
 
     let milkClass = "Standard / Mixed Milk";
     let isCompliant = true;
@@ -437,7 +439,7 @@ export function BookmarksWorkspace({
     }
 
     return { correctedClr, snf, ts, milkClass, isCompliant, waterAdulterationPct };
-  }, [richmondFat, richmondClr, richmondTemp]);
+  }, [richmondFat, richmondClr, richmondTemp, snfFormula]);
 
   // ── PEARSON SQUARE CALCULATIONS ──
   const pearsonResults = useMemo(() => {
@@ -912,12 +914,13 @@ export function BookmarksWorkspace({
                 <CardTitle className="text-sm font-extrabold flex items-center justify-between text-white">
                   <span className="flex items-center gap-2">
                     <Droplet className="w-4 h-4 text-sky-400" />
-                    Richmond's SNF & Water Adulteration Solver
+                    SNF & Water Adulteration Solver
                   </span>
                   <Badge className="bg-sky-500 text-white text-[10px]">Instant Live</Badge>
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-4 sm:p-5 space-y-4">
+                <SnfFormulaSelector value={snfFormula} onChange={setSnfFormula} />
                 {/* Inputs */}
                 <div className="grid grid-cols-3 gap-2.5">
                   <div>
@@ -976,6 +979,7 @@ export function BookmarksWorkspace({
                     </div>
                   </div>
 
+                  <SnfFormulaComparison clr={richmondResults.correctedClr} fat={richmondFat} selected={snfFormula} className="text-slate-300 [&_.text-gray-800]:text-white [&_.text-gray-600]:text-slate-300" />
                   <div className="flex items-center justify-between text-xs pt-1">
                     <span className="text-slate-300">Grade Classification:</span>
                     <Badge
