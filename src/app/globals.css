@@ -760,6 +760,15 @@ body.theme-cream .background-animations .animated-icon {
   -webkit-overflow-scrolling: touch !important;
 }
 
+/* Keep dialog table columns readable on mobile: scroll horizontally
+   instead of squishing headers into stacked single letters. */
+[role="dialog"] table th,
+[role="dialog"] table td {
+  min-width: 110px;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
 [role="dialog"] pre,
 [role="dialog"] code {
   max-width: 100% !important;

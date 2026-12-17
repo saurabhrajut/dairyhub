@@ -232,7 +232,7 @@ export function VariousCalculatorsModal({
                     variant="outline"
                     size="sm"
                     onClick={() => triggerVideoTutorial(labVideoMap[activeCalculator] || 'lab-acidity')}
-                    className="shrink-0 text-xs font-semibold text-teal-600 hover:text-teal-800 bg-teal-50 border-teal-200 gap-1.5 rounded-full"
+                    className="hidden shrink-0 text-xs font-semibold text-teal-600 hover:text-teal-800 bg-teal-50 border-teal-200 gap-1.5 rounded-full"
                   >
                     <Video className="w-3.5 h-3.5 text-teal-600" /> Watch Video 📺
                   </Button>

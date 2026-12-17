@@ -52,7 +52,7 @@ export const microbiologyTestMethodsContent = {
             </ol>
 
             <h4 class="font-semibold mt-4 mb-2">Step 6: Colony Counting</h4>
-            <p>15–300 colonies wali dishes count karein (statistical validity ke liye: &lt;15 TNTC too few to count, &gt;300 TFTC too many to count / confluent growth). Colony counter aur magnifying lens use karein. Pinpoint colonies bhi count karein (&gt;0.5 mm). Spreading colonies ko ek colony count karein.</p>
+            <p>15–300 colonies wali dishes count karein (statistical validity ke liye: &lt;15 TFTC too few to count, &gt;300 TNTC too many to count / confluent growth). Colony counter aur magnifying lens use karein. Pinpoint colonies bhi count karein (&gt;0.5 mm). Spreading colonies ko ek colony count karein.</p>
           `,
               calculation: `
             <h4 class="font-semibold mt-4 mb-2">Calculation: N Formula</h4>
@@ -807,7 +807,7 @@ export const microbiologyTestMethodsContent = {
               </ol>
 
               <h4 class="font-semibold mt-4 mb-2">Step 6: Colony Counting</h4>
-              <p>Count dishes with 15–300 colonies (for statistical validity: &lt;15 TNTC too few to count, &gt;300 TFTC too many to count / confluent growth). Use a colony counter and magnifying lens. Count pinpoint colonies as well (&gt;0.5 mm). Count spreading colonies as one colony.</p>
+              <p>Count dishes with 15–300 colonies (for statistical validity: &lt;15 TFTC too few to count, &gt;300 TNTC too many to count / confluent growth). Use a colony counter and magnifying lens. Count pinpoint colonies as well (&gt;0.5 mm). Count spreading colonies as one colony.</p>
             `,
                 calculation: `
               <h4 class="font-semibold mt-4 mb-2">Calculation: N Formula</h4>

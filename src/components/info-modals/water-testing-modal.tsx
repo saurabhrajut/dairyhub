@@ -273,7 +273,7 @@ export function WaterTestingModal({ isOpen, setIsOpen }: { isOpen: boolean; setI
                         variant="outline"
                         size="sm"
                         onClick={() => triggerVideoTutorial('water-testing')}
-                        className="text-xs font-semibold text-cyan-600 hover:text-cyan-800 bg-cyan-50 border-cyan-200 gap-1.5 rounded-full"
+                        className="hidden text-xs font-semibold text-cyan-600 hover:text-cyan-800 bg-cyan-50 border-cyan-200 gap-1.5 rounded-full"
                       >
                         <Video className="w-3.5 h-3.5 text-cyan-600" /> Watch Video Tutorial 📺
                       </Button>

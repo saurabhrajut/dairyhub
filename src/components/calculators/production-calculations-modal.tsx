@@ -664,7 +664,7 @@ export function ProductionCalculationsModal({
                 variant="outline"
                 size="sm"
                 onClick={() => triggerVideoTutorial(prodVideoMap[activeCalculator] || 'prod-butter-yield')}
-                className="shrink-0 text-xs font-semibold text-indigo-600 hover:text-indigo-800 bg-indigo-50 border-indigo-200 gap-1.5 rounded-full"
+                className="hidden shrink-0 text-xs font-semibold text-indigo-600 hover:text-indigo-800 bg-indigo-50 border-indigo-200 gap-1.5 rounded-full"
               >
                 <Video className="w-3.5 h-3.5 text-indigo-600" /> Watch Video 📺
               </Button>

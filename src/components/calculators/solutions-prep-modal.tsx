@@ -129,7 +129,7 @@ export function SolutionsPrepModal({ isOpen, setIsOpen }: { isOpen: boolean; set
                     variant="outline"
                     size="sm"
                     onClick={() => triggerVideoTutorial('solutions-prep')}
-                    className="shrink-0 text-xs font-semibold text-amber-600 hover:text-amber-800 bg-amber-50 border-amber-200 gap-1.5 rounded-full"
+                    className="hidden shrink-0 text-xs font-semibold text-amber-600 hover:text-amber-800 bg-amber-50 border-amber-200 gap-1.5 rounded-full"
                   >
                     <Video className="w-3.5 h-3.5 text-amber-600" /> Watch Video 📺
                   </Button>
