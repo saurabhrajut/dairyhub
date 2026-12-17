@@ -26,6 +26,18 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
+import { OFFICIAL_CAREER_LINKS } from "@/lib/career-links";
+
+interface LiveJob {
+  id: string;
+  title: string;
+  company: string;
+  location: string;
+  postedAt: string;
+  source: string;
+  applyUrl: string;
+  india: boolean;
+}
 
 export interface LaunchpadPost {
   id: string;
@@ -49,111 +61,6 @@ export interface LaunchpadPost {
 
 const STORAGE_KEY = "dairyhub_job_launchpad_posts_v1";
 
-const INITIAL_COMMUNITY_POSTS: LaunchpadPost[] = [
-  {
-    id: "init-post-1",
-    type: "hiring",
-    title: "QA Executive & RMRD Shift Incharge",
-    orgOrCandidate: "Amul Federation (Kaira Milk Union)",
-    sector: "Government / Cooperative",
-    location: "Anand, Gujarat",
-    qualification: ["B.Tech Dairy Technology", "M.Sc Dairy Chemistry"],
-    experience: "1 - 3 Years",
-    salaryOrCtc: "₹5.2 LPA - ₹7.0 LPA",
-    contactEmail: "careers@amuldairy.com",
-    applyOrLinkedinUrl: "https://www.amul.com/m/careers",
-    skills: ["RMRD Platform Tests", "Gerber Fat Test", "HTST Pasteurization", "CIP 5-Stage"],
-    description: "Urgent vacancy for Shift Officers at Anand processing plant. Responsible for milk reception dock quality screening, adulterant strip testing, and pasteurizer temperature-time logs.",
-    timestamp: "2 hours ago",
-    createdMs: Date.now() - 2 * 60 * 60 * 1000,
-  },
-  {
-    id: "init-post-2",
-    type: "seeking",
-    title: "B.Tech Dairy Tech Graduate Seeking QA / Lab Analyst Role",
-    orgOrCandidate: "Saurabh Sharma (ICAR Accredited)",
-    sector: "Private / MNC",
-    location: "Delhi NCR / UP / Haryana",
-    qualification: ["B.Tech Dairy Technology (First Class)"],
-    experience: "Fresher (6 Months Internship at Mother Dairy)",
-    salaryOrCtc: "Expected ₹4.0 - ₹5.5 LPA",
-    contactEmail: "saurabh.dairytech@gmail.com",
-    contactPhone: "+91 9876543210",
-    applyOrLinkedinUrl: "https://linkedin.com",
-    skills: ["Microbiology MBRT", "HPLC Analysis", "HACCP ISO 22000", "Sensory Evaluation"],
-    description: "Completed B.Tech Dairy Technology. Hands-on experience in Gerber Fat testing, CLR SNF calculations, neutralizer testing, and liquid milk packaging QA.",
-    timestamp: "4 hours ago",
-    createdMs: Date.now() - 4 * 60 * 60 * 1000,
-  },
-  {
-    id: "init-post-3",
-    type: "hiring",
-    title: "Microbiologist & Hygiene Lead",
-    orgOrCandidate: "Nestlé India Ltd. (Moga Unit)",
-    sector: "Private / MNC",
-    location: "Moga, Punjab",
-    qualification: ["M.Sc Microbiology", "B.Tech Food Tech"],
-    experience: "2 - 5 Years",
-    salaryOrCtc: "₹7.5 LPA - ₹11.0 LPA",
-    contactEmail: "moga.careers@nestle.in",
-    applyOrLinkedinUrl: "https://www.nestle.in/careers",
-    skills: ["Pathogen Testing", "Salmonella & Listeria Assay", "FSSC 22000", "Air Quality Monitoring"],
-    description: "Seeking experienced Microbiologist for infant spray drying and liquid milk plant. Knowledge of environmental swab testing and clean room hygiene required.",
-    timestamp: "6 hours ago",
-    createdMs: Date.now() - 6 * 60 * 60 * 1000,
-  },
-  {
-    id: "init-post-4",
-    type: "hiring",
-    title: "Assistant Dairy Manager (Cold Chain & Distribution)",
-    orgOrCandidate: "Mother Dairy Fruit & Vegetable",
-    sector: "Government / Cooperative",
-    location: "Noida / Delhi NCR",
-    qualification: ["B.Tech Dairy Tech", "MBA Supply Chain"],
-    experience: "3 - 6 Years",
-    salaryOrCtc: "₹8.0 LPA - ₹12.0 LPA",
-    contactEmail: "hr.recruitment@motherdairy.com",
-    applyOrLinkedinUrl: "https://www.motherdairy.com/careers",
-    skills: ["Cold Chain Storage", "Visi-Cooler Maintenance", "Bulk Milk Coolers (BMC)", "Tetra Pak Logistics"],
-    description: "Hiring Operations Executive for cold chain logistics and BMC chilling centers across Delhi-NCR network.",
-    timestamp: "1 day ago",
-    createdMs: Date.now() - 24 * 60 * 60 * 1000,
-  },
-  {
-    id: "init-post-5",
-    type: "seeking",
-    title: "Senior Dairy Processing Engineer Seeking Operations Manager Role",
-    orgOrCandidate: "Rajesh Kumar (M.Tech Dairy Engg)",
-    sector: "Private / MNC",
-    location: "Gujarat / Maharashtra / South India",
-    qualification: ["M.Tech Dairy Engineering", "B.Tech Mechanical"],
-    experience: "7 Years Experience in Evaporators & Spray Dryers",
-    salaryOrCtc: "Expected ₹14.0 LPA",
-    contactEmail: "rajesh.dairyengg@outlook.com",
-    contactPhone: "+91 9123456789",
-    skills: ["Triple Effect Evaporators", "Homogenizer Overhaul", "Ammonia Refrigeration", "ETP Operation"],
-    description: "7+ years expertise in milk powder spray drying towers, CIP automation, boiler steam management, and plant utility maintenance.",
-    timestamp: "1 day ago",
-    createdMs: Date.now() - 26 * 60 * 60 * 1000,
-  },
-  {
-    id: "init-post-6",
-    type: "hiring",
-    title: "Quality Control Officer (Paneer & Cheese Plant)",
-    orgOrCandidate: "Milky Mist Dairy Food Ltd.",
-    sector: "Private / MNC",
-    location: "Erode, Tamil Nadu",
-    qualification: ["B.Tech Food Tech / Dairy Tech", "B.Sc Chemistry"],
-    experience: "1 - 3 Years",
-    salaryOrCtc: "₹4.5 LPA - ₹6.5 LPA",
-    contactEmail: "careers@milkymist.com",
-    applyOrLinkedinUrl: "https://www.milkymist.com/careers",
-    skills: ["Paneer Yield Optimization", "Cheese Texture Analysis", "Moisture Assay", "HACCP Documentation"],
-    description: "Responsible for in-line quality testing of coagulated paneer curd, whey draining, packaging seal integrity, and cold room storage.",
-    timestamp: "2 days ago",
-    createdMs: Date.now() - 48 * 60 * 60 * 1000,
-  },
-];
 
 interface JobLaunchpadModalProps {
   isOpen: boolean;
@@ -162,7 +69,36 @@ interface JobLaunchpadModalProps {
 
 export function JobLaunchpadModal({ isOpen, setIsOpen }: JobLaunchpadModalProps) {
   const [posts, setPosts] = useState<LaunchpadPost[]>([]);
-  const [activeTab, setActiveTab] = useState<"browse" | "post-hiring" | "post-seeking">("browse");
+  const [activeTab, setActiveTab] = useState<"live" | "browse" | "post-hiring" | "post-seeking">("live");
+  const [liveJobs, setLiveJobs] = useState<LiveJob[]>([]);
+  const [liveState, setLiveState] = useState<"loading" | "ready" | "error">("loading");
+  const [liveFetchedAt, setLiveFetchedAt] = useState<string>("");
+  const [liveSearch, setLiveSearch] = useState("");
+  const [liveIndiaOnly, setLiveIndiaOnly] = useState(false);
+
+  // Automatic live jobs feed — refreshed server-side every 6 hours.
+  useEffect(() => {
+    if (!isOpen) return;
+    let cancelled = false;
+    setLiveState("loading");
+    fetch("/api/jobs")
+      .then((r) => {
+        if (!r.ok) throw new Error(String(r.status));
+        return r.json();
+      })
+      .then((data) => {
+        if (cancelled) return;
+        setLiveJobs(Array.isArray(data.jobs) ? data.jobs : []);
+        setLiveFetchedAt(data.fetchedAt ?? "");
+        setLiveState("ready");
+      })
+      .catch(() => {
+        if (!cancelled) setLiveState("error");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen]);
   const [filterType, setFilterType] = useState<"all" | "hiring" | "seeking">("all");
   const [filterSector, setFilterSector] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -201,16 +137,20 @@ export function JobLaunchpadModal({ isOpen, setIsOpen }: JobLaunchpadModalProps)
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved) as LaunchpadPost[];
-        if (parsed && parsed.length > 0) {
-          setPosts(parsed);
-          return;
-        }
+        // Drop the old hard-coded sample posts (init-post-*) that used to
+        // reappear with fresh-looking dates on every load. Only real
+        // user-created community posts are kept.
+        const real = (parsed ?? []).filter(
+          (post) => post.isUserCreated && !post.id.startsWith("init-post-")
+        );
+        setPosts(real);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(real));
+        return;
       }
     } catch (e) {
       console.error(e);
     }
-    setPosts(INITIAL_COMMUNITY_POSTS);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_COMMUNITY_POSTS));
+    setPosts([]);
   }, []);
 
   // Save to LocalStorage whenever posts change
@@ -425,7 +365,19 @@ export function JobLaunchpadModal({ isOpen, setIsOpen }: JobLaunchpadModalProps)
           </div>
 
           {/* Tab Navigation */}
-          <div className="flex items-center gap-2 mt-4">
+          <div className="flex items-center gap-2 mt-4 flex-wrap">
+            <button
+              onClick={() => setActiveTab("live")}
+              className={cn(
+                "px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5",
+                activeTab === "live"
+                  ? "bg-emerald-600 text-white shadow-md"
+                  : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+              )}
+            >
+              <Briefcase className="w-3.5 h-3.5" /> Live Jobs (Auto-Updated)
+            </button>
+
             <button
               onClick={() => setActiveTab("browse")}
               className={cn(
@@ -435,7 +387,7 @@ export function JobLaunchpadModal({ isOpen, setIsOpen }: JobLaunchpadModalProps)
                   : "bg-slate-800 text-slate-300 hover:bg-slate-700"
               )}
             >
-              <Search className="w-3.5 h-3.5" /> Browse All Posts ({posts.length})
+              <Search className="w-3.5 h-3.5" /> Community Posts ({posts.length})
             </button>
 
             <button
@@ -466,6 +418,151 @@ export function JobLaunchpadModal({ isOpen, setIsOpen }: JobLaunchpadModalProps)
 
         {/* Content Area */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-5">
+
+          {activeTab === "live" && (
+            <div className="space-y-4">
+              <div className="p-3.5 bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                <div className="relative flex-1">
+                  <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
+                  <input
+                    type="text"
+                    placeholder="Search live jobs by role, company or city..."
+                    value={liveSearch}
+                    onChange={(e) => setLiveSearch(e.target.value)}
+                    className="w-full pl-9 pr-4 py-2 bg-slate-50 text-slate-900 text-xs font-semibold rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  />
+                </div>
+                <label className="flex items-center gap-2 text-xs font-bold text-slate-700">
+                  <input
+                    type="checkbox"
+                    checked={liveIndiaOnly}
+                    onChange={(e) => setLiveIndiaOnly(e.target.checked)}
+                    className="w-4 h-4 accent-emerald-600"
+                  />
+                  India / Remote only
+                </label>
+              </div>
+
+              <p className="text-[11px] text-slate-500 font-medium">
+                Real listings fetched automatically from public job feeds and refreshed every 6 hours.
+                {liveFetchedAt
+                  ? ` Last updated: ${new Date(liveFetchedAt).toLocaleString("en-IN")}.`
+                  : ""}
+              </p>
+
+              {liveState === "loading" && (
+                <div className="text-center py-12 bg-white rounded-2xl border border-slate-200 p-6">
+                  <Briefcase className="w-10 h-10 text-slate-300 mx-auto mb-2 animate-pulse" />
+                  <h3 className="font-bold text-slate-800 text-sm">Loading live jobs...</h3>
+                </div>
+              )}
+
+              {liveState === "error" && (
+                <div className="text-center py-10 bg-white rounded-2xl border border-amber-200 p-6">
+                  <h3 className="font-bold text-slate-800 text-sm">Live feed is temporarily unavailable</h3>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Please use the official employer career portals below — they always carry the latest openings.
+                  </p>
+                </div>
+              )}
+
+              {liveState === "ready" &&
+                (() => {
+                  const q = liveSearch.toLowerCase();
+                  const shown = liveJobs.filter(
+                    (j) =>
+                      (!liveIndiaOnly || j.india) &&
+                      (!q ||
+                        j.title.toLowerCase().includes(q) ||
+                        j.company.toLowerCase().includes(q) ||
+                        j.location.toLowerCase().includes(q))
+                  );
+                  if (shown.length === 0) {
+                    return (
+                      <div className="text-center py-10 bg-white rounded-2xl border border-slate-200 p-6">
+                        <h3 className="font-bold text-slate-800 text-sm">No live listings match right now</h3>
+                        <p className="text-xs text-slate-500 mt-1">
+                          The feed refreshes automatically every 6 hours. Meanwhile, check the official
+                          employer career portals below.
+                        </p>
+                      </div>
+                    );
+                  }
+                  return (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {shown.map((job) => (
+                        <div
+                          key={job.id}
+                          className="p-4 bg-white rounded-2xl border border-emerald-200 hover:border-emerald-400 transition-all flex flex-col justify-between shadow-xs hover:shadow-md"
+                        >
+                          <div>
+                            <div className="flex items-start justify-between gap-2 mb-2">
+                              <Badge className="bg-emerald-600 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">
+                                {job.source}
+                              </Badge>
+                              <span className="text-[10px] font-mono text-slate-400 font-semibold flex items-center gap-1">
+                                <Clock className="w-3 h-3 text-emerald-500" />
+                                {new Date(job.postedAt).toLocaleDateString("en-IN", {
+                                  day: "numeric",
+                                  month: "short",
+                                  year: "numeric",
+                                })}
+                              </span>
+                            </div>
+                            <h3 className="font-extrabold text-slate-900 text-sm leading-snug">{job.title}</h3>
+                            <div className="flex items-center gap-2 text-xs font-bold text-slate-700 mt-1">
+                              <Building2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                              <span>{job.company}</span>
+                            </div>
+                            <div className="flex items-center gap-2 text-xs text-slate-500 font-medium mt-1">
+                              <MapPin className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
+                              <span>{job.location}</span>
+                            </div>
+                          </div>
+                          <div className="mt-4 pt-3 border-t border-slate-100">
+                            <a
+                              href={job.applyUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11px] px-3 py-1.5 rounded-lg shadow-2xs transition-transform active:scale-95"
+                            >
+                              <ExternalLink className="w-3 h-3" /> View & Apply
+                            </a>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  );
+                })()}
+
+              <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-xs">
+                <h4 className="font-extrabold text-slate-900 text-sm flex items-center gap-2">
+                  <Building2 className="w-4 h-4 text-indigo-600" /> Official Dairy & Food Employer Career Portals
+                </h4>
+                <p className="text-[11px] text-slate-500 mt-1">
+                  Verified official portals — always check here for the latest dairy openings and beware of
+                  fake job offers asking for money.
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
+                  {OFFICIAL_CAREER_LINKS.map((link) => (
+                    <a
+                      key={link.url}
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-2.5 bg-slate-50 hover:bg-indigo-50 rounded-xl border border-slate-200 transition-colors"
+                    >
+                      <span className="text-xs font-extrabold text-slate-900 flex items-center gap-1">
+                        {link.name} <ExternalLink className="w-3 h-3 text-indigo-500" />
+                      </span>
+                      <span className="text-[11px] text-slate-500 block mt-0.5">{link.note}</span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
           {activeTab === "browse" && (
             /* ================= BROWSE POSTS TAB ================= */
             <div className="space-y-4">
