@@ -37,6 +37,8 @@ interface LiveJob {
   source: string;
   applyUrl: string;
   india: boolean;
+  official?: boolean;
+  isNew?: boolean;
 }
 
 export interface LaunchpadPost {
@@ -74,9 +76,9 @@ export function JobLaunchpadModal({ isOpen, setIsOpen }: JobLaunchpadModalProps)
   const [liveState, setLiveState] = useState<"loading" | "ready" | "error">("loading");
   const [liveFetchedAt, setLiveFetchedAt] = useState<string>("");
   const [liveSearch, setLiveSearch] = useState("");
-  const [liveIndiaOnly, setLiveIndiaOnly] = useState(false);
+  const [liveScope, setLiveScope] = useState<"india" | "official" | "global">("india");
 
-  // Automatic live jobs feed — refreshed server-side every 6 hours.
+  // Automatic live jobs feed — refreshed server-side every 3 hours.
   useEffect(() => {
     if (!isOpen) return;
     let cancelled = false;
@@ -432,19 +434,26 @@ export function JobLaunchpadModal({ isOpen, setIsOpen }: JobLaunchpadModalProps)
                     className="w-full pl-9 pr-4 py-2 bg-slate-50 text-slate-900 text-xs font-semibold rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   />
                 </div>
-                <label className="flex items-center gap-2 text-xs font-bold text-slate-700">
-                  <input
-                    type="checkbox"
-                    checked={liveIndiaOnly}
-                    onChange={(e) => setLiveIndiaOnly(e.target.checked)}
-                    className="w-4 h-4 accent-emerald-600"
-                  />
-                  India / Remote only
-                </label>
+                <div className="flex items-center gap-1.5">
+                  {([["india", "India"], ["official", "Official Portals"], ["global", "Global"]] as const).map(([scope, label]) => (
+                    <button
+                      key={scope}
+                      onClick={() => setLiveScope(scope)}
+                      className={cn(
+                        "px-3 py-1.5 rounded-lg text-[11px] font-extrabold transition-all",
+                        liveScope === scope
+                          ? "bg-emerald-600 text-white shadow-sm"
+                          : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                      )}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               <p className="text-[11px] text-slate-500 font-medium">
-                Real listings fetched automatically from public job feeds and refreshed every 6 hours.
+                Real dairy & food listings fetched automatically from official employer portals and job feeds, refreshed every 3 hours. Old listings (45+ days) are removed automatically.
                 {liveFetchedAt
                   ? ` Last updated: ${new Date(liveFetchedAt).toLocaleString("en-IN")}.`
                   : ""}
@@ -471,7 +480,7 @@ export function JobLaunchpadModal({ isOpen, setIsOpen }: JobLaunchpadModalProps)
                   const q = liveSearch.toLowerCase();
                   const shown = liveJobs.filter(
                     (j) =>
-                      (!liveIndiaOnly || j.india) &&
+                      (liveScope === "global" ? true : liveScope === "official" ? j.official : j.india) &&
                       (!q ||
                         j.title.toLowerCase().includes(q) ||
                         j.company.toLowerCase().includes(q) ||
@@ -482,7 +491,7 @@ export function JobLaunchpadModal({ isOpen, setIsOpen }: JobLaunchpadModalProps)
                       <div className="text-center py-10 bg-white rounded-2xl border border-slate-200 p-6">
                         <h3 className="font-bold text-slate-800 text-sm">No live listings match right now</h3>
                         <p className="text-xs text-slate-500 mt-1">
-                          The feed refreshes automatically every 6 hours. Meanwhile, check the official
+                          The feed refreshes automatically every 3 hours. Meanwhile, check the official
                           employer career portals below.
                         </p>
                       </div>
@@ -497,16 +506,30 @@ export function JobLaunchpadModal({ isOpen, setIsOpen }: JobLaunchpadModalProps)
                         >
                           <div>
                             <div className="flex items-start justify-between gap-2 mb-2">
-                              <Badge className="bg-emerald-600 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">
-                                {job.source}
-                              </Badge>
+                              <span className="flex items-center gap-1.5 flex-wrap">
+                                <Badge className="bg-emerald-600 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">
+                                  {job.source}
+                                </Badge>
+                                {job.isNew && (
+                                  <Badge className="bg-amber-400 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-full">
+                                    NEW
+                                  </Badge>
+                                )}
+                                {job.official && (
+                                  <Badge className="bg-indigo-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">
+                                    OFFICIAL
+                                  </Badge>
+                                )}
+                              </span>
                               <span className="text-[10px] font-mono text-slate-400 font-semibold flex items-center gap-1">
                                 <Clock className="w-3 h-3 text-emerald-500" />
-                                {new Date(job.postedAt).toLocaleDateString("en-IN", {
-                                  day: "numeric",
-                                  month: "short",
-                                  year: "numeric",
-                                })}
+                                {job.postedAt
+                                  ? new Date(job.postedAt).toLocaleDateString("en-IN", {
+                                      day: "numeric",
+                                      month: "short",
+                                      year: "numeric",
+                                    })
+                                  : "Official portal listing"}
                               </span>
                             </div>
                             <h3 className="font-extrabold text-slate-900 text-sm leading-snug">{job.title}</h3>
