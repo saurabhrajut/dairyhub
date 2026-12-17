@@ -1,11 +1,16 @@
 import type { MetadataRoute } from "next";
+import { TOPIC_SLUGS } from "@/lib/topic-slugs";
 
-// Only real, public routes are listed. Category/topic content currently
-// opens in modals on the homepage (no per-topic URLs yet), so listing
-// category URLs here would point search engines at pages that do not
-// exist. Add topic URLs here when per-topic routing ships.
+// Category/topic content opens via shareable deep links on the homepage
+// (/?topic=<slug>), so those URLs are real and reachable. Guest users see
+// the sign-up lock for locked topics; the link itself resolves correctly.
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://dairyhub.co.in";
+  const topicUrls = Object.values(TOPIC_SLUGS).map((slug) => ({
+    url: `${baseUrl}/?topic=${slug}`,
+    changeFrequency: "monthly" as const,
+    priority: 0.7,
+  }));
   return [
     {
       url: `${baseUrl}/`,
@@ -13,6 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 1,
     },
+    ...topicUrls,
     {
       url: `${baseUrl}/privacy.html`,
       changeFrequency: "yearly",

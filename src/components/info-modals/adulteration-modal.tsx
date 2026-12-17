@@ -16,6 +16,7 @@ import {
 import { useLanguage } from "@/context/language-context";
 import { adulterationContent } from "@/lib/content/adulteration-content";
 import { cn } from "@/lib/utils";
+import { LearningCheck } from "@/components/learning-check";
 
 type AdulterationCategory = 'platform-tests' | 'preservatives' | 'adulterants';
 
@@ -232,6 +233,9 @@ export function AdulterationModal({
                     <Zap className="absolute top-3 right-3 h-4 w-4 text-yellow-400 opacity-0 group-hover:opacity-100 transition-opacity" />
                   </button>
                 ))}
+              </div>
+              <div className="px-4 sm:px-6 pb-8">
+                <LearningCheck topic="adulteration" />
               </div>
             </div>
           </div>

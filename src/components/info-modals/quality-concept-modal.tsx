@@ -20,6 +20,8 @@ import {
 } from "@/components/ui/table";
 import { useLanguage } from "@/context/language-context";
 import { qualityContent } from "@/lib/content/quality-content";
+import { HaccpDecisionTreeDiagram } from "@/components/dairy-diagrams";
+import { LearningCheck } from "@/components/learning-check";
 import { Button } from "../ui/button";
 import { cn } from "@/lib/utils";
 import {
@@ -252,6 +254,7 @@ function HaccpWorkedPlan() {
         Critical limits shown are the established values used across DairyHub
         content; every plant must validate its own limits before adoption.
       </p>
+      <HaccpDecisionTreeDiagram />
       <div className="overflow-x-auto rounded-xl border border-red-100">
         <Table>
           <TableCaption>Hazard analysis summary</TableCaption>
@@ -315,6 +318,7 @@ function HaccpWorkedPlan() {
           </div>
         ))}
       </div>
+      <LearningCheck topic="pasteurisation-haccp" />
     </div>
   );
 }

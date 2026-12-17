@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "../ui/button";
 import { useLanguage } from "@/context/language-context";
 import { cipProcessContent } from "@/lib/content/cip-process-content";
+import { CipCycleDiagram } from "@/components/dairy-diagrams";
 import {
   ArrowLeft,
   BookOpen,
@@ -218,6 +219,7 @@ const topicComponents: Record<string, React.FC<{ content: any; accent?: string }
   cip_cycle: ({ content, accent }) => (
     <Section title={content.cip_cycle.title} icon={Recycle} accentColor={accent}>
       <p className="mb-5 text-gray-600 strict-html-wrap">{content.cip_cycle.intro}</p>
+      <CipCycleDiagram />
       
       {/* Structural visual aid for learning the cycle */}
 
