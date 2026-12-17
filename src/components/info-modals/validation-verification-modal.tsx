@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import { VModelDiagram } from "@/components/dairy-diagrams";
 import {
   Dialog,
   DialogContent,
@@ -586,6 +587,7 @@ export function ValidationVerificationModal({
           <div className="flex-1 min-h-0 overflow-y-auto overflow-x-auto bg-slate-50 strict-html-wrap">
             <div className="p-2 sm:p-4 md:p-6 max-w-5xl mx-auto w-full pb-10">
               <ActiveComponent content={content} accent={selectedTopicInfo.accent} />
+{activeTopic === "intro" && <VModelDiagram />}
             </div>
           </div>
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import { SerialDilutionDiagram } from "@/components/dairy-diagrams";
 import {
   Dialog,
   DialogContent,
@@ -538,6 +539,7 @@ export function MicrobiologyTestingModal({
                 accent={selectedTopicInfo.accent}
                 lang={lang}
               />
+{activeTopic === "intro" && <SerialDilutionDiagram />}
             </div>
           </div>
 

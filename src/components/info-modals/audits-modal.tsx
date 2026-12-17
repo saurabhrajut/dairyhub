@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import { PdcaCycleDiagram } from "@/components/dairy-diagrams";
 import {
   Dialog,
   DialogContent,
@@ -556,6 +557,7 @@ export function AuditsModal({
                 accent={selectedTopicInfo.accent}
                 lang={lang}
               />
+{activeTopic === "internal" && <PdcaCycleDiagram />}
             </div>
           </div>
 

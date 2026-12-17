@@ -45,6 +45,7 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/context/language-context";
 import { calibrationStandardizationContent } from "@/lib/content/calibration-standardization-content";
+import { TraceabilityChainDiagram, GerberButyrometerDiagram, LactometerDiagram } from "@/components/dairy-diagrams";
 
 // ─────────────────────────────────────────────
 // Language-aware UI label helpers
@@ -906,6 +907,9 @@ export function CalibrationStandardizationModal({
             <ScrollArea className="h-full w-full max-w-full">
               <div className="p-2 sm:p-4 md:p-6 max-w-5xl mx-auto w-full pb-10 mt-2 sm:mt-3">
                 <ActiveComponent content={content} />
+{activeTopic === "definitions" && <TraceabilityChainDiagram />}
+                {activeTopic === "butyrometer" && <GerberButyrometerDiagram />}
+                {activeTopic === "lactometer" && <LactometerDiagram />}
               </div>
             </ScrollArea>
           </div>

@@ -34,6 +34,7 @@ import { tlcContent } from "@/lib/content/chromatography/tlc-content";
 import { ionExchangeContent } from "@/lib/content/chromatography/ion-exchange-content";
 import { sizeExclusionContent } from "@/lib/content/chromatography/size-exclusion-content";
 import { testingMethodsContent } from "@/lib/content/chromatography/testing-methods-content";
+import { HplcFlowDiagram } from "@/components/dairy-diagrams";
 
 // ─────────────────────────────────────────────
 // Language-aware UI label helpers
@@ -434,6 +435,7 @@ export function ChromatographyModal({
           <div className="flex-1 min-h-0 overflow-y-auto overflow-x-auto bg-slate-50 strict-html-wrap">
             <div className="p-2 sm:p-4 md:p-6 max-w-5xl mx-auto w-full">
               <TopicContent content={selectedTopicData} accent={selectedTopicInfo.accent} />
+{activeTopic === "hplc" && <HplcFlowDiagram />}
             </div>
           </div>
 

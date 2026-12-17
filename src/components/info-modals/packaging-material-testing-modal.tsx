@@ -41,6 +41,7 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/context/language-context";
 import { packagingContent } from "@/lib/content/packaging-content";
+import { AsepticCartonLayersDiagram } from "@/components/dairy-diagrams";
 
 // ─────────────────────────────────────────────
 // Language-aware UI label helpers
@@ -888,6 +889,7 @@ export function PackagingMaterialTestingModal({
             <ScrollArea className="h-full w-full max-w-full">
               <div className="p-2 sm:p-4 md:p-6 max-w-5xl mx-auto w-full pb-10 mt-2 sm:mt-3">
                 <ActiveComponent content={content} />
+{activeTopic === "materials" && <AsepticCartonLayersDiagram />}
               </div>
             </ScrollArea>
           </div>

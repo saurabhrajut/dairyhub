@@ -36,7 +36,7 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/context/language-context";
 import { milkChemistryContent } from "@/lib/content/milk-chemistry-content";
-import { CaseinMicelleDiagram } from "@/components/dairy-diagrams";
+import { CaseinMicelleDiagram, FatGlobuleDiagram, GrowthCurveDiagram } from "@/components/dairy-diagrams";
 
 // ─────────────────────────────────────────────────────────────────
 // Language-aware UI label helpers
@@ -942,7 +942,13 @@ export function MilkChemistryModal({
   const renderContent = () => {
     if (!selectedTopicInfo) return null;
     if (ActiveComponent) {
-      return <ActiveComponent content={content} accent={selectedTopicInfo.accent} />;
+      return (
+        <>
+          <ActiveComponent content={content} accent={selectedTopicInfo.accent} />
+          {activeTopic === "fat" && <FatGlobuleDiagram />}
+          {activeTopic === "microbiology" && <GrowthCurveDiagram />}
+        </>
+      );
     }
     // Fallback generic renderer
     const topicData = (content as any)[selectedTopicInfo.value];
