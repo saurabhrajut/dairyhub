@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 
 import { useLanguage } from "@/context/language-context";
 import { labEquipmentsContent } from "@/lib/content/lab-equipments-content";
+import { LabEquipmentDiagram } from "@/components/lab-equipment-diagrams";
 import {
   Search,
   ArrowLeft,
@@ -193,6 +194,10 @@ const EquipmentDetail = ({ equipment, content }: { equipment: any; content: any 
   <div className="space-y-6 pb-10 w-full max-w-full overflow-hidden">
     <Section title={content.purposeTitle} icon={CheckCircle} accentColor="indigo">
       <SafeHTML html={equipment.purpose} />
+    </Section>
+
+    <Section title="Diagram — Outside View & Inside Parts" icon={Microscope} accentColor="teal">
+      <LabEquipmentDiagram id={equipment.id} />
     </Section>
 
     <Section title={content.principleTitle} icon={Activity} accentColor="emerald">
