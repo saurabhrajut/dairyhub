@@ -16,6 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { useLanguage } from "@/context/language-context";
 import { labEquipmentsContent } from "@/lib/content/lab-equipments-content";
 import { LabEquipmentDiagram } from "@/components/lab-equipment-diagrams";
+import { labEquipmentDetails } from "@/lib/content/lab-equipment-details";
 import {
   Search,
   ArrowLeft,
@@ -46,7 +47,13 @@ import {
   LayoutGrid,
   PackageSearch,
   CheckCircle,
-  Scale
+  Scale,
+  PlayCircle,
+  Target,
+  Gauge,
+  Wrench,
+  AlertTriangle,
+  ShieldAlert
 } from "lucide-react";
 
 // ─────────────────────────────────────────────
@@ -134,6 +141,112 @@ const wrapTablesInScrollDiv = (container: HTMLElement) => {
   });
 };
 
+
+// ─────────────────────────────────────────────
+// Clean scientific-text renderer
+// Content is stored as markdown/LaTeX-like plain text. Convert it to clean
+// HTML so raw symbols (**, $$, \frac, table pipes) never reach the user.
+// ─────────────────────────────────────────────
+const GREEK: Record<string, string> = {
+  alpha: "α", beta: "β", gamma: "γ", delta: "δ", epsilon: "ε", zeta: "ζ",
+  eta: "η", theta: "θ", kappa: "κ", lambda: "λ", mu: "μ", nu: "ν",
+  pi: "π", rho: "ρ", sigma: "σ", tau: "τ", phi: "φ", omega: "ω",
+  Delta: "Δ", Sigma: "Σ", Omega: "Ω",
+};
+
+function cleanLatex(tex: string): string {
+  let t = tex;
+  for (let i = 0; i < 6; i++) {
+    t = t.replace(/\\d?frac\{([^{}]*)\}\{([^{}]*)\}/g, "($1) / ($2)");
+    t = t.replace(/\\text\{([^{}]*)\}/g, "$1");
+    t = t.replace(/\\mathrm\{([^{}]*)\}/g, "$1");
+    t = t.replace(/\\xrightarrow\{([^{}]*)\}/g, " —$1→ ");
+    t = t.replace(/\^\{([^{}]*)\}/g, "<sup>$1</sup>");
+    t = t.replace(/_\{([^{}]*)\}/g, "<sub>$1</sub>");
+  }
+  t = t
+    .replace(/\\Rightarrow/g, "⇒").replace(/\\rightarrow/g, "→")
+    .replace(/\\leftarrow/g, "←").replace(/\\uparrow/g, "↑")
+    .replace(/\\downarrow/g, "↓").replace(/\\times/g, "×")
+    .replace(/\\cdot/g, "·").replace(/\\approx/g, "≈")
+    .replace(/\\leq/g, "≤").replace(/\\geq/g, "≥").replace(/\\neq/g, "≠")
+    .replace(/\\pm/g, "±").replace(/\\degree/g, "°")
+    .replace(/\\%/g, "%").replace(/\\,/g, " ").replace(/\\quad/g, "  ")
+    .replace(/\\left|\\right/g, "")
+    .replace(/\\sqrt/g, "√")
+    .replace(/\\([a-zA-Z]+)/g, (_m, name) => GREEK[name] ?? name)
+    .replace(/[{}]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return t;
+}
+
+function escapeHtml(s: string): string {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function inlineMd(s: string): string {
+  let t = escapeHtml(s);
+  t = t.replace(/\$\$([^$]+)\$\$/g, (_m, tex) =>
+    `<span class="font-medium text-indigo-900">${cleanLatex(escapeHtml(tex))}</span>`);
+  t = t.replace(/\$([^$\n]+)\$/g, (_m, tex) =>
+    `<span class="font-medium text-indigo-900">${cleanLatex(escapeHtml(tex))}</span>`);
+  t = t.replace(/\*\*\*([^*]+)\*\*\*/g, "<strong><em>$1</em></strong>");
+  t = t.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  t = t.replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+  t = t.replace(/`([^`]+)`/g, "<code>$1</code>");
+  t = t.replace(/\*+/g, ""); // strip any unbalanced markdown asterisks
+  return t;
+}
+
+export function scientificTextToHtml(raw: string): string {
+  if (!raw) return "";
+  const lines = raw.replace(/\r\n/g, "\n").split("\n");
+  const out: string[] = [];
+  let list: string[] | null = null;
+  let listTag = "ul";
+  const flushList = () => {
+    if (list) { out.push(`<${listTag}>${list.join("")}</${listTag}>`); list = null; }
+  };
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    if (!line) { flushList(); continue; }
+    // Display formula block $$ ... $$ (possibly multi-line)
+    if (line.startsWith("$$")) {
+      flushList();
+      let tex = line.replace(/^\$\$/, "");
+      while (!tex.includes("$$") && i + 1 < lines.length) { i++; tex += " " + lines[i].trim(); }
+      tex = tex.replace(/\$\$.*$/, "");
+      out.push(`<div class="my-3 px-3 py-2 bg-indigo-50 border border-indigo-100 rounded-lg text-center font-medium text-indigo-900 overflow-x-auto">${cleanLatex(escapeHtml(tex))}</div>`);
+      continue;
+    }
+    // Markdown table
+    if (line.startsWith("|") && i + 1 < lines.length && /^\|?[\s:|-]+\|?$/.test(lines[i + 1].trim()) && lines[i + 1].includes("-")) {
+      flushList();
+      const cells = (r: string) => r.replace(/^\||\|$/g, "").split("|").map((c) => inlineMd(c.trim()));
+      const head = cells(line); i++;
+      const rows: string[][] = [];
+      while (i + 1 < lines.length && lines[i + 1].trim().startsWith("|")) { i++; rows.push(cells(lines[i].trim())); }
+      out.push(`<table><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`);
+      continue;
+    }
+    const bullet = line.match(/^[-•]\s+(.*)$/);
+    const numbered = line.match(/^\d+[.)]\s+(.*)$/);
+    if (bullet || numbered) {
+      const tag = numbered ? "ol" : "ul";
+      if (!list || listTag !== tag) { flushList(); list = []; listTag = tag; }
+      list.push(`<li>${inlineMd((bullet ?? numbered)![1])}</li>`);
+      continue;
+    }
+    flushList();
+    const heading = line.match(/^#{1,4}\s+(.*)$/);
+    if (heading) { out.push(`<h4>${inlineMd(heading[1])}</h4>`); continue; }
+    out.push(`<p>${inlineMd(line)}</p>`);
+  }
+  flushList();
+  return out.join("\n");
+}
+
 const SafeHTML = ({ html }: { html: string }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   useEffect(() => { if (containerRef.current) wrapTablesInScrollDiv(containerRef.current); }, [html]);
@@ -149,7 +262,7 @@ const SafeHTML = ({ html }: { html: string }) => {
         [&_li]:break-words [&_li]:text-gray-600
         [&_strong]:font-semibold [&_strong]:text-gray-900
       "
-      dangerouslySetInnerHTML={{ __html: html }}
+      dangerouslySetInnerHTML={{ __html: scientificTextToHtml(html) }}
     />
   );
 };
@@ -203,6 +316,33 @@ const EquipmentDetail = ({ equipment, content }: { equipment: any; content: any 
     <Section title={content.principleTitle} icon={Activity} accentColor="emerald">
       <SafeHTML html={equipment.principle} />
     </Section>
+
+    {labEquipmentDetails[equipment.id] && (
+      <>
+        <Section title="Operation — Step by Step" icon={PlayCircle} accentColor="blue">
+          <ol className="list-decimal pl-5 space-y-2 text-sm sm:text-base text-gray-700 leading-relaxed">
+            {labEquipmentDetails[equipment.id].operation.map((step: string, i: number) => (
+              <li key={i} className="break-words">{step}</li>
+            ))}
+          </ol>
+        </Section>
+        <Section title="Applications in Dairy & Food Laboratory" icon={Target} accentColor="orange">
+          <p className="text-sm sm:text-base text-gray-700 leading-relaxed break-words">{labEquipmentDetails[equipment.id].applications}</p>
+        </Section>
+        <Section title="Calibration & Verification" icon={Gauge} accentColor="teal">
+          <p className="text-sm sm:text-base text-gray-700 leading-relaxed break-words">{labEquipmentDetails[equipment.id].calibration}</p>
+        </Section>
+        <Section title="Maintenance" icon={Wrench} accentColor="purple">
+          <p className="text-sm sm:text-base text-gray-700 leading-relaxed break-words">{labEquipmentDetails[equipment.id].maintenance}</p>
+        </Section>
+        <Section title="Common Errors & Troubleshooting" icon={AlertTriangle} accentColor="orange">
+          <p className="text-sm sm:text-base text-gray-700 leading-relaxed break-words">{labEquipmentDetails[equipment.id].errors}</p>
+        </Section>
+        <Section title="Safety Precautions" icon={ShieldAlert} accentColor="indigo">
+          <p className="text-sm sm:text-base text-gray-700 leading-relaxed break-words">{labEquipmentDetails[equipment.id].safety}</p>
+        </Section>
+      </>
+    )}
 
     {equipment.parts && equipment.parts.length > 0 && (
       <Section title={content.partsTitle} icon={RotateCw} accentColor="purple">
