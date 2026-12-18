@@ -18,6 +18,7 @@ import { adulterationContent } from "@/lib/content/adulteration-content";
 import { cn } from "@/lib/utils";
 import { LearningCheck } from "@/components/learning-check";
 import { AdulterationFlowDiagram } from "@/components/dairy-diagrams";
+import { AdulterationTubeVisual } from "@/components/adulteration-test-tubes";
 
 type AdulterationCategory = 'platform-tests' | 'preservatives' | 'adulterants';
 
@@ -165,6 +166,7 @@ export function AdulterationModal({
                         </span>
                       </AccordionTrigger>
                       <AccordionContent className="pb-4 text-gray-600 leading-relaxed">
+                        <AdulterationTubeVisual title={item.title} />
                         {/* Key fix: overflow-x-auto + max-w-full keeps tables from blowing out */}
                         <div
                           className={cn(
