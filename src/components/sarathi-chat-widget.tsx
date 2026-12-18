@@ -692,6 +692,14 @@ function ChatInterface({ isOpen, onClose, activeMode, setActiveMode }: { isOpen:
   // --- Renders ---
 
   const isGyanHome = activeMode === 'gyan-ai' && !selectedTopic;
+  // Resume Builder handoff: prefill pasted resume for mock interview
+  useEffect(() => {
+    if (activeMode === 'gyan-ai' && selectedTopic === 'Interview Preparation') {
+      try { const t = localStorage.getItem('dairyhub_resume_for_interview'); if (t && !pastedResume) setPastedResume(t); } catch {}
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeMode, selectedTopic]);
+
   const isInterviewSetup = activeMode === 'gyan-ai' && selectedTopic === 'Interview Preparation' && messages.length === 0;
 
   return (
