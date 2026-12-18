@@ -295,20 +295,20 @@ export function JobLaunchpadModal({ isOpen, setIsOpen }: JobLaunchpadModalProps)
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogContent className="max-w-4xl w-[96vw] max-h-[92vh] h-[92vh] flex flex-col p-0 rounded-2xl overflow-hidden bg-slate-50 border border-slate-200 shadow-2xl">
         {/* Header */}
-        <DialogHeader className="p-4 sm:p-5 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white border-b border-slate-800 pr-12">
+        <DialogHeader className="p-3 sm:p-5 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white border-b border-slate-800 pr-10 sm:pr-12 shrink-0">
           <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-xl bg-indigo-600/40 border border-indigo-400/40 text-amber-300 shrink-0">
-                <Rocket className="w-6 h-6 animate-pulse" />
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+              <div className="p-1.5 sm:p-2.5 rounded-lg sm:rounded-xl bg-indigo-600/40 border border-indigo-400/40 text-amber-300 shrink-0">
+                <Rocket className="w-4 h-4 sm:w-6 sm:h-6 animate-pulse" />
               </div>
               <div>
-                <DialogTitle className="text-base sm:text-xl font-extrabold text-white flex items-center gap-2">
-                  Dairy & Food Professional Job Launchpad
+                <DialogTitle className="text-sm sm:text-xl font-extrabold text-white flex items-center gap-1.5 sm:gap-2 leading-tight">
+                  Dairy & Food <span className="hidden sm:inline">Professional </span>Job Launchpad
                   <Badge className="bg-amber-400 text-slate-950 font-black text-[10px] px-2 py-0.5 rounded-full">
                     LIVE
                   </Badge>
                 </DialogTitle>
-                <p className="text-xs text-slate-300 mt-0.5">
+                <p className="hidden sm:block text-xs text-slate-300 mt-0.5">
                   Community Career Board to post hiring vacancies & candidate profiles for Food/Dairy professionals
                 </p>
               </div>
@@ -316,63 +316,63 @@ export function JobLaunchpadModal({ isOpen, setIsOpen }: JobLaunchpadModalProps)
           </div>
 
           {/* Tab Navigation */}
-          <div className="flex items-center gap-2 mt-4 flex-wrap">
+          <div className="flex items-center gap-1.5 sm:gap-2 mt-2.5 sm:mt-4 flex-nowrap overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <button
               onClick={() => setActiveTab("live")}
               className={cn(
-                "px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5",
+                "px-2.5 sm:px-3.5 py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1 sm:gap-1.5 shrink-0 whitespace-nowrap",
                 activeTab === "live"
                   ? "bg-emerald-600 text-white shadow-md"
                   : "bg-slate-800 text-slate-300 hover:bg-slate-700"
               )}
             >
-              <Briefcase className="w-3.5 h-3.5" /> Live Jobs (Auto-Updated)
+              <Briefcase className="w-3.5 h-3.5" /> Live Jobs<span className="hidden sm:inline">&nbsp;(Auto-Updated)</span>
             </button>
 
             <button
               onClick={() => setActiveTab("browse")}
               className={cn(
-                "px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5",
+                "px-2.5 sm:px-3.5 py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1 sm:gap-1.5 shrink-0 whitespace-nowrap",
                 activeTab === "browse"
                   ? "bg-indigo-600 text-white shadow-md"
                   : "bg-slate-800 text-slate-300 hover:bg-slate-700"
               )}
             >
-              <Search className="w-3.5 h-3.5" /> Community Posts ({posts.length})
+              <Search className="w-3.5 h-3.5" /> Community<span className="hidden sm:inline">&nbsp;Posts</span> ({posts.length})
             </button>
 
             <button
               onClick={() => setActiveTab("post-hiring")}
               className={cn(
-                "px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5",
+                "px-2.5 sm:px-3.5 py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1 sm:gap-1.5 shrink-0 whitespace-nowrap",
                 activeTab === "post-hiring"
                   ? "bg-emerald-600 text-white shadow-md"
                   : "bg-slate-800 text-slate-300 hover:bg-slate-700"
               )}
             >
-              <PlusCircle className="w-3.5 h-3.5" /> 📢 Post Vacancy (Hiring)
+              <PlusCircle className="w-3.5 h-3.5" /> 📢 Post Vacancy<span className="hidden sm:inline">&nbsp;(Hiring)</span>
             </button>
 
             <button
               onClick={() => setActiveTab("post-seeking")}
               className={cn(
-                "px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5",
+                "px-2.5 sm:px-3.5 py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1 sm:gap-1.5 shrink-0 whitespace-nowrap",
                 activeTab === "post-seeking"
                   ? "bg-purple-600 text-white shadow-md"
                   : "bg-slate-800 text-slate-300 hover:bg-slate-700"
               )}
             >
-              <UserCheck className="w-3.5 h-3.5" /> 🙋‍♂️ Post Profile (Seeking Job)
+              <UserCheck className="w-3.5 h-3.5" /> 🙋‍♂️ Post Profile<span className="hidden sm:inline">&nbsp;(Seeking Job)</span>
             </button>
           </div>
         </DialogHeader>
 
         {/* Content Area */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5">
+        <div className="flex-1 overflow-y-auto p-3 sm:p-5">
 
           {activeTab === "live" && (
-            <div className="space-y-4">
-              <div className="p-3.5 bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <div className="space-y-2.5 sm:space-y-4">
+              <div className="p-2 sm:p-3.5 bg-white rounded-xl sm:rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 sm:gap-3">
                 <div className="relative flex-1">
                   <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
                   <input
@@ -389,7 +389,7 @@ export function JobLaunchpadModal({ isOpen, setIsOpen }: JobLaunchpadModalProps)
                       key={scope}
                       onClick={() => setLiveScope(scope)}
                       className={cn(
-                        "px-3 py-1.5 rounded-lg text-[11px] font-extrabold transition-all",
+                        "flex-1 sm:flex-none px-2 sm:px-3 py-1.5 rounded-lg text-[11px] font-extrabold transition-all whitespace-nowrap",
                         liveScope === scope
                           ? "bg-emerald-600 text-white shadow-sm"
                           : "bg-slate-100 text-slate-600 hover:bg-slate-200"
@@ -401,8 +401,8 @@ export function JobLaunchpadModal({ isOpen, setIsOpen }: JobLaunchpadModalProps)
                 </div>
               </div>
 
-              <p className="text-[11px] text-slate-500 font-medium">
-                Real dairy & food listings fetched automatically from official employer portals and job feeds, refreshed every 3 hours. Old listings (45+ days) are removed automatically.
+              <p className="text-[10px] sm:text-[11px] text-slate-500 font-medium truncate sm:whitespace-normal">
+                <span className="hidden sm:inline">Real dairy & food listings fetched automatically from official employer portals and job feeds, refreshed every 3 hours. Old listings (45+ days) are removed automatically.</span><span className="sm:hidden">Real listings, refreshed every 3 hours.</span>
                 {liveFetchedAt
                   ? ` Last updated: ${new Date(liveFetchedAt).toLocaleString("en-IN")}.`
                   : ""}
