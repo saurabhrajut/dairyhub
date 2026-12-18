@@ -219,6 +219,11 @@ export default function LoginPage() {
                                 Sign Up
                             </Link>
                         </p>
+                        <p className="text-xs text-teal-200/60 mt-3">
+                            <Link href="/about" className="hover:underline">About</Link>{" · "}
+                            <Link href="/contact" className="hover:underline">Contact</Link>{" · "}
+                            <Link href="/privacy" className="hover:underline">Privacy Policy</Link>
+                        </p>
                     </div>
                 </div>
             </div>

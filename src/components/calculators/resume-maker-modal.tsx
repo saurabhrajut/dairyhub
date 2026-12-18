@@ -3,6 +3,7 @@
 import React from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ResumeMakerCalc } from "./resume-maker-calc";
+import { PremiumUpsell } from "../monetization";
 
 interface ResumeMakerModalProps {
   isOpen: boolean;
@@ -19,6 +20,7 @@ export function ResumeMakerModal({ isOpen, setIsOpen }: ResumeMakerModalProps) {
           </DialogTitle>
         </DialogHeader>
         <div className="flex-1 overflow-y-auto p-1 sm:p-2">
+          <PremiumUpsell compact />
           <ResumeMakerCalc />
         </div>
       </DialogContent>

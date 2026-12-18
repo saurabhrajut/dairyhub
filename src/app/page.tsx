@@ -22,6 +22,7 @@ import { useSplashScreen } from "@/context/splash-screen-context";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/auth-context";
 import { useRouter } from "next/navigation";
+import { AdSlot, PremiumUpsell, AffiliateResources, PaidServices, DigitalProducts } from "@/components/monetization";
 
 const AnimatedBackground = () => {
   const icons = [
@@ -117,13 +118,18 @@ export default function Home() {
           </div>
 
           <TopicGrid activeTab={activeTab} />
+          <AdSlot placement="home" />
+          <PremiumUpsell />
+          <AffiliateResources />
+          <PaidServices />
+          <DigitalProducts />
         </main>
         
         {/* Footer with Links */}
         <footer className="w-full py-6 mt-6 border-t border-gray-200/50 text-center z-20 relative mb-12">
           <div className="flex flex-col sm:flex-row justify-center items-center gap-4 sm:gap-8 text-sm font-medium text-gray-600">
             <a 
-              href="/privacy.html" 
+              href="/privacy" 
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-blue-600 hover:underline transition-colors px-4 py-2 rounded-lg hover:bg-white/50"
@@ -138,6 +144,9 @@ export default function Home() {
             >
               Terms of Service
             </a>
+            <a href="/employers" className="hover:text-blue-600 hover:underline transition-colors px-4 py-2 rounded-lg hover:bg-white/50">Post a Job</a>
+            <a href="/about" className="hover:text-blue-600 hover:underline transition-colors px-4 py-2 rounded-lg hover:bg-white/50">About Us</a>
+            <a href="/contact" className="hover:text-blue-600 hover:underline transition-colors px-4 py-2 rounded-lg hover:bg-white/50">Contact</a>
             <a
               href="https://play.google.com/store/apps/details?id=in.co.dairyhub"
               target="_blank"
