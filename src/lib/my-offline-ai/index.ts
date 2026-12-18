@@ -1,5 +1,6 @@
 // --- MAIN CONTROLLER ---
 import { handleSarathiChat } from "./sarathi";
+import { sarathiBrain } from "./brain";
 import { handleCareerExpert } from "./expert";
 import { handleInterviewSession } from "./interview";
 
@@ -33,6 +34,9 @@ export async function generateOfflineResponse(
     return handleCareerExpert("Career Guidance", lastUserMessage);
   }
 
-  // C. Default Sarathi Mode
+  // C. Default Sarathi Mode — new brain first (calculators + curated KB),
+  // legacy chat only if brain has no match.
+  const brain = sarathiBrain(lastUserMessage, language, userName);
+  if (brain.matched) return brain.text;
   return handleSarathiChat(lastUserMessage, userName, gender, language, messages.length);
 }

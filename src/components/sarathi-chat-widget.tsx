@@ -29,6 +29,7 @@ import { cn } from "@/lib/utils";
 
 import { Select } from "@/components/ui/select";
 import { generateOfflineResponse } from "@/lib/my-offline-ai";
+import { sarathiBrain } from "@/lib/my-offline-ai/brain";
 import { selectOfflineQuestions, evaluateOfflineAnswer } from "@/lib/my-offline-ai/interview";
 
 // --- Types ---
@@ -190,7 +191,7 @@ async function callClaudeAPI(
     return await callGeminiAPI(messages, systemPrompt, apiKey);
   }
 
-// Sarathi AI - Friendly Assistant
+// Sarathi AI - Friendly Assistant (hybrid: free server API, else offline brain)
 async function sarathiAIOffline(
   userName: string,
   gender: string,
@@ -198,40 +199,26 @@ async function sarathiAIOffline(
   language: string,
   history: Array<{ role: string; content: string }>
 ): Promise<string> {
-  const messages = [
-    ...history.map(h => ({ role: h.role, content: h.content })),
-    { role: "user", content: question }
-  ];
-
   try {
-    const isHinglish = language === 'Hinglish';
-    let genderInstruction = "";
-    if (isHinglish) {
-      if (gender === 'male') genderInstruction = `Address the user in a very friendly manner as "Bhai", "Bhaiya", or "Yaar".`;
-      else if (gender === 'female') genderInstruction = `Address the user in a very friendly manner as "Behen", "Didi", or "Dear".`;
-      else genderInstruction = `Address the user in a very friendly manner as "Dost" or "Yaar".`;
-    } else {
-      if (gender === 'male') genderInstruction = `Address the user in a very friendly manner as "bro", "brother", or "buddy".`;
-      else if (gender === 'female') genderInstruction = `Address the user in a very friendly manner as "sister", "didi", or "dear".`;
-      else genderInstruction = `Address the user in a very friendly manner as "friend" or "champion".`;
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question, language, userName }),
+      signal: AbortSignal.timeout(15000),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data?.text) {
+        const links = (data.links || []).map((l: any) => `\n🔗 ${l.label}: ${l.href}`).join('');
+        return data.text + links;
+      }
     }
-
-    const systemPrompt = `You are Sarathi - a friendly, super witty, and slightly comedic AI companion for the dairy and food industry.
-  
-Your character & guidelines:
-- You are a close friend (dost/yaar) to the user.
-- ${genderInstruction}
-- Talk like a real friend, using a casual, warm, and highly engaging tone.
-- Crack light jokes, funny comments, or witty remarks in between your conversation.
-- Answer user queries with useful information about dairy technology, food processing, quality, etc.
-- Response language: ${language}.
-- User's name: ${userName}
-- User's gender: ${gender}`;
-
-    return await callClaudeAPI(messages, systemPrompt);
-  } catch (e) {
-    // Instant local offline engine fallback
-    return await generateOfflineResponse(messages, "Sarathi friendly assistant", userName, (gender as any) || 'other', language);
+    throw new Error('chat api unavailable');
+  } catch {
+    // Offline / Android bundle / API down — Sarathi brain answers locally.
+    const brain = sarathiBrain(question, language, userName);
+    const links = brain.links.map((l) => `\n🔗 ${l.label}: ${l.href}`).join('');
+    return brain.text + links;
   }
 }
 
@@ -401,14 +388,14 @@ function ChatInterface({ isOpen, onClose, activeMode, setActiveMode }: { isOpen:
   const [history, setHistory] = useState<Array<{ role: string; content: string }>>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [language, setLanguage] = useState('English');
+  const [language, setLanguage] = useState(() => (typeof window !== 'undefined' && localStorage.getItem('sarathi_language')) || 'Hinglish');
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   // Gyan AI Specifics
   const [selectedTopic, setSelectedTopic] = useState<GyanAITopic | null>(null);
   const [experienceLevel, setExperienceLevel] = useState<'Fresher Student' | 'Experienced Person'>('Fresher Student');
-  const [interviewMode, setInterviewMode] = useState<'online' | 'offline'>('offline');
+  const [interviewMode, setInterviewMode] = useState<'online' | 'offline'>('online');
   const [offlineQuestions, setOfflineQuestions] = useState<any[]>([]);
   const [currentQuestionIdx, setCurrentQuestionIdx] = useState<number>(0);
   const [resumeFile, setResumeFile] = useState<File | null>(null);
@@ -417,7 +404,8 @@ function ChatInterface({ isOpen, onClose, activeMode, setActiveMode }: { isOpen:
   const [resumeText, setResumeText] = useState("");
   const [showSettings, setShowSettings] = useState(false);
   const [settingsApiKey, setSettingsApiKey] = useState("");
-  const [sarathiMode, setSarathiMode] = useState<'online' | 'offline'>('offline');
+  const [suggestions, setSuggestions] = useState<string[]>(['CLR 28 fat 4.5 SNF kitna?', 'Doodh me milawat kaise check karein?', 'Paneer kaise banta hai?']);
+  const [sarathiMode, setSarathiMode] = useState<'online' | 'offline'>('online');
 
   // Sync API Key from localStorage
   useEffect(() => {
@@ -568,6 +556,7 @@ function ChatInterface({ isOpen, onClose, activeMode, setActiveMode }: { isOpen:
                     languageRef.current
                 );
             } else {
+                setSuggestions(sarathiBrain(query, languageRef.current, user?.displayName || 'Dost').suggestions);
                 responseText = await sarathiAIOffline(
                     user?.displayName || 'User',
                     user?.gender || 'other',
@@ -1045,6 +1034,15 @@ function ChatInterface({ isOpen, onClose, activeMode, setActiveMode }: { isOpen:
                         Experts
                     </Button>
                  )}
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    title="Clear chat"
+                    onClick={() => { setMessages([]); setHistory([]); const k = getCacheKey(); if (k) localStorage.removeItem(k); triggerWelcomeMessage(); }}
+                    className="h-9 w-9 rounded-xl hover:bg-white/20 text-white transition-all"
+                >
+                    <RotateCcw className="w-4 h-4" />
+                </Button>
                 <Button 
                     variant="ghost" 
                     size="icon" 
@@ -1305,7 +1303,12 @@ function ChatInterface({ isOpen, onClose, activeMode, setActiveMode }: { isOpen:
                                       : "bg-white border border-slate-200/80 text-slate-800 mr-auto rounded-tl-none shadow-slate-100"
                                 )}>
                                     <span className="whitespace-pre-wrap leading-relaxed"><BoldText text={msg.text} /></span>
-                                    <span className="text-[8px] opacity-70 mt-1 text-right block self-end">{msg.timestamp}</span>
+                                    <span className="flex items-center gap-2 mt-1 self-end">
+                                        {msg.role === 'assistant' && (
+                                            <button onClick={() => navigator.clipboard?.writeText(msg.text)} className="text-[9px] font-bold opacity-60 hover:opacity-100">Copy</button>
+                                        )}
+                                        <span className="text-[8px] opacity-70">{msg.timestamp}</span>
+                                    </span>
                                 </div>
                             )}
                         </div>
@@ -1339,13 +1342,24 @@ function ChatInterface({ isOpen, onClose, activeMode, setActiveMode }: { isOpen:
                 </div>
             )}
 
+            {activeMode === 'sarathi' && suggestions.length > 0 && (
+                <div className="px-3 py-2 bg-white border-t border-slate-100 flex gap-2 overflow-x-auto shrink-0">
+                    {suggestions.map((sug) => (
+                        <button key={sug} onClick={() => handleSendMessage(sug)} disabled={isLoading}
+                            className="whitespace-nowrap text-[11px] font-semibold px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 hover:bg-indigo-100 active:scale-95 transition-all">
+                            {sug}
+                        </button>
+                    ))}
+                </div>
+            )}
+
             {/* Input Bar */}
             {(!isGyanHome && !isInterviewSetup) && (
                 <div className="p-3 border-t border-slate-200/80 bg-white flex items-center gap-2 shrink-0 z-10 shadow-lg">
                     {/* Language Selector Dropdown */}
                     <select
                         value={language}
-                        onChange={(e) => setLanguage(e.target.value)}
+                        onChange={(e) => { setLanguage(e.target.value); localStorage.setItem('sarathi_language', e.target.value); }}
                         className="h-9 px-2 text-[10px] font-bold bg-slate-100 border border-slate-200 text-slate-700 rounded-xl focus:outline-none focus:ring-1 focus:ring-indigo-500"
                     >
                         <option value="English">EN</option>
