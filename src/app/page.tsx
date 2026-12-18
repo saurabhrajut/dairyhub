@@ -1,4 +1,5 @@
 "use client";
+// Lab Equipments detail upgrade (clean scientific text, no raw symbols).
 // Homepage stays clean: no Premium banner or Expert Services section anywhere (premium via Profile, ads only).
 
 import dynamic from 'next/dynamic';
