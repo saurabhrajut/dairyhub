@@ -1,5 +1,5 @@
 "use client";
-// Homepage stays clean: no Premium banner or Expert Services section (premium via Profile).
+// Homepage stays clean: no Premium banner or Expert Services section anywhere (premium via Profile, ads only).
 
 import dynamic from 'next/dynamic';
 const Header = dynamic(() => import('@/components/header').then(m => ({ default: m.Header })), { ssr: false });
