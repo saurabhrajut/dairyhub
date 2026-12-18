@@ -17,10 +17,14 @@ import {
   Coffee,
   Fish,
   Egg,
-  LucideIcon
+  LucideIcon,
+  Apple,
+  ShieldCheck,
+  Gauge
 } from "lucide-react";
 
 export type FoodCategoryGroup =
+  | "Universal Food Testing"
   | "🥛 Non-Dairy Cream (NDC) / Whipping Cream"
   | "🌾 Cereal & Grain Products"
   | "🍪 Bakery & Confectionery"
@@ -44,6 +48,78 @@ export interface FoodProductItem {
 }
 
 export const FOOD_PRODUCT_CATALOG: FoodProductItem[] = [
+  {
+    id: "prod-universal-proximate",
+    categoryGroup: "Universal Food Testing",
+    title: "Proximate Analysis & Nutrition Labelling",
+    subtitle: "Moisture, Ash, Protein, Fat, Fibre, Carbohydrate, Energy, Sugar, Salt, Acidity & aw",
+    description: "Complete proximate battery for nutrition label declaration: moisture/Karl Fischer, ash/AIA, Kjeldahl protein, Soxhlet fat, fibre, carbohydrate by difference and Atwater energy, with worked examples.",
+    icon: FlaskConical,
+    colorClass: "text-sky-700",
+    bgClass: "bg-sky-50 hover:bg-sky-100",
+    borderClass: "border-sky-200 hover:border-sky-400",
+    testIds: ["uni-moisture", "uni-ash", "uni-protein", "uni-fat", "uni-fibre", "uni-carb-energy", "uni-sugar-brix", "uni-salt", "uni-acidity-ph", "uni-aw", "uni-nutrition-vitamins"]
+  },
+  {
+    id: "prod-universal-oils",
+    categoryGroup: "Universal Food Testing",
+    title: "Oils & Fats Quality \u2014 PV, FFA, IV, SV, RI",
+    subtitle: "Peroxide Value, FFA/Acid Value, Iodine & Saponification Value, RI, Melting Point, Specific Gravity",
+    description: "Scientific oil/fat quality and identity testing: primary and hydrolytic rancidity, unsaturation, chain length and physical constants for ghee, edible oils and frying fats.",
+    icon: Droplet,
+    colorClass: "text-amber-700",
+    bgClass: "bg-amber-50 hover:bg-amber-100",
+    borderClass: "border-amber-200 hover:border-amber-400",
+    testIds: ["uni-pv", "uni-ffa", "uni-iv-sv", "uni-ri-mp-sg", "uni-fat", "uni-moisture"]
+  },
+  {
+    id: "prod-universal-additives",
+    categoryGroup: "Universal Food Testing",
+    title: "Additives, Preservatives, Sweeteners & Colours",
+    subtitle: "Benzoate, Sorbate, SO2, Artificial Sweeteners & Synthetic Colours by HPLC",
+    description: "Legal additive compliance testing with HPLC separation, calibration and product-specific FSSAI maxima verification.",
+    icon: ShieldCheck,
+    colorClass: "text-violet-700",
+    bgClass: "bg-violet-50 hover:bg-violet-100",
+    borderClass: "border-violet-200 hover:border-violet-400",
+    testIds: ["uni-preservatives", "uni-sweetener-colour", "uni-sugar-brix", "uni-salt"]
+  },
+  {
+    id: "prod-universal-contaminants",
+    categoryGroup: "Universal Food Testing",
+    title: "Contaminants & Safety \u2014 Metals, Pesticides, Mycotoxins",
+    subtitle: "Heavy Metals ICP-MS, Pesticide QuEChERS GC/LC-MS/MS, Aflatoxin, Allergen ELISA, GMO PCR",
+    description: "Advanced safety testing for toxic elements, pesticide residues, mycotoxins, allergens and GMO screening with sampling and validation controls.",
+    icon: Microscope,
+    colorClass: "text-rose-700",
+    bgClass: "bg-rose-50 hover:bg-rose-100",
+    borderClass: "border-rose-200 hover:border-rose-400",
+    testIds: ["uni-heavy-metals", "uni-pesticide", "uni-mycotoxin", "uni-allergen", "uni-gmo"]
+  },
+  {
+    id: "prod-universal-physical",
+    categoryGroup: "Universal Food Testing",
+    title: "Physical, Sensory, Shelf-Life & Packaging",
+    subtitle: "Viscosity, Texture, Colour L*a*b*, Sensory Panel, Accelerated Shelf-Life, Migration",
+    description: "Consumer quality and stability science: rheology, texture profile, instrumental colour, sensory evaluation, accelerated shelf-life modelling and packaging migration.",
+    icon: Gauge,
+    colorClass: "text-teal-700",
+    bgClass: "bg-teal-50 hover:bg-teal-100",
+    borderClass: "border-teal-200 hover:border-teal-400",
+    testIds: ["uni-viscosity-texture", "uni-colour-sensory", "uni-aw", "uni-shelflife", "uni-migration"]
+  },
+  {
+    id: "prod-fruit-veg-honey",
+    categoryGroup: "Universal Food Testing",
+    title: "Fruits, Vegetables, Honey & Sugar",
+    subtitle: "Maturity TSS/Acid Ratio, Firmness, Honey HMF/Diastase, Sugar Purity & Residues",
+    description: "Fresh produce maturity grading and honey/sugar authenticity testing with residue safety screening.",
+    icon: Apple,
+    colorClass: "text-green-700",
+    bgClass: "bg-green-50 hover:bg-green-100",
+    borderClass: "border-green-200 hover:border-green-400",
+    testIds: ["uni-fruitveg", "uni-honey-sugar", "uni-sugar-brix", "uni-acidity-ph", "uni-pesticide", "uni-heavy-metals"]
+  },
   // ─────────────────────────────────────────────
   // 1. NON-DAIRY CREAM (NDC) / WHIPPING CREAM
   // ─────────────────────────────────────────────

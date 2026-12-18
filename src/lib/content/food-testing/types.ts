@@ -3,6 +3,7 @@ import React from "react";
 export type TestType = "Chemical" | "Physical" | "Microbiological";
 
 export type FoodCategory =
+  | "Universal Food Testing"
   | "Non-Dairy Cream (NDC)"
   | "Cereal & Grain Products"
   | "Bakery & Confectionery"
