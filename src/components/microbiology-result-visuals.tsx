@@ -1,4 +1,7 @@
 "use client";
+import { useLanguage } from "@/context/language-context";
+import { localize } from "@/lib/hinglish";
+"use client";
 
 // Positive vs Negative final-result visuals for Microbiology tests.
 // Petri-dish pair (colonies / no growth, characteristic colony colours) or
@@ -119,31 +122,32 @@ function Tube({ x, fill, effect, positive, label, sub }: { x: number; fill: stri
 }
 
 export function MicrobiologyResultVisual({ testId, title }: { testId?: string; title: string }) {
+  const { language } = useLanguage(); const L=(x:string)=>localize(x,language);
   const spec = (testId && SPECS[testId]) || null;
   if (!spec) return null;
   return (
     <figure className="my-4 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
       <figcaption className="mb-1 text-sm font-bold text-slate-800">
-        Final Result — Positive vs Negative
+        {language==='hi'?'Final Result (natija) — Positive vs Negative':'Final Result — Positive vs Negative'}
         <span className="block text-[11px] font-medium text-slate-500">{spec.medium}</span>
       </figcaption>
       <svg viewBox="0 0 340 176" className="mx-auto h-auto w-full max-w-[440px]" role="img"
         aria-label={`${title}: positive ${spec.posLabel}, negative ${spec.negLabel}`}>
         {spec.kind === "petri" ? (
           <>
-            <Petri cx={86} spec={spec} positive label="✗ Positive" sub={spec.posLabel} />
+            <Petri cx={86} spec={spec} positive label="✗ Positive" sub={L(spec.posLabel)} />
             <text x={170} y={84} textAnchor="middle" fontSize={13} fontWeight={800} fill="#94a3b8">vs</text>
-            <Petri cx={254} spec={spec} positive={false} label="✓ Negative" sub={spec.negLabel} />
+            <Petri cx={254} spec={spec} positive={false} label="✓ Negative" sub={L(spec.negLabel)} />
           </>
         ) : (
           <>
-            <Tube x={62} fill={spec.posFill ?? CREAM} effect={spec.effect} positive label="✗ Positive" sub={spec.posLabel} />
+            <Tube x={62} fill={spec.posFill ?? CREAM} effect={spec.effect} positive label="✗ Positive" sub={L(spec.posLabel)} />
             <text x={170} y={84} textAnchor="middle" fontSize={13} fontWeight={800} fill="#94a3b8">vs</text>
-            <Tube x={242} fill={spec.negFill ?? CREAM} positive={false} label="✓ Negative" sub={spec.negLabel} />
+            <Tube x={242} fill={spec.negFill ?? CREAM} positive={false} label="✓ Negative" sub={L(spec.negLabel)} />
           </>
         )}
       </svg>
-      <p className="mt-1 text-xs leading-relaxed text-slate-500">{spec.caption}</p>
+      <p className="mt-1 text-xs leading-relaxed text-slate-500">{L(spec.caption)}</p>
     </figure>
   );
 }

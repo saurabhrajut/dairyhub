@@ -1,4 +1,6 @@
 "use client";
+import { useLanguage } from "@/context/language-context";
+import { localize } from "@/lib/hinglish";
 
 import React, { useState, useRef, useEffect } from "react";
 import {
@@ -246,6 +248,7 @@ export function FoodTestingLaunchpadModal({
   isOpen,
   setIsOpen,
 }: FoodTestingModalProps) {
+  const { language } = useLanguage(); const L=(x:string)=>localize(x,language);
   const [selectedProduct, setSelectedProduct] =
     useState<FoodProductItem | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
@@ -406,7 +409,7 @@ export function FoodTestingLaunchpadModal({
                           {test.testName}
                         </span>
                         <span className="text-xs text-muted-foreground font-normal mt-1 leading-snug break-words">
-                          {test.shortSummary}
+                          {L(test.shortSummary)}
                         </span>
                       </div>
                     </AccordionTrigger>
@@ -420,10 +423,10 @@ export function FoodTestingLaunchpadModal({
                           <section className="p-3.5 bg-gradient-to-r from-sky-50 via-slate-50 to-indigo-50 border-l-4 border-sky-600 rounded-r-xl border-y border-r border-slate-200 text-xs sm:text-sm text-slate-800 leading-relaxed shadow-sm">
                             <div className="flex items-center gap-1.5 text-sky-900 font-bold uppercase tracking-wide text-[11px] mb-1">
                               <Target className="w-3.5 h-3.5 text-sky-700 shrink-0" />
-                              Purpose & Scope of Testing:
+                              {language==='hi'?'Testing ka Purpose aur Scope:':'Purpose & Scope of Testing:'}
                             </div>
                             <p className="font-medium text-slate-700">
-                              {test.shortSummary}
+                              {L(test.shortSummary)}
                             </p>
                           </section>
                         )}
@@ -433,20 +436,20 @@ export function FoodTestingLaunchpadModal({
                         <section className="space-y-2.5">
                           <h4 className="text-xs sm:text-sm font-bold text-sky-950 uppercase tracking-wide flex items-center gap-1.5 border-b border-slate-100 pb-1.5">
                             <Atom className="w-4 h-4 text-sky-600 shrink-0" />
-                            1. Test Principle & Biochemical Rationale
+                            {language==='hi'?'1. Test Principle aur Scientific Wajah':'1. Test Principle & Biochemical Rationale'}
                           </h4>
                           <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed space-y-3">
                             <div>
                               <strong className="text-slate-900 block mb-1">
                                 Reaction Principle:
                               </strong>
-                              <p>{test.detailedTestPrinciple}</p>
+                              <p>{L(test.detailedTestPrinciple)}</p>
                             </div>
                             <div>
                               <strong className="text-slate-900 block mb-1">
                                 Scientific & Quality Rationale:
                               </strong>
-                              <p>{test.detailedScientificRationale}</p>
+                              <p>{L(test.detailedScientificRationale)}</p>
                             </div>
                             {test.chemicalEquation && (
                               <div className="p-3 bg-white text-indigo-950 font-mono text-xs rounded-lg border border-indigo-100 overflow-x-auto shadow-sm">
@@ -463,7 +466,7 @@ export function FoodTestingLaunchpadModal({
                         <section className="space-y-2.5">
                           <h4 className="text-xs sm:text-sm font-bold text-sky-950 uppercase tracking-wide flex items-center gap-1.5 border-b border-slate-100 pb-1.5">
                             <Beaker className="w-4 h-4 text-emerald-600 shrink-0" />
-                            2. Reagents & Laboratory Apparatus
+                            {language==='hi'?'2. Reagents aur Lab Apparatus':'2. Reagents & Laboratory Apparatus'}
                           </h4>
                           <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
                             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm">
@@ -473,7 +476,7 @@ export function FoodTestingLaunchpadModal({
                                   className="flex items-center gap-2 p-2 bg-white rounded-lg border border-slate-200 text-slate-800 font-medium shadow-sm"
                                 >
                                   <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-                                  <span className="break-words">{item}</span>
+                                  <span className="break-words">{L(item)}</span>
                                 </li>
                               ))}
                             </ul>
@@ -501,10 +504,10 @@ export function FoodTestingLaunchpadModal({
                                     <div key={qIdx} className="bg-white p-3 sm:p-3.5 rounded-lg border border-blue-100 shadow-sm space-y-1.5">
                                       <h5 className="font-bold text-xs sm:text-sm text-blue-900 flex items-start gap-1.5">
                                         <span className="text-blue-600 font-bold shrink-0">❓</span>
-                                        <span>{qa.question}</span>
+                                        <span>{L(qa.question)}</span>
                                       </h5>
                                       <p className="text-xs sm:text-sm text-slate-700 leading-relaxed pl-5 font-medium whitespace-pre-line">
-                                        {qa.answer}
+                                        {L(qa.answer)}
                                       </p>
                                     </div>
                                   ))}
@@ -519,7 +522,7 @@ export function FoodTestingLaunchpadModal({
                                     <span>Method & Factor Scientific Logic:</span>
                                   </h5>
                                   <div className="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line font-medium">
-                                    {test.formulaBreakdown.factorOrigin}
+                                    {L(test.formulaBreakdown.factorOrigin)}
                                   </div>
                                 </div>
                               )}
@@ -561,11 +564,11 @@ export function FoodTestingLaunchpadModal({
                         <section className="space-y-2.5">
                           <h4 className="text-xs sm:text-sm font-bold text-sky-950 uppercase tracking-wide flex items-center gap-1.5 border-b border-slate-100 pb-1.5">
                             <BookOpen className="w-4 h-4 text-indigo-600 shrink-0" />
-                            4. Step-by-Step Analytical Procedure (SOP)
+                            {language==='hi'?'4. Step-by-Step Procedure (SOP) — tareeka':'4. Step-by-Step Analytical Procedure (SOP)'}
                           </h4>
                           <div className="space-y-2">
                             {test.procedureSteps.map((step, pIdx) => {
-                              const parts = step.split(/(\([^)]+\))/g);
+                              const parts = L(step).split(/(\([^)]+\))/g);
                               return (
                                 <div
                                   key={pIdx}
@@ -641,7 +644,7 @@ export function FoodTestingLaunchpadModal({
                                     Derivation & Mass Balance:
                                   </strong>
                                   <p className="text-slate-700 leading-relaxed">
-                                    {test.formulaBreakdown.derivation}
+                                    {L(test.formulaBreakdown.derivation)}
                                   </p>
                                 </div>
                               )}
@@ -661,7 +664,7 @@ export function FoodTestingLaunchpadModal({
                                     Worked Calculation Example:
                                   </strong>
                                   <p className="font-mono text-emerald-900 leading-relaxed pt-1">
-                                    {test.formulaBreakdown.practicalExample}
+                                    {L(test.formulaBreakdown.practicalExample)}
                                   </p>
                                 </div>
                               )}
@@ -673,7 +676,7 @@ export function FoodTestingLaunchpadModal({
                         <section className="space-y-2.5">
                           <h4 className="text-xs sm:text-sm font-bold text-sky-950 uppercase tracking-wide flex items-center gap-1.5 border-b border-slate-100 pb-1.5">
                             <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0" />
-                            6. FSSAI Regulatory Limits & Quality Risk
+                            {language==='hi'?'6. FSSAI Limit aur Quality Risk':'6. FSSAI Regulatory Limits & Quality Risk'}
                           </h4>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl flex items-start gap-2.5">
@@ -683,7 +686,7 @@ export function FoodTestingLaunchpadModal({
                                   Prescribed FSSAI Limit
                                 </h5>
                                 <p className="text-xs sm:text-sm font-semibold text-emerald-800 mt-0.5">
-                                  {test.prescribedLimit}
+                                  {L(test.prescribedLimit)}
                                 </p>
                               </div>
                             </div>
@@ -694,7 +697,7 @@ export function FoodTestingLaunchpadModal({
                                   Quality & Health Hazard (If Failed)
                                 </h5>
                                 <p className="text-xs sm:text-sm font-medium text-rose-800 mt-0.5">
-                                  {test.riskIfFailed}
+                                  {L(test.riskIfFailed)}
                                 </p>
                               </div>
                             </div>
@@ -710,7 +713,7 @@ export function FoodTestingLaunchpadModal({
                                 Official Standard Reference:
                               </p>
                               <p className="text-xs text-blue-800 font-semibold break-words">
-                                {test.referenceStandard}
+                                {L(test.referenceStandard)}
                               </p>
                             </div>
                             <div className="flex items-center gap-2 shrink-0 flex-wrap">
@@ -756,19 +759,19 @@ export function FoodTestingLaunchpadModal({
                                         )}
                                       </div>
                                       <h5 className="font-bold text-slate-900 text-xs">
-                                        {node.title}
+                                        {L(node.title)}
                                       </h5>
                                       <p className="text-slate-700 font-medium">
-                                        {node.action}
+                                        {L(node.action)}
                                       </p>
                                       <div className="p-2 bg-sky-50 rounded text-[11px] text-sky-900 border border-sky-100">
                                         <strong>Mechanism:</strong>{" "}
-                                        {node.scientificMechanism}
+                                        {L(node.scientificMechanism)}
                                       </div>
                                       {node.controlPoint && (
                                         <div className="p-2 bg-rose-50/80 rounded text-[11px] text-rose-900 border border-rose-100">
                                           <strong>Control:</strong>{" "}
-                                          {node.controlPoint}
+                                          {L(node.controlPoint)}
                                         </div>
                                       )}
                                       {node.reagentsInvolved && node.reagentsInvolved.length > 0 && (

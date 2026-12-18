@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
 import { Bell, Video, MessageSquarePlus, Clock } from "lucide-react";
+import { useLanguage } from "@/context/language-context";
 import { useAuth } from "@/context/auth-context";
 import { UserFeedbackModal } from "@/components/user-feedback-modal";
 import { TutorialVideosModal } from "@/components/tutorial-videos-modal";
@@ -10,6 +11,7 @@ const JobLaunchpadModal = dynamic(() => import("@/components/job-launchpad-modal
 
 export function Header() {
   const { user } = useAuth();
+  const { language, setLanguage } = useLanguage();
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
   const [isTutorialsOpen, setIsTutorialsOpen] = useState(false);
   const [isJobsOpen, setIsJobsOpen] = useState(false);
@@ -78,6 +80,7 @@ export function Header() {
               </div>
             )}
 
+            <button type="button" onClick={() => setLanguage(language === 'hi' ? 'en' : 'hi')} title="Language: English / Hinglish" className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-black text-slate-700 shadow-sm">{language === 'hi' ? 'HINGLISH' : 'ENGLISH'}</button>
             {/* Notification Bell Button with Prominent Job Numbers Badge */}
             <button
               type="button"

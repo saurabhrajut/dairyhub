@@ -1,4 +1,6 @@
 "use client";
+import { useLanguage } from "@/context/language-context";
+import { localize } from "@/lib/hinglish";
 
 /**
  * Phase 2 content-depth upgrade: explanation guides for Lab Calculations.
@@ -206,11 +208,12 @@ export const LAB_GUIDES: Record<LabGuideKey, LabGuide> = {
 };
 
 export function LabCalcGuides({ keys }: { keys: LabGuideKey[] }) {
+  const { language } = useLanguage(); const L=(x:string)=>localize(x,language);
   if (!keys.length) return null;
   return (
     <div className="mt-6 space-y-4">
       <h3 className="text-base font-bold text-slate-800">
-        Calculation Guide — Formula, Example &amp; Interpretation
+        {language==='hi'?'Calculation Guide — Formula, Example aur Matlab':'Calculation Guide — Formula, Example & Interpretation'}
       </h3>
       {keys.map((key) => {
         const g = LAB_GUIDES[key];
@@ -219,24 +222,24 @@ export function LabCalcGuides({ keys }: { keys: LabGuideKey[] }) {
             key={key}
             className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
           >
-            <h4 className="font-bold text-slate-800">{g.title}</h4>
+            <h4 className="font-bold text-slate-800">{L(g.title)}</h4>
             <p className="mt-2 text-sm text-slate-700">
-              <strong>Formula:</strong> {g.formula}
+              <strong>Formula:</strong> {L(g.formula)}
             </p>
             <p className="mt-2 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900">
-              {g.example}
+              {L(g.example)}
             </p>
             <p className="mt-2 text-sm text-slate-700">
-              <strong>Valid range:</strong> {g.validRange}
+              <strong>Valid range:</strong> {L(g.validRange)}
             </p>
             <p className="mt-2 text-sm text-slate-700">
-              <strong>Interpretation:</strong> {g.interpretation}
+              <strong>Interpretation:</strong> {L(g.interpretation)}
             </p>
             <div className="mt-2 text-sm text-slate-700">
               <strong>Common errors:</strong>
               <ul className="mt-1 list-disc space-y-1 pl-5">
                 {g.commonErrors.map((e) => (
-                  <li key={e}>{e}</li>
+                  <li key={e}>{L(e)}</li>
                 ))}
               </ul>
             </div>
@@ -246,9 +249,9 @@ export function LabCalcGuides({ keys }: { keys: LabGuideKey[] }) {
                   Frequently Asked Questions
                 </p>
                 {g.faqs.map((f) => (
-                  <div key={f.q} className="rounded-lg bg-slate-50 p-3">
-                    <p className="text-sm font-semibold text-slate-800">{f.q}</p>
-                    <p className="mt-1 text-sm text-slate-700">{f.a}</p>
+                  <div key={L(f.q)} className="rounded-lg bg-slate-50 p-3">
+                    <p className="text-sm font-semibold text-slate-800">{L(f.q)}</p>
+                    <p className="mt-1 text-sm text-slate-700">{L(f.a)}</p>
                   </div>
                 ))}
               </div>

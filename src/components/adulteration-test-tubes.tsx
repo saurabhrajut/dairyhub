@@ -1,4 +1,7 @@
 "use client";
+import { useLanguage } from "@/context/language-context";
+import { localize } from "@/lib/hinglish";
+"use client";
 
 // Original vs Adulterated test-tube visuals for every Adulteration test.
 // Data-driven: one spec per existing test (matched by title keywords, both
@@ -131,12 +134,13 @@ function Tube({ x, fill, effect, label, sub }: { x: number; fill: string; effect
 }
 
 export function AdulterationTubeVisual({ title }: { title: string }) {
+  const { language } = useLanguage(); const L=(x:string)=>localize(x,language);
   const spec = getTubeSpec(title);
   if (!spec) return null;
   return (
     <figure className="my-4 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
       <figcaption className="mb-1 text-sm font-bold text-slate-800">
-        Test Tube Result — {spec.test}
+        {language==='hi'?'Test Tube Result (natija) —':'Test Tube Result —'} {spec.test}
       </figcaption>
       <svg
         viewBox="0 0 340 188"
@@ -144,11 +148,11 @@ export function AdulterationTubeVisual({ title }: { title: string }) {
         role="img"
         aria-label={`${spec.test}: original sample ${spec.originalLabel}, adulterated sample ${spec.adulteratedLabel}`}
       >
-        <Tube x={62} fill={spec.original} label="✓ Original" sub={spec.originalLabel} />
+        <Tube x={62} fill={spec.original} label={language==='hi'?'✓ Original (asli)':'✓ Original'} sub={L(spec.originalLabel)} />
         <text x={170} y={96} textAnchor="middle" fontSize={13} fontWeight={800} fill="#94a3b8">vs</text>
-        <Tube x={242} fill={spec.adulterated} effect={spec.effect} label="✗ Adulterated" sub={spec.adulteratedLabel} />
+        <Tube x={242} fill={spec.adulterated} effect={spec.effect} label={language==='hi'?'✗ Milawati':'✗ Adulterated'} sub={L(spec.adulteratedLabel)} />
       </svg>
-      <p className="mt-1 text-xs leading-relaxed text-slate-500">{spec.caption}</p>
+      <p className="mt-1 text-xs leading-relaxed text-slate-500">{L(spec.caption)}</p>
     </figure>
   );
 }
