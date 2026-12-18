@@ -286,6 +286,10 @@ function calculatorAnswer(message: string, lang: SarathiLang): SarathiAnswer | n
   return null;
 }
 
+export function isCalculatorQuestion(message: string): boolean {
+  return calculatorAnswer(message, "English") !== null;
+}
+
 export function sarathiBrain(
   message: string,
   selectedLanguage: string,

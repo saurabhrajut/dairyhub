@@ -203,8 +203,8 @@ async function sarathiAIOffline(
     const res = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ question, language, userName }),
-      signal: AbortSignal.timeout(15000),
+      body: JSON.stringify({ question, language, userName, history: history.slice(-6) }),
+      signal: AbortSignal.timeout(90000),
     });
     if (res.ok) {
       const data = await res.json();
