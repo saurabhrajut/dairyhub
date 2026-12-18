@@ -521,6 +521,27 @@ export default function ProfilePage() {
                 <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-slate-600 group-hover:translate-x-0.5 transition-transform" />
               </button>
 
+
+              {[
+                { label: 'Privacy Policy', href: '/privacy' },
+                { label: 'Terms of Service', href: '/terms.html' },
+                { label: 'Post a Job', href: '/employers' },
+                { label: 'About Us', href: '/about' },
+                { label: 'Contact', href: '/contact' },
+                { label: 'Get the Android App', href: 'https://play.google.com/store/apps/details?id=in.co.dairyhub' },
+              ].map((link) => (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full flex items-center justify-between p-4 hover:bg-slate-50 text-left transition-colors group"
+                >
+                  <h4 className="font-bold text-xs text-slate-900 group-hover:text-blue-600 transition-colors">{link.label}</h4>
+                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-slate-600 group-hover:translate-x-0.5 transition-transform" />
+                </a>
+              ))}
+
               <button 
                 onClick={handleLogout} 
                 className="w-full flex items-center justify-between p-4 hover:bg-rose-50 text-left transition-colors group"
