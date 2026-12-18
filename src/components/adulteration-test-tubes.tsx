@@ -1,7 +1,6 @@
 "use client";
 import { useLanguage } from "@/context/language-context";
 import { localize } from "@/lib/hinglish";
-"use client";
 
 // Original vs Adulterated test-tube visuals for every Adulteration test.
 // Data-driven: one spec per existing test (matched by title keywords, both
