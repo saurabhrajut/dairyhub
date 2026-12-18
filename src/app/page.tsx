@@ -1,5 +1,5 @@
 "use client";
-// Monetization sections render website-only; hidden in the native app (see components/monetization).
+// Homepage stays clean: no Premium banner or Expert Services section (premium via Profile).
 
 import dynamic from 'next/dynamic';
 const Header = dynamic(() => import('@/components/header').then(m => ({ default: m.Header })), { ssr: false });
@@ -23,7 +23,7 @@ import { useSplashScreen } from "@/context/splash-screen-context";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/auth-context";
 import { useRouter } from "next/navigation";
-import { AdSlot, PremiumUpsell, AffiliateResources, PaidServices, DigitalProducts } from "@/components/monetization";
+import { AdSlot, AffiliateResources, DigitalProducts } from "@/components/monetization";
 import { useSubscription } from "@/context/subscription-context";
 import { showBannerAd } from "@/lib/admob";
 
@@ -124,9 +124,7 @@ export default function Home() {
 
           <TopicGrid activeTab={activeTab} />
           <AdSlot placement="home" />
-          <PremiumUpsell />
           <AffiliateResources />
-          <PaidServices />
           <DigitalProducts />
         </main>
         
