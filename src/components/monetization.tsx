@@ -1,9 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Crown, ExternalLink } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { useSubscription } from "@/context/subscription-context";
 import { ADSENSE_CLIENT, AD_SLOTS, AFFILIATE_RESOURCES } from "@/lib/monetization";
-import { SubscriptionModal } from "./subscription-modal";
 import { Capacitor } from "@capacitor/core";
 
 /** True inside the Android/iOS app. Monetization UI stays website-only
@@ -34,31 +33,6 @@ export function AdSlot({ placement, className = "" }: { placement: string; class
         data-ad-client={ADSENSE_CLIENT} data-ad-slot={slot}
         data-ad-format="auto" data-full-width-responsive="true" />
     </div>
-  );
-}
-
-export function PremiumUpsell({ compact = false }: { compact?: boolean }) {
-  const { isPro } = useSubscription();
-  const isNative = useIsNativeApp();
-  const [open, setOpen] = useState(false);
-  if (isPro || isNative) return null;
-  return (
-    <>
-      <div className={`my-3 sm:my-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow ${compact ? "p-3" : "p-3 sm:p-5"}`}>
-        <div className="flex flex-wrap items-center gap-3 justify-between">
-          <div className="flex items-center gap-3 min-w-0">
-            <Crown className="h-6 w-6 sm:h-8 sm:w-8 shrink-0" />
-            <div>
-              <p className="font-bold text-sm sm:text-base">Go Premium — Ad-Free DairyHub</p>
-              {!compact && <p className="hidden sm:block text-sm text-amber-50">No ads, full Sarathi AI, Expert Support, Interview Prep &amp; all premium calculators. Plans from ₹10/day.</p>}
-              {compact && <p className="text-xs text-amber-50">Remove ads + unlock all premium features. From ₹10/day.</p>}
-            </div>
-          </div>
-          <button onClick={() => setOpen(true)} className="rounded-full bg-white text-orange-700 font-bold px-4 py-1.5 sm:px-5 sm:py-2 text-xs sm:text-sm hover:bg-amber-50">Upgrade Now</button>
-        </div>
-      </div>
-      <SubscriptionModal isOpen={open} setIsOpen={setOpen} />
-    </>
   );
 }
 

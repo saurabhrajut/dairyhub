@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { AdSlot, PremiumUpsell, SponsoredJobs } from "./monetization";
+import { AdSlot, SponsoredJobs } from "./monetization";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -1055,7 +1055,7 @@ export function JobLaunchpadModal({ isOpen, setIsOpen }: JobLaunchpadModalProps)
             </form>
           )}
         </div>
-      <div className="px-4 pb-3 shrink-0"><AdSlot placement="jobs" /><PremiumUpsell compact /></div>
+      <div className="px-4 pb-3 shrink-0"><AdSlot placement="jobs" /></div>
       </DialogContent>
     </Dialog>
   );
