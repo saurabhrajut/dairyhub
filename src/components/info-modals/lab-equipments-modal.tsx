@@ -16,6 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { useLanguage } from "@/context/language-context";
 import { labEquipmentsContent } from "@/lib/content/lab-equipments-content";
 import { LabEquipmentDiagram } from "@/components/lab-equipment-diagrams";
+import { localize } from "@/lib/hinglish";
 import { labEquipmentDetails } from "@/lib/content/lab-equipment-details";
 import {
   Search,
@@ -303,7 +304,7 @@ const Section = ({
 // ─────────────────────────────────────────────
 // Components
 // ─────────────────────────────────────────────
-const EquipmentDetail = ({ equipment, content }: { equipment: any; content: any }) => (
+const EquipmentDetail = ({ equipment, content, language }: { equipment: any; content: any; language: string }) => (
   <div className="space-y-6 pb-10 w-full max-w-full overflow-hidden">
     <Section title={content.purposeTitle} icon={CheckCircle} accentColor="indigo">
       <SafeHTML html={equipment.purpose} />
@@ -319,27 +320,27 @@ const EquipmentDetail = ({ equipment, content }: { equipment: any; content: any 
 
     {labEquipmentDetails[equipment.id] && (
       <>
-        <Section title="Operation — Step by Step" icon={PlayCircle} accentColor="blue">
+        <Section title={language==='hi'?'Operation — Step by Step (chalana kaise hai)':'Operation — Step by Step'} icon={PlayCircle} accentColor="blue">
           <ol className="list-decimal pl-5 space-y-2 text-sm sm:text-base text-gray-700 leading-relaxed">
             {labEquipmentDetails[equipment.id].operation.map((step: string, i: number) => (
-              <li key={i} className="break-words">{step}</li>
+              <li key={i} className="break-words">{localize(step,language)}</li>
             ))}
           </ol>
         </Section>
-        <Section title="Applications in Dairy & Food Laboratory" icon={Target} accentColor="orange">
-          <p className="text-sm sm:text-base text-gray-700 leading-relaxed break-words">{labEquipmentDetails[equipment.id].applications}</p>
+        <Section title={language==='hi'?'Dairy aur Food Lab me Applications':'Applications in Dairy & Food Laboratory'} icon={Target} accentColor="orange">
+          <p className="text-sm sm:text-base text-gray-700 leading-relaxed break-words">{localize(labEquipmentDetails[equipment.id].applications,language)}</p>
         </Section>
-        <Section title="Calibration & Verification" icon={Gauge} accentColor="teal">
-          <p className="text-sm sm:text-base text-gray-700 leading-relaxed break-words">{labEquipmentDetails[equipment.id].calibration}</p>
+        <Section title={language==='hi'?'Calibration aur Verification (jaanch)':'Calibration & Verification'} icon={Gauge} accentColor="teal">
+          <p className="text-sm sm:text-base text-gray-700 leading-relaxed break-words">{localize(labEquipmentDetails[equipment.id].calibration,language)}</p>
         </Section>
-        <Section title="Maintenance" icon={Wrench} accentColor="purple">
-          <p className="text-sm sm:text-base text-gray-700 leading-relaxed break-words">{labEquipmentDetails[equipment.id].maintenance}</p>
+        <Section title={language==='hi'?'Maintenance (dekh-bhaal)':'Maintenance'} icon={Wrench} accentColor="purple">
+          <p className="text-sm sm:text-base text-gray-700 leading-relaxed break-words">{localize(labEquipmentDetails[equipment.id].maintenance,language)}</p>
         </Section>
-        <Section title="Common Errors & Troubleshooting" icon={AlertTriangle} accentColor="orange">
-          <p className="text-sm sm:text-base text-gray-700 leading-relaxed break-words">{labEquipmentDetails[equipment.id].errors}</p>
+        <Section title={language==='hi'?'Common Galtiyaan aur Troubleshooting':'Common Errors & Troubleshooting'} icon={AlertTriangle} accentColor="orange">
+          <p className="text-sm sm:text-base text-gray-700 leading-relaxed break-words">{localize(labEquipmentDetails[equipment.id].errors,language)}</p>
         </Section>
-        <Section title="Safety Precautions" icon={ShieldAlert} accentColor="indigo">
-          <p className="text-sm sm:text-base text-gray-700 leading-relaxed break-words">{labEquipmentDetails[equipment.id].safety}</p>
+        <Section title={language==='hi'?'Safety Precautions (suraksha)':'Safety Precautions'} icon={ShieldAlert} accentColor="indigo">
+          <p className="text-sm sm:text-base text-gray-700 leading-relaxed break-words">{localize(labEquipmentDetails[equipment.id].safety,language)}</p>
         </Section>
       </>
     )}
@@ -489,7 +490,7 @@ export function LabEquipmentsModal({ isOpen, setIsOpen }: { isOpen: boolean; set
           /* ── Detail View ───────────────────────── */
           <div className="flex-1 min-h-0 overflow-y-auto overflow-x-auto bg-slate-50 strict-html-wrap">
             <div className="p-3 sm:p-6 max-w-4xl mx-auto w-full">
-              <EquipmentDetail equipment={selectedEquipment} content={content} />
+              <EquipmentDetail equipment={selectedEquipment} content={content}  language={language} />
             </div>
           </div>
 

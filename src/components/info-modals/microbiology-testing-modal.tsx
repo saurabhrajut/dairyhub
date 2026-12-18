@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import { SerialDilutionDiagram, GrowthCurveDiagram, GramStainDiagram, StreakPlateDiagram, AutoclaveDiagram, LaminarFlowDiagram, IncubatorDiagram, ColonyMorphologyDiagram } from "@/components/dairy-diagrams";
 import { MicrobiologyResultVisual } from "@/components/microbiology-result-visuals";
+import { localize } from "@/lib/hinglish";
 import { microbiologyExtraTests } from "@/lib/content/microbiology-extra-tests-content";
 import {
   Dialog,
@@ -169,7 +170,7 @@ const TestProcedure = ({ test, lang }: { test: any; lang: "hi" | "en" }) => {
             <h4 className="flex items-center gap-2 font-bold text-emerald-700 mb-2 text-xs uppercase tracking-wide">
               <Activity className="w-3.5 h-3.5 shrink-0" /> {lbl.procedure}
             </h4>
-            <ProcedureHtml html={test.procedure} borderColor="border-emerald-200" />
+            <ProcedureHtml html={localize(test.procedure,lang)} borderColor="border-emerald-200" />
           </div>
 
           {/* Calculation / Interpretation */}
@@ -179,7 +180,7 @@ const TestProcedure = ({ test, lang }: { test: any; lang: "hi" | "en" }) => {
                 <Waves className="w-3.5 h-3.5 shrink-0" /> {lbl.calcInterp}
               </h4>
               <div className="bg-slate-50 border border-slate-200 rounded-xl">
-                <ProcedureHtml html={test.calculation} isCalc />
+                <ProcedureHtml html={localize(test.calculation,lang)} isCalc />
               </div>
             </div>
           )}
