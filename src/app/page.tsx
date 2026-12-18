@@ -1,4 +1,5 @@
 "use client";
+// Monetization sections render website-only; hidden in the native app (see components/monetization).
 
 import dynamic from 'next/dynamic';
 const Header = dynamic(() => import('@/components/header').then(m => ({ default: m.Header })), { ssr: false });
