@@ -1,27 +1,33 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
+import dynamic from "next/dynamic";
 import { Bell, Video, MessageSquarePlus, Clock } from "lucide-react";
 import { useAuth } from "@/context/auth-context";
-import { cn } from "@/lib/utils";
 import { UserFeedbackModal } from "@/components/user-feedback-modal";
 import { TutorialVideosModal } from "@/components/tutorial-videos-modal";
-import { NotificationsModal } from "@/components/notifications-modal";
+const JobLaunchpadModal = dynamic(() => import("@/components/job-launchpad-modal").then(m => ({ default: m.JobLaunchpadModal })), { ssr: false });
 
 export function Header() {
   const { user } = useAuth();
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
   const [isTutorialsOpen, setIsTutorialsOpen] = useState(false);
-  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
-  const [counts, setCounts] = useState({ unread: 4, total: 10, jobs: 6 });
+  const [isJobsOpen, setIsJobsOpen] = useState(false);
+  // Real badge from /api/jobs: new (<=7 days, real dates) or India total.
+  const [jobBadge, setJobBadge] = useState<string>("");
 
-  const handleCountsChange = useCallback((unread: number, total: number, jobs: number) => {
-    setCounts((prev) => {
-      if (prev.unread === unread && prev.total === total && prev.jobs === jobs) {
-        return prev;
-      }
-      return { unread, total, jobs };
-    });
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/jobs")
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((data) => {
+        if (cancelled || !Array.isArray(data.jobs)) return;
+        const newCount = data.jobs.filter((j: { isNew?: boolean }) => j.isNew).length;
+        const indiaCount = data.jobs.filter((j: { india?: boolean }) => j.india).length;
+        setJobBadge(newCount > 0 ? `${newCount} NEW` : indiaCount > 0 ? `${indiaCount} India` : `${data.jobs.length} Jobs`);
+      })
+      .catch(() => { if (!cancelled) setJobBadge(""); });
+    return () => { cancelled = true; };
   }, []);
 
   // Real-Time 24-Hour World Clock State
@@ -75,20 +81,16 @@ export function Header() {
             {/* Notification Bell Button with Prominent Job Numbers Badge */}
             <button
               type="button"
-              onClick={() => setIsNotificationsOpen(true)}
+              onClick={() => setIsJobsOpen(true)}
               className="relative flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-white text-slate-800 hover:text-indigo-600 shadow-sm border border-slate-200 hover:bg-slate-50 transition-all active:scale-95 shrink-0"
-              title="Dairy & Food Industry Live Jobs & Feed"
+              title="Real Dairy & Food Jobs — Live Feed"
             >
               <Bell className="w-4 h-4 text-indigo-600 animate-pulse" />
               <span className="text-xs font-black text-slate-900">Jobs</span>
-              <span className={cn(
-                "px-2 py-0.5 rounded-full text-[10px] font-black leading-none text-center shadow-2xs",
-                counts.unread > 0 ? "bg-red-500 text-white animate-pulse" : "bg-indigo-100 text-indigo-900"
-              )}>
-                {counts.unread > 0 ? `${counts.unread} NEW` : counts.jobs > 0 ? `${counts.jobs} Active` : counts.total}
-              </span>
-              {counts.unread > 0 && (
-                <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full animate-ping" />
+              {jobBadge && (
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-black leading-none text-center shadow-2xs bg-red-500 text-white">
+                  {jobBadge}
+                </span>
               )}
             </button>
 
@@ -129,12 +131,8 @@ export function Header() {
         </div>
       </header>
 
-      {/* Real Dairy & Food Industry Notifications Feed */}
-      <NotificationsModal
-        open={isNotificationsOpen}
-        onOpenChange={setIsNotificationsOpen}
-        onCountsChange={handleCountsChange}
-      />
+      {/* Real dairy & food jobs feed (/api/jobs) */}
+      <JobLaunchpadModal isOpen={isJobsOpen} setIsOpen={setIsJobsOpen} />
 
       <UserFeedbackModal open={isFeedbackOpen} onOpenChange={setIsFeedbackOpen} />
       <TutorialVideosModal open={isTutorialsOpen} onOpenChange={setIsTutorialsOpen} />

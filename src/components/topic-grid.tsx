@@ -253,7 +253,7 @@ export function TopicGrid({ activeTab = "home" }: TopicGridProps) {
   };
 
   const openModal = (id: string, isProFeature: boolean) => {
-    if (user?.isAnonymous && id !== 'about-us') {
+    if (user?.isAnonymous && id !== 'about-us' && id !== 'job-launchpad') { // Jobs stay open to guests
       // Keep the deep link in the URL so it opens after sign-up.
       setTopicParam(id);
       toast({
