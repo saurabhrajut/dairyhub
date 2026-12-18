@@ -128,38 +128,8 @@ export default function Home() {
           <DigitalProducts />
         </main>
         
-        {/* Footer with Links */}
         <footer className="w-full py-6 mt-6 border-t border-gray-200/50 text-center z-20 relative mb-12">
-          <div className="flex flex-col sm:flex-row justify-center items-center gap-4 sm:gap-8 text-sm font-medium text-gray-600">
-            <a 
-              href="/privacy" 
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-blue-600 hover:underline transition-colors px-4 py-2 rounded-lg hover:bg-white/50"
-            >
-              Privacy Policy
-            </a>
-            <a 
-              href="/terms.html" 
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-blue-600 hover:underline transition-colors px-4 py-2 rounded-lg hover:bg-white/50"
-            >
-              Terms of Service
-            </a>
-            <a href="/employers" className="hover:text-blue-600 hover:underline transition-colors px-4 py-2 rounded-lg hover:bg-white/50">Post a Job</a>
-            <a href="/about" className="hover:text-blue-600 hover:underline transition-colors px-4 py-2 rounded-lg hover:bg-white/50">About Us</a>
-            <a href="/contact" className="hover:text-blue-600 hover:underline transition-colors px-4 py-2 rounded-lg hover:bg-white/50">Contact</a>
-            <a
-              href="https://play.google.com/store/apps/details?id=in.co.dairyhub"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-blue-600 hover:underline transition-colors px-4 py-2 rounded-lg hover:bg-white/50"
-            >
-              Get the Android App
-            </a>
-          </div>
-          <p className="mt-4 text-xs text-gray-400">© {new Date().getFullYear()} Dairy Hub. All rights reserved.</p>
+          <p className="text-xs text-gray-400">© {new Date().getFullYear()} Dairy Hub. All rights reserved.</p>
         </footer>
       </div>
 
