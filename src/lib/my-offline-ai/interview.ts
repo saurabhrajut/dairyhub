@@ -505,7 +505,22 @@ export const OFFLINE_INTERVIEW_DB: OfflineQuestion[] = [
 ];
 
 // Helper to select questions based on keywords from resume
-export function selectOfflineQuestions(resumeText: string, experienceLevel: string): OfflineQuestion[] {
+const ROLE_KEYWORDS: Record<string, string[]> = {
+  QA: ["haccp","iso","fssai","audit","capa","allergen","traceability","quality"],
+  Production: ["pasteurization","uht","cip","homogenization","standardization","spray","evaporator","production"],
+  Lab: ["hplc","pcr","mbrt","phosphatase","adulteration","microbiology","sensory","lab"],
+  "R&D": ["paneer","cheese","ice cream","yogurt","butter","rennet","syneresis","product"],
+  FSO: ["fssai","audit","allergen","traceability","haccp","adulteration","inspection"],
+  "Dairy Plant": ["pasteurization","cip","standardization","homogenization","cold storage","production"],
+};
+
+export function extractResumeKeywords(resumeText: string): string[] {
+  const lower = resumeText.toLowerCase();
+  const pool = ["haccp","fssai","iso 22000","fssc","cip","pasteurization","uht","htst","homogenization","standardization","quality assurance","quality control","microbiology","hplc","spray drying","evaporator","paneer","cheese","ice cream","ghee","butter","audit","sop","production","laboratory","adulteration","cold chain","sap","excel"];
+  return pool.filter((k) => lower.includes(k));
+}
+
+export function selectOfflineQuestions(resumeText: string, experienceLevel: string, role = "", count = 5): OfflineQuestion[] {
   const resumeLower = resumeText.toLowerCase();
   
   // Calculate score for each question in the database
@@ -517,6 +532,10 @@ export function selectOfflineQuestions(resumeText: string, experienceLevel: stri
       if (resumeLower.includes(keyword)) {
         score += 2;
       }
+    });
+
+    (ROLE_KEYWORDS[role] || []).forEach((kw) => {
+      if (q.keywords.some((k) => k.includes(kw)) || q.q_en.toLowerCase().includes(kw)) score += 3;
     });
 
     // Experience level bonus matching
@@ -540,22 +559,22 @@ export function selectOfflineQuestions(resumeText: string, experienceLevel: stri
 
   // Add the next best scoring questions (avoiding duplicates)
   for (const item of scoredQuestions) {
-    if (selected.length >= 3) break;
+    if (selected.length >= count) break;
     if (item.question.id !== "intro") {
       selected.push(item.question);
     }
   }
 
   // Fallback in case we don't have enough
-  if (selected.length < 3) {
+  if (selected.length < count) {
     OFFLINE_INTERVIEW_DB.forEach(q => {
-      if (selected.length < 3 && !selected.some(s => s.id === q.id)) {
+      if (selected.length < count && !selected.some(s => s.id === q.id)) {
         selected.push(q);
       }
     });
   }
 
-  return selected.slice(0, 3);
+  return selected.slice(0, count);
 }
 
 // Helper to evaluate answer and generate feedback response in offline mode
