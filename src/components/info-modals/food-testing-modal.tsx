@@ -47,6 +47,7 @@ import {
   Droplet,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { SoxhletDiagram, KjeldahlDiagram, MuffleFurnaceDiagram, MoistureDiagram, TitrationDiagram, RefractometerDiagram, PhMeterDiagram, WaterActivityDiagram, HplcFlowDiagram } from "@/components/dairy-diagrams";
 import {
   FOOD_TESTING_DATABASE,
   FOOD_PRODUCT_CATALOG,
@@ -137,78 +138,101 @@ const getTestTypeBadge = (type: TestType) => {
   }
 };
 
+
+const TestDiagram = ({ id }: { id: string }) => {
+  if (id.includes("fat") || id === "uni-fat") return <SoxhletDiagram />;
+  if (id.includes("protein")) return <KjeldahlDiagram />;
+  if (id.includes("ash")) return <MuffleFurnaceDiagram />;
+  if (id.includes("moisture")) return <MoistureDiagram />;
+  if (id.includes("brix") || id.includes("sugar") || id.includes("ri-")) return <RefractometerDiagram />;
+  if (id.includes("acidity") || id.includes("ph")) return <PhMeterDiagram />;
+  if (id === "uni-aw") return <WaterActivityDiagram />;
+  if (["uni-preservatives","uni-sweetener-colour","uni-pesticide","uni-mycotoxin","uni-nutrition-vitamins"].includes(id)) return <HplcFlowDiagram />;
+  if (["uni-salt","uni-pv","uni-ffa","uni-iv-sv"].includes(id)) return <TitrationDiagram />;
+  return null;
+};
+
 // ─────────────────────────────────────────────
 // Category groups configuration
 // ─────────────────────────────────────────────
 const CATEGORY_GROUPS = [
   {
-    groupLabel: "🥛 Non-Dairy Cream (NDC) / Whipping Cream",
+    groupLabel: "Universal Food Testing",
+    groupIcon: FlaskConical,
+    colorClass: "text-sky-600",
+    bgClass: "bg-sky-50 hover:bg-sky-100",
+    borderClass: "border-sky-200 hover:border-sky-400",
+    badge: "Universal",
+    categoryKey: "Universal Food Testing",
+  },
+  {
+    groupLabel: "Non-Dairy Cream (NDC) / Whipping Cream",
     groupIcon: Droplet,
     colorClass: "text-indigo-600",
-    bgClass: "bg-white hover:bg-indigo-50",
+    bgClass: "bg-indigo-50 hover:bg-indigo-100",
     borderClass: "border-indigo-200 hover:border-indigo-400",
     badge: "NDC",
     categoryKey: "🥛 Non-Dairy Cream (NDC) / Whipping Cream",
   },
   {
-    groupLabel: "🌾 Cereal & Grain Products",
+    groupLabel: "Cereal & Grain Products",
     groupIcon: Wheat,
     colorClass: "text-amber-600",
-    bgClass: "bg-white hover:bg-amber-50",
+    bgClass: "bg-amber-50 hover:bg-amber-100",
     borderClass: "border-amber-200 hover:border-amber-400",
     badge: "Cereal",
     categoryKey: "🌾 Cereal & Grain Products",
   },
   {
-    groupLabel: "🍪 Bakery & Confectionery",
+    groupLabel: "Bakery & Confectionery",
     groupIcon: Cookie,
     colorClass: "text-orange-600",
-    bgClass: "bg-white hover:bg-orange-50",
+    bgClass: "bg-orange-50 hover:bg-orange-100",
     borderClass: "border-orange-200 hover:border-orange-400",
     badge: "Bakery",
     categoryKey: "🍪 Bakery & Confectionery",
   },
   {
-    groupLabel: "🥫 Processed & Packaged Foods",
+    groupLabel: "Processed & Packaged Foods",
     groupIcon: UtensilsCrossed,
     colorClass: "text-rose-600",
-    bgClass: "bg-white hover:bg-rose-50",
+    bgClass: "bg-rose-50 hover:bg-rose-100",
     borderClass: "border-rose-200 hover:border-rose-400",
     badge: "Processed",
     categoryKey: "🥫 Processed & Packaged Foods",
   },
   {
-    groupLabel: "🥤 Beverages",
+    groupLabel: "Beverages",
     groupIcon: GlassWater,
     colorClass: "text-cyan-600",
-    bgClass: "bg-white hover:bg-cyan-50",
+    bgClass: "bg-cyan-50 hover:bg-cyan-100",
     borderClass: "border-cyan-200 hover:border-cyan-400",
     badge: "Beverage",
     categoryKey: "🥤 Beverages",
   },
   {
-    groupLabel: "🫘 Pulses, Oil & Spices",
+    groupLabel: "Pulses, Oil & Spices",
     groupIcon: Bean,
     colorClass: "text-yellow-600",
-    bgClass: "bg-white hover:bg-yellow-50",
+    bgClass: "bg-yellow-50 hover:bg-yellow-100",
     borderClass: "border-yellow-200 hover:border-yellow-400",
     badge: "Pulses",
     categoryKey: "🫘 Pulses, Oil & Spices",
   },
   {
-    groupLabel: "🍗 Meat & Other Products",
+    groupLabel: "Meat & Other Products",
     groupIcon: Drumstick,
     colorClass: "text-red-600",
-    bgClass: "bg-white hover:bg-red-50",
+    bgClass: "bg-red-50 hover:bg-red-100",
     borderClass: "border-red-200 hover:border-red-400",
     badge: "Meat",
     categoryKey: "🍗 Meat & Other Products",
   },
   {
-    groupLabel: "🍟 Namkeens & Snacks",
+    groupLabel: "Namkeens & Snacks",
     groupIcon: SaltIcon,
     colorClass: "text-orange-700",
-    bgClass: "bg-white hover:bg-orange-50",
+    bgClass: "bg-orange-50 hover:bg-orange-100",
     borderClass: "border-orange-300 hover:border-orange-500",
     badge: "Snacks",
     categoryKey: "🍟 Namkeens & Snacks",
@@ -404,6 +428,7 @@ export function FoodTestingLaunchpadModal({
                           </section>
                         )}
 
+                        <TestDiagram id={test.id} />
                         {/* 1 ── Principle */}
                         <section className="space-y-2.5">
                           <h4 className="text-xs sm:text-sm font-bold text-sky-950 uppercase tracking-wide flex items-center gap-1.5 border-b border-slate-100 pb-1.5">
@@ -795,6 +820,24 @@ export function FoodTestingLaunchpadModal({
     <div className="flex-1 min-h-0 overflow-hidden bg-slate-50/50">
       <ScrollArea className="h-full w-full" viewportRef={scrollAreaRef}>
         <div className="p-3 sm:p-4 md:p-6 space-y-4 sm:space-y-7 max-w-6xl mx-auto">
+
+          <InfoCard className="mt-0">
+            <SectionTitle icon={FlaskConical}>How to Use This Section</SectionTitle>
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mb-3">Select a product category below. Every test follows the same scientific structure: principle, reagents and apparatus, step-by-step procedure, formula with worked example, interpretation against the current FSSAI/IS/AOAC standard, common errors and safety. Start with Universal Food Testing for proximate, oils and fats, additives, contaminants, physical and shelf-life methods used across all foods.</p>
+            <div className="overflow-x-auto rounded-lg border border-slate-200">
+              <table className="w-full min-w-[560px] text-left text-[11px] sm:text-xs">
+                <thead><tr className="bg-slate-100 text-slate-800"><th className="p-2 border-b">Product Group</th><th className="p-2 border-b">Core Tests</th><th className="p-2 border-b">Safety Tests</th></tr></thead>
+                <tbody className="text-slate-600">
+                  <tr><td className="p-2 border-b font-semibold">Milk Products</td><td className="p-2 border-b">Fat, SNF, acidity, protein (Compositional Analysis)</td><td className="p-2 border-b">Adulteration, aflatoxin M1, micro</td></tr>
+                  <tr><td className="p-2 border-b font-semibold">Oils & Fats</td><td className="p-2 border-b">PV, FFA, IV, SV, RI, melting point</td><td className="p-2 border-b">Trans fat, mineral oil, argemone</td></tr>
+                  <tr><td className="p-2 border-b font-semibold">Cereals & Bakery</td><td className="p-2 border-b">Moisture, ash/AIA, gluten, fat, sugar, aw</td><td className="p-2 border-b">Aflatoxin, pesticide, preservatives</td></tr>
+                  <tr><td className="p-2 border-b font-semibold">Beverages</td><td className="p-2 border-b">Brix, acidity, CO2, caffeine, TDS</td><td className="p-2 border-b">Sweeteners, colours, metals, micro</td></tr>
+                  <tr><td className="p-2 border-b font-semibold">Spices, Meat, Egg, Snacks</td><td className="p-2 border-b">AIA, volatile oil, TVB-N, Haugh unit, salt, fat</td><td className="p-2 border-b">Dyes, antibiotics, pathogens, acrylamide</td></tr>
+                  <tr><td className="p-2 font-semibold">Fruits, Vegetables, Honey</td><td className="p-2">TSS/acid ratio, firmness, HMF, diastase</td><td className="p-2">Pesticide residues, heavy metals</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </InfoCard>
           {categoryGroups.map((group) => (
             <div key={group.groupLabel}>
               {/* Group header — identical to Compositional Analysis */}
@@ -908,7 +951,7 @@ export function FoodTestingLaunchpadModal({
           <div className="bg-gradient-to-br from-indigo-900 via-sky-900 to-indigo-950 px-3 sm:px-6 py-2 sm:py-4 shrink-0 border-b border-white/10">
             <DialogHeader>
               <DialogTitle className="text-sm sm:text-xl md:text-2xl font-bold text-center text-white font-headline tracking-tight leading-tight">
-                🔬 Non-Dairy Food Products Testing & Quality SOPs
+                Food Testing & Quality SOPs
               </DialogTitle>
               <DialogDescription
                 className={cn(
@@ -930,7 +973,7 @@ export function FoodTestingLaunchpadModal({
                   {FOOD_PRODUCT_CATALOG.length} Products
                 </span>
                 <span className="inline-flex items-center gap-1 bg-white/10 text-white text-[10px] sm:text-xs px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border border-white/20">
-                  <Layers className="w-3 h-3 shrink-0" /> 7 Categories
+                  <Layers className="w-3 h-3 shrink-0" /> {categoryGroups.length} Categories
                 </span>
                 <span className="inline-flex items-center gap-1 bg-sky-500/30 text-sky-200 text-[10px] sm:text-xs px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border border-sky-500/40">
                   <Beaker className="w-3 h-3 shrink-0" />{" "}
@@ -960,7 +1003,7 @@ export function FoodTestingLaunchpadModal({
                     variant="secondary"
                     className="text-[9px] px-1 py-0 shrink-0 hidden sm:inline-flex bg-white/20 text-white border-none"
                   >
-                    {selectedProduct.categoryGroup.split(" ").slice(1).join(" ")}
+                    {selectedProduct.categoryGroup}
                   </Badge>
                 </div>
               </div>

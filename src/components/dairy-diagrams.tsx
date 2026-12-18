@@ -543,3 +543,26 @@ export function VModelDiagram() {
 export function AdulterationFlowDiagram() {
   return <FlowDiagram title="Adulteration Testing — Screening to Confirmation" caption="Rapid screening tests are presumptive. A positive screen must be confirmed by the reference/confirmatory method before rejecting milk or reporting a result." note="Always run blank and positive controls with screening tests" steps={[["Sample", "representative", "#dbeafe"], ["Screening test", "rapid / kit", "#fef3c7"], ["Positive?", "repeat + control", "#fee2e2"], ["Confirmatory", "reference method", "#ede9fe"], ["Decision", "accept / reject", "#dcfce7"]]} />;
 }
+
+// ── Food Testing diagrams (2026-12-18) ──
+function FlowDiagram({title,caption,steps,color="#0284c7"}:{title:string;caption:string;steps:string[];color?:string}){
+  const w=420, bw=88;
+  return(<DiagramFrame title={title} caption={caption}>
+    <svg viewBox={`0 0 ${w} 150`} className="h-auto w-full max-w-[560px] text-slate-700" role="img" aria-label={title}>
+      {steps.map((s,i)=>{const x=8+i*(bw+14);return(<g key={i}>
+        <rect x={x} y={45} width={bw} height={52} rx={10} fill="#f0f9ff" stroke={color} strokeWidth={1.6}/>
+        <circle cx={x+bw/2} cy={32} r={11} fill={color}/><text x={x+bw/2} y={36} textAnchor="middle" fontSize={11} fill="#fff" fontWeight="bold">{i+1}</text>
+        {s.split(" ").reduce<string[][]>((a,w2)=>{const last=a[a.length-1];if(last&& (last.join(" ")+" "+w2).length<=14)last.push(w2);else a.push([w2]);return a},[]).slice(0,3).map((line,j)=>(<text key={j} x={x+bw/2} y={66+j*14} textAnchor="middle" style={small}>{line.join(" ")}</text>))}
+        {i<steps.length-1&&<path d={`M ${x+bw+2} 71 L ${x+bw+12} 71`} stroke={color} strokeWidth={2} markerEnd="url(#arr)"/>}
+      </g>)})}
+      <defs><marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 z" fill={color}/></marker></defs>
+    </svg></DiagramFrame>);
+}
+export function SoxhletDiagram(){return <FlowDiagram title="Soxhlet Fat Extraction — Apparatus Flow" caption="Solvent vapour condenses, siphons repeatedly through the thimble and carries dissolved fat to the flask. Evaporate solvent and weigh residue. Flammable solvent: heating mantle only, fume hood." steps={["Condenser cooling water","Extraction thimble + sample","Siphon arm cycles","Solvent flask + fat residue"]}/>}
+export function KjeldahlDiagram(){return <FlowDiagram title="Kjeldahl Protein — Digestion to Titration" caption="Organic nitrogen becomes ammonium sulphate on digestion, ammonia is distilled into boric acid and titrated with standard HCl. Protein = N x food-specific factor (6.25 general, 6.38 milk)." color="#7c3aed" steps={["H2SO4 digestion + catalyst","NaOH distillation of NH3","Boric acid receiver","HCl titration + blank"]}/>}
+export function MuffleFurnaceDiagram(){return <FlowDiagram title="Total Ash — Muffle Furnace at 550°C" caption="Organic matter burns away leaving mineral ash. Acid-insoluble ash after HCl boiling indicates sand/silica contamination. Cool in desiccator before weighing." color="#ea580c" steps={["Char sample gently","550°C to white ash","Desiccator cooling","Weigh ash / AIA"]}/>}
+export function MoistureDiagram(){return <FlowDiagram title="Moisture — Oven Drying & Karl Fischer" caption="Oven drying to constant mass suits most foods; Karl Fischer titration is specific for water in fatty, sugary or heat-sensitive products." color="#0891b2" steps={["Weigh sample dish","105°C / vacuum drying","Constant mass check","Moisture % + total solids"]}/>}
+export function TitrationDiagram(){return <FlowDiagram title="Titration Setup — Acidity, Salt, PV, FFA" caption="Burette delivers standard solution dropwise to the indicator end-point in a swirled conical flask. Blank correction and standardisation decide accuracy." color="#059669" steps={["Burette standard solution","Indicator end-point colour","Swirl conical flask","Titre minus blank"]}/>}
+export function RefractometerDiagram(){return <FlowDiagram title="Refractometer — Brix / Refractive Index" caption="Light bends at the prism-sample interface; scale reads sucrose-equivalent soluble solids (Brix) or refractive index at controlled temperature." color="#db2777" steps={["Clean prism + zero check","Sample film on prism","Light boundary reading","Temperature correction"]}/>}
+export function PhMeterDiagram(){return <FlowDiagram title="pH Meter — Glass Electrode Measurement" caption="Glass electrode potential varies with hydrogen-ion activity. Calibrate with pH 4/7/10 buffers bracketing the sample, rinse between readings." color="#4f46e5" steps={["Buffer calibration 4-7-10","Electrode in sample","Stable mV to pH","Rinse + store wet"]}/>}
+export function WaterActivityDiagram(){return <FlowDiagram title="Water Activity — Sealed Chamber Equilibrium" caption="Sample equilibrates with chamber air; aw = equilibrium RH/100. Lower aw slows mould, yeast and bacterial growth." color="#0d9488" steps={["Sample cup sealed","Vapour equilibrium 25°C","Dew point / RH sensor","aw = ERH / 100"]}/>}
