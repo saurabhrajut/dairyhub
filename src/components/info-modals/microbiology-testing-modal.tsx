@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { SerialDilutionDiagram } from "@/components/dairy-diagrams";
+import { SerialDilutionDiagram, GrowthCurveDiagram, GramStainDiagram, StreakPlateDiagram, AutoclaveDiagram, LaminarFlowDiagram, IncubatorDiagram, ColonyMorphologyDiagram } from "@/components/dairy-diagrams";
+import { MicrobiologyResultVisual } from "@/components/microbiology-result-visuals";
+import { microbiologyExtraTests } from "@/lib/content/microbiology-extra-tests-content";
 import {
   Dialog,
   DialogContent,
@@ -150,6 +152,7 @@ const TestProcedure = ({ test, lang }: { test: any; lang: "hi" | "en" }) => {
 
       <AccordionContent className="px-0 pb-4 sm:pb-6">
         <div className="text-gray-700 space-y-4 px-2 sm:px-3">
+          <MicrobiologyResultVisual testId={test.id} title={test.title} />
 
           {/* Principle */}
           <div>
@@ -319,15 +322,65 @@ const topicComponents: Record<
     return <Section title={s.title} icon={Microscope} accentColor={accent ?? "indigo"}><div dangerouslySetInnerHTML={{ __html: s.content }} /></Section>;
   },
   test_methods: ({ content, accent, lang = "hi" }) => {
+    const [query, setQuery] = useState("");
     if (!content) return null;
+    const extra = (microbiologyExtraTests as any)[lang] ?? [];
+    const seen = new Set(content.tests.map((t: any) => t.id));
+    const allTests = [...content.tests, ...extra.filter((t: any) => !seen.has(t.id))];
+    const q = query.trim().toLowerCase();
+    const visible = q ? allTests.filter((t: any) => (t.title + " " + t.id).toLowerCase().includes(q)) : allTests;
+    const GROUPS: [string, string[]][] = [
+      ["Counts & Hygiene Indicators", ["spc","coliform","coliform_mpn","ecoli","enterobacteriaceae_count","yeast_mould","lab_mrs","pseudomonas","thermoduric","psychrotroph","spore_count","direct_microscopic_count","petrifilm"]],
+      ["Pathogens", ["salmonella_testing","listeria_testing","staph_aureus","bacillus_cereus","clostridium","cronobacter","pcr_screening"]],
+      ["Milk Quality & Platform Tests", ["mbrt","resazurin_test","phosphatase","drug_residues","dmscc","milk_adulteration_tests"]],
+      ["Identification & Biochemistry", ["gram_stain","imvic","biochemical_tests"]],
+      ["Product, Environment & Sterility", ["fermented_products","starter_cultures","cream_analysis","water_micro","bacteriology_air","sterility_equipment","sterility_bottles","sterility_cans","commercial_sterility","atp_test","media_prep"]],
+    ];
+    const grouped = GROUPS.map(([label, ids]) => [label, visible.filter((t: any) => ids.includes(t.id))] as const).filter(([, ts]) => ts.length);
+    const ungrouped = visible.filter((t: any) => !GROUPS.some(([, ids]) => ids.includes(t.id)));
+    const MATRIX: [string, string, string][] = [
+      ["Raw milk", "SPC, coliform, MBRT/resazurin, SCC, antibiotic", "Psychrotroph, thermoduric, spore count"],
+      ["Pasteurised milk / cream", "SPC, coliform, Enterobacteriaceae, phosphatase", "Pseudomonas, yeast & mould, Listeria (env.)"],
+      ["Dahi / yoghurt / cheese", "LAB count, coliform, yeast & mould", "S. aureus, Listeria, Salmonella, clostridia (cheese)"],
+      ["Milk powder / infant formula", "SPC, coliform, Enterobacteriaceae, spore count", "Salmonella, Cronobacter (infant formula), S. aureus"],
+      ["UHT / sterilised", "Commercial sterility incubation", "Flat-sour / thermophilic spores"],
+      ["Water & environment", "E. coli/coliform 100 ml, TPC", "Swab counts, air settle plates, ATP"],
+    ];
     return (
       <Section title={content.title} icon={TestTube} accentColor={accent ?? "indigo"}>
-        <p className="mb-5 text-gray-600 leading-relaxed text-sm break-words">{content.intro}</p>
-        <Accordion type="single" collapsible className="w-full border border-gray-200 rounded-xl overflow-hidden divide-y divide-gray-100">
-          {content.tests.map((test: any, i: number) => (
-            <TestProcedure key={i} test={test} lang={lang} />
-          ))}
-        </Accordion>
+        <p className="mb-4 text-gray-600 leading-relaxed text-sm break-words">{content.intro}</p>
+        <div className="mb-4 rounded-xl border border-indigo-100 bg-indigo-50 p-3">
+          <h4 className="font-bold text-indigo-800 text-sm mb-1">How to Use This Section</h4>
+          <p className="text-xs text-gray-700 leading-relaxed">Har test kholte hi upar <strong>Positive vs Negative final result</strong> petri dish / test tube me dikhega, phir principle, media-incubation, procedure, calculation aur interpretation. Limits ke liye hamesha current FSSAI / IS / ISO criteria verify karein.</p>
+        </div>
+        <div className="mb-4 overflow-x-auto rounded-xl border border-gray-200">
+          <table className="w-full text-left text-xs">
+            <thead><tr className="bg-indigo-600 text-white"><th className="p-2">Product / Area</th><th className="p-2">Core Tests</th><th className="p-2">Safety / Special Tests</th></tr></thead>
+            <tbody>{MATRIX.map(([a,b,c],i)=>(<tr key={i} className={i%2?"bg-slate-50":"bg-white"}><td className="p-2 font-semibold">{a}</td><td className="p-2">{b}</td><td className="p-2">{c}</td></tr>))}</tbody>
+          </table>
+        </div>
+        <input value={query} onChange={(e)=>setQuery(e.target.value)} placeholder="Search test — SPC, coliform, Salmonella, Gram..." className="mb-4 w-full rounded-xl border border-gray-300 px-3 py-2 text-sm outline-none focus:border-indigo-500" />
+        {grouped.map(([label, tests]) => (
+          <div key={label} className="mb-5">
+            <h4 className="mb-2 text-[11px] font-bold uppercase tracking-widest text-gray-500">{label} ({tests.length})</h4>
+            <Accordion type="single" collapsible className="w-full border border-gray-200 rounded-xl overflow-hidden divide-y divide-gray-100">
+              {tests.map((test: any, i: number) => (<TestProcedure key={test.id ?? i} test={test} lang={lang} />))}
+            </Accordion>
+          </div>
+        ))}
+        {ungrouped.length > 0 && (
+          <Accordion type="single" collapsible className="w-full border border-gray-200 rounded-xl overflow-hidden divide-y divide-gray-100">
+            {ungrouped.map((test: any, i: number) => (<TestProcedure key={test.id ?? i} test={test} lang={lang} />))}
+          </Accordion>
+        )}
+        {visible.length === 0 && <p className="text-sm text-gray-500">No test found for "{query}".</p>}
+        <SerialDilutionDiagram />
+        <GramStainDiagram />
+        <StreakPlateDiagram />
+        <ColonyMorphologyDiagram />
+        <AutoclaveDiagram />
+        <LaminarFlowDiagram />
+        <IncubatorDiagram />
       </Section>
     );
   },
@@ -460,7 +513,7 @@ export function MicrobiologyTestingModal({
   }, [activeTopic]);
 
   const totalTopics = ALL_TOPICS.length;
-  const totalTests = testMethodsContent?.tests?.length ?? 0;
+  const totalTests = (testMethodsContent?.tests?.length ?? 0) + ((microbiologyExtraTests as any)[lang]?.length ?? 0);
 
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
@@ -539,7 +592,7 @@ export function MicrobiologyTestingModal({
                 accent={selectedTopicInfo.accent}
                 lang={lang}
               />
-{activeTopic === "intro" && <SerialDilutionDiagram />}
+{activeTopic === "intro" && (<><GrowthCurveDiagram /><SerialDilutionDiagram /></>)}
             </div>
           </div>
 
