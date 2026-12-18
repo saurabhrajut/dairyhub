@@ -151,6 +151,7 @@ export function toHinglish(text: string): string {
 }
 
 /** Pick text by global language: 'hi' = Hinglish, 'en' = English. */
-export function localize(text: string, language: string): string {
+export function localize(text: string | undefined | null, language: string): string {
+  if (!text) return "";
   return language === "hi" ? toHinglish(text) : text;
 }

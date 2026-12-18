@@ -1,7 +1,6 @@
 "use client";
 import { useLanguage } from "@/context/language-context";
 import { localize } from "@/lib/hinglish";
-"use client";
 
 // Positive vs Negative final-result visuals for Microbiology tests.
 // Petri-dish pair (colonies / no growth, characteristic colony colours) or
