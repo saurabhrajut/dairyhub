@@ -1,3 +1,4 @@
+// Hinglish language deploy trigger (2026-12-19)
 import type { MetadataRoute } from "next";
 import { TOPIC_SLUGS } from "@/lib/topic-slugs";
 
