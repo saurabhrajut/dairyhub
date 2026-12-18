@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useMemo } from "react";
+import React, { useState, useRef, useMemo, useEffect } from "react";
 import {
   Printer,
   Download,
@@ -200,6 +200,26 @@ const COMMON_DAIRY_ATS_KEYWORDS = [
 ];
 
 // Pre-written Bullets Library Across Domains
+
+// Role-wise skill chips: beginner taps, expert edits — no blank-page confusion
+const ROLE_SKILL_CHIPS: Record<string, string[]> = {
+  QA: ["HACCP & ISO 22000", "FSSAI Compliance", "Internal Audit", "CAPA & Root Cause Analysis", "SOP Documentation", "Adulteration Testing", "Microbiological Testing", "Calibration Records"],
+  Production: ["HTST Pasteurization", "CIP Systems", "Standardization", "Yield & Loss Control", "Shift Planning", "SCADA / PLC Basics", "Silo Management", "Packaging Line Operation"],
+  Lab: ["Gerber Fat Test", "CLR & SNF Analysis", "Kjeldahl Protein", "FTIR Milk Analyzer", "Plate Count (SPC)", "Acidity & pH Testing", "Reagent Preparation", "NABL Documentation"],
+  "R&D": ["Product Development", "Shelf-Life Study", "Sensory Evaluation", "Formulation Trials", "Cost Optimization", "Stabilizer Systems", "Pilot Plant Trials", "Data Analysis"],
+  FSO: ["FSSAI Act & Regulations", "Food Inspection", "Sampling Procedures", "Licensing & Registration", "Lab Report Interpretation", "Enforcement Documentation"],
+  "Dairy Plant": ["Milk Reception & Chilling", "Separator Operation", "Homogenizer Operation", "Evaporator & Spray Dryer", "Butter & Ghee Section", "Paneer Section", "Utility (Boiler/Refrigeration)", "ETP Operation"],
+};
+const WIZARD_STEPS = [
+  { id: "personal", label: "1 Personal", help: "Naam, mobile, email, city — bas itna. Example: Aniket Patel, 98765 43210, Anand, Gujarat." },
+  { id: "summary", label: "2 Role & Summary", help: "Target role chuno, summary apne aap banegi — chaaho to Sarathi AI se improve karo." },
+  { id: "education", label: "3 Education", help: "Sabse badi degree pehle. Fresher ho to yahi tumhari sabse badi taakat hai." },
+  { id: "experience", label: "4 Experience", help: "Job ya internship — number ke saath likho (jaise: fat loss 0.72% se 0.38%). Fresher: internship add karo." },
+  { id: "skills", label: "5 Skills", help: "Role ke chips tap karo, jo aata hai wahi chuno — jhoothi skill interview me pakdi jati hai." },
+  { id: "projects", label: "6 Projects & Certificates", help: "Project, certificate, achievement — jo hai wahi, khaali hai to skip karo." },
+  { id: "theme", label: "7 Preview & PDF", help: "Template + colour chuno, preview dekho, PDF download karo. Ho gaya!" },
+];
+
 const BULLET_LIBRARY = {
   qa_qc: [
     "Conducted daily chemical & microbiological testing of raw milk, ingredients, and finished products per FSSAI/BIS/ISO standards.",
@@ -947,6 +967,79 @@ export function ResumeMakerCalc() {
   const [templateLayout, setTemplateLayout] = useState<"modern" | "classic" | "compact" | "student">("modern");
   const [isDownloading, setIsDownloading] = useState<boolean>(false);
   const [activeViewTab, setActiveViewTab] = useState<"edit" | "preview">("edit");
+  const [isImproving, setIsImproving] = useState(false);
+  const [targetRole, setTargetRole] = useState("QA");
+
+  // Autosave: resume never lost on refresh/close (browser-local only)
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("dairyhub_resume_builder_v2");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed?.data?.personal) setResumeData(parsed.data);
+        if (parsed?.template) setTemplateLayout(parsed.template);
+        if (parsed?.accent) setAccentColor(parsed.accent);
+        if (parsed?.role) setTargetRole(parsed.role);
+      }
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    try { localStorage.setItem("dairyhub_resume_builder_v2", JSON.stringify({ data: resumeData, template: templateLayout, accent: accentColor, role: targetRole })); } catch {}
+  }, [resumeData, templateLayout, accentColor, targetRole]);
+
+  const wizardIndex = Math.max(0, WIZARD_STEPS.findIndex(w => w.id === activeSection));
+  const goWizard = (dir: number) => {
+    const next = Math.min(WIZARD_STEPS.length - 1, Math.max(0, wizardIndex + dir));
+    setActiveSection(WIZARD_STEPS[next].id);
+    if (WIZARD_STEPS[next].id === "theme") setActiveViewTab("preview");
+  };
+
+  // Auto professional summary (offline) from role + skills + experience
+  const autoSummary = () => {
+    const p = resumeData.personal;
+    const skills = resumeData.skills.slice(0, 5).map(x => x.name).join(", ");
+    const exp = resumeData.experiences[0];
+    const edu = resumeData.education[0];
+    const text = resumeData.userMode === "student"
+      ? `${edu?.degree || "Dairy/Food Technology graduate"}${edu?.institution ? ` from ${edu.institution}` : ""} seeking a ${p.jobTitle || targetRole} opportunity. Skilled in ${skills || "milk testing, quality control and plant operations"}. Hands-on with FSSAI, HACCP and GMP practices, quick to learn plant SOPs, and committed to safe, quality-first production.`
+      : `${p.jobTitle || targetRole} professional${exp ? ` with experience at ${exp.company}` : ""}, skilled in ${skills || "dairy processing and quality systems"}. Proven in FSSAI/HACCP compliance, process control and audit-ready documentation, with a focus on yield, safety and consistent product quality.`;
+    handlePersonalChange("summary", text);
+    toast({ title: "Professional summary ready!", description: "Chaaho to Sarathi AI se aur improve karo." });
+  };
+
+  // Sarathi AI improve via free chain, offline summary fallback
+  const improveWithSarathi = async () => {
+    setIsImproving(true);
+    try {
+      const q = `Improve this resume summary for a ${targetRole} role in dairy/food industry. Reply with ONLY the improved summary, 3-4 lines, professional English, no fake facts. Current: ${(resumeData.personal.summary || "").slice(0, 600)} Skills: ${resumeData.skills.slice(0, 8).map(x => x.name).join(", ")}`;
+      const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: q, language: "English" }) });
+      const data = await res.json();
+      const text = (data?.answer || "").trim();
+      if (text.length > 40) { handlePersonalChange("summary", text.replace(/^["']|["']$/g, "")); toast({ title: "Sarathi AI ne summary improve kar di!" }); }
+      else throw new Error("empty");
+    } catch { autoSummary(); }
+    finally { setIsImproving(false); }
+  };
+
+  const resumePlainText = () => {
+    const p = resumeData.personal;
+    return [p.fullName, p.jobTitle, `${p.email} | ${p.phone} | ${p.location}`, "", p.summary, "",
+      "SKILLS: " + resumeData.skills.map(x => x.name).join(", "), "",
+      ...resumeData.experiences.map(e => `${e.designation} — ${e.company} (${e.startDate} to ${e.isCurrent ? "Present" : e.endDate})
+` + e.bullets.map(b => "- " + b).join(String.fromCharCode(10))),
+      ...resumeData.internships.map(i => `Internship: ${i.role} — ${i.company}
+` + i.bullets.map(b => "- " + b).join(String.fromCharCode(10))),
+      "", ...resumeData.education.map(e => `${e.degree}, ${e.institution}, ${e.year} ${e.grade}`),
+      ...resumeData.certifications.map(c => `Certificate: ${c.name}, ${c.issuer}, ${c.year}`),
+      ...resumeData.projects.map(pr => `Project: ${pr.title} — ${pr.description}`)].filter(Boolean).join("\n");
+  };
+
+  const sendToMockInterview = () => {
+    try { localStorage.setItem("dairyhub_resume_for_interview", resumePlainText()); } catch {}
+    toast({ title: "Resume mock interview ke liye ready!", description: "Sarathi kholo → Experts → Interview Prep, resume apne aap bhara milega." });
+  };
+
 
   // Professional Tools State: Typography & Layout Spacing
   const [fontFamily, setFontFamily] = useState<"sans" | "serif" | "roboto" | "mono">("sans");
@@ -1394,9 +1487,9 @@ Location: ${loc}`;
   // Print PDF via Browser Print
   const handlePrint = () => {
     setActiveViewTab("preview");
-    setTimeout(() => {
-      window.print();
-    }, 150);
+    const oldTitle = document.title;
+    document.title = `${(resumeData.personal.fullName || "Candidate").replace(/\s+/g, "_")}_${targetRole.replace(/[^A-Za-z0-9]+/g, "_")}_Resume`;
+    setTimeout(() => { window.print(); setTimeout(() => { document.title = oldTitle; }, 500); }, 150);
   };
 
   // Direct High-Quality A4 PDF Download via html2canvas & jsPDF with Smart Page-Break & Full Width Slicing
@@ -1545,7 +1638,7 @@ Location: ${loc}`;
         }
       }
 
-      const fileName = `${resumeData.personal.fullName || "Resume"}_CV.pdf`.replace(/\s+/g, "_");
+      const fileName = `${(resumeData.personal.fullName || "Candidate").replace(/\s+/g, "_")}_${targetRole.replace(/[^A-Za-z0-9]+/g, "_")}_Resume.pdf`;
       await savePdfFile(pdf, fileName);
 
       toast({
@@ -1566,12 +1659,12 @@ Location: ${loc}`;
   };
 
   return (
-    <div className="w-full space-y-6 pb-12">
+    <div className="w-full space-y-3 pb-12">
       {/* Top Banner */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-4 rounded-xl shadow-sm border border-slate-200 print:hidden">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2">
+            <h2 className="text-base sm:text-xl font-bold text-slate-800 flex items-center gap-2">
               <FileText className="h-6 w-6 text-blue-600" />
               Easy & Advanced Resume / CV Maker
             </h2>
@@ -1603,6 +1696,8 @@ Location: ${loc}`;
             </SelectContent>
           </Select>
 
+          <Button variant="outline" size="sm" onClick={sendToMockInterview} className="h-9 text-xs border-emerald-300 text-emerald-700 hover:bg-emerald-50">🎯 Mock Interview</Button>
+          <Button variant="outline" size="sm" onClick={() => { navigator.clipboard.writeText(resumePlainText()); toast({ title: "Resume text copied!" }); }} className="h-9 text-xs">Copy Text</Button>
           <Button variant="outline" size="sm" onClick={handleResetBlank} className="h-9 text-xs">
             <RefreshCw className="h-3.5 w-3.5 mr-1" /> Reset
           </Button>
@@ -1624,6 +1719,25 @@ Location: ${loc}`;
             )}
             Download PDF
           </Button>
+        </div>
+      </div>
+
+
+      {/* 7-step wizard: beginner-friendly, no confusion */}
+      <div className="bg-white p-3 rounded-xl border border-slate-200 shadow-sm print:hidden">
+        <div className="flex gap-1 overflow-x-auto pb-1">
+          {WIZARD_STEPS.map((w, i) => (
+            <button key={w.id} type="button" onClick={() => { setActiveSection(w.id); if (w.id === "theme") setActiveViewTab("preview"); }}
+              className={cn("shrink-0 px-2.5 py-1.5 text-[11px] rounded-full font-semibold border", i === wizardIndex ? "bg-blue-600 text-white border-blue-600" : i < wizardIndex ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-slate-50 text-slate-600 border-slate-200")}>
+              {i < wizardIndex ? "✓ " : ""}{w.label}
+            </button>
+          ))}
+        </div>
+        <div className="h-1.5 bg-slate-100 rounded-full mt-2 overflow-hidden"><div className="h-full bg-blue-600 transition-all" style={{ width: `${((wizardIndex + 1) / WIZARD_STEPS.length) * 100}%` }} /></div>
+        <p className="text-[11px] text-slate-500 mt-1.5">💡 {WIZARD_STEPS[wizardIndex].help} <span className="text-emerald-600 font-medium">Auto-saved ✓</span></p>
+        <div className="flex justify-between mt-2">
+          <Button size="sm" variant="outline" disabled={wizardIndex === 0} onClick={() => goWizard(-1)} className="h-8 text-xs">← Back</Button>
+          <Button size="sm" disabled={wizardIndex === WIZARD_STEPS.length - 1} onClick={() => goWizard(1)} className="h-8 text-xs bg-blue-600 text-white">Next →</Button>
         </div>
       </div>
 
@@ -1905,6 +2019,10 @@ Location: ${loc}`;
                     <FileText className="h-4 w-4 text-blue-600" />
                     Summary & Profile Objective
                   </CardTitle>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Button size="sm" onClick={autoSummary} className="h-8 text-xs bg-emerald-600 text-white">✨ Auto Summary Banao</Button>
+                  <Button size="sm" variant="outline" disabled={isImproving} onClick={improveWithSarathi} className="h-8 text-xs border-blue-300 text-blue-700">{isImproving ? "Sarathi soch raha hai..." : "🤖 Sarathi AI se Improve Karo"}</Button>
                 </div>
                 <div className="flex items-center gap-2 pt-1 border-t border-slate-200">
                   <Label className="text-[11px] font-semibold text-slate-600 shrink-0">Custom Section Title Heading:</Label>
@@ -2239,9 +2357,14 @@ Location: ${loc}`;
 
                 {/* Quick Add Suggestions */}
                 <div className="pb-2 border-b">
-                  <Label className="text-[10px] font-semibold text-slate-500 mb-1 block">Quick Add Preset Skills:</Label>
+                  <Label className="text-[10px] font-semibold text-slate-500 mb-1 block">Role chuno, skill chips tap karo:</Label>
+                  <div className="flex flex-wrap gap-1 mb-2">
+                    {Object.keys(ROLE_SKILL_CHIPS).map((r) => (
+                      <button key={r} type="button" onClick={() => setTargetRole(r)} className={cn("text-[11px] px-2.5 py-1 rounded-full font-semibold border", targetRole === r ? "bg-blue-600 text-white border-blue-600" : "bg-white text-slate-600 border-slate-200")}>{r}</button>
+                    ))}
+                  </div>
                   <div className="flex flex-wrap gap-1">
-                    {["Raw Milk Testing", "Gerber Fat Test", "HTST Pasteurization", "FSSAI Compliance", "ISO 22000 & HACCP", "CIP Systems", "FTIR Milk Analyzer"].map((sName) => (
+                    {(ROLE_SKILL_CHIPS[targetRole] || []).map((sName) => (
                       <button
                         key={sName}
                         type="button"
