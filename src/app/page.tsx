@@ -23,6 +23,8 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/auth-context";
 import { useRouter } from "next/navigation";
 import { AdSlot, PremiumUpsell, AffiliateResources, PaidServices, DigitalProducts } from "@/components/monetization";
+import { useSubscription } from "@/context/subscription-context";
+import { showBannerAd } from "@/lib/admob";
 
 const AnimatedBackground = () => {
   const icons = [
@@ -59,6 +61,8 @@ export default function Home() {
   const [isBouncing, setIsBouncing] = useState(false);
   const [activeTab, setActiveTab] = useState("home");
   const { user, loading } = useAuth();
+  const { isPro } = useSubscription();
+  useEffect(() => { if (user) showBannerAd(isPro); }, [user, isPro]);
   const router = useRouter();
 
   useEffect(() => {
