@@ -161,55 +161,6 @@ export function JobLaunchpadModal({ isOpen, setIsOpen }: JobLaunchpadModalProps)
     localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
   };
 
-  // Sync user post to live notifications feed
-  const syncToNotificationFeed = (newPost: LaunchpadPost) => {
-    try {
-      const NOTIF_KEY = "dairyhub_notifications_24h_v6";
-      const savedNotifs = localStorage.getItem(NOTIF_KEY);
-      let currentNotifs: any[] = [];
-      if (savedNotifs) {
-        currentNotifs = JSON.parse(savedNotifs);
-      }
-
-      const newNotifItem = {
-        id: `user-job-notif-${newPost.id}`,
-        title: `${newPost.type === "hiring" ? "User Job Vacancy" : "Candidate Profile"}: ${newPost.title}`,
-        summary: `${newPost.orgOrCandidate} (${newPost.location}) - ${newPost.qualification.join(", ")}`,
-        detail: `${newPost.description}\n\nOrganization/Candidate: ${newPost.orgOrCandidate}\nLocation: ${newPost.location}\nSalary/CTC: ${newPost.salaryOrCtc}\nContact: ${newPost.contactEmail}`,
-        category: "jobs",
-        timestamp: "Just now",
-        dateStr: new Date().toISOString().split("T")[0],
-        isRead: false,
-        important: true,
-        createdMs: Date.now(),
-        highlights: [
-          `Post Type: ${newPost.type === "hiring" ? "Hiring Vacancy" : "Job Seeker Profile"}`,
-          `Employer / Name: ${newPost.orgOrCandidate}`,
-          `Location: ${newPost.location}`,
-          `Salary / Package: ${newPost.salaryOrCtc}`,
-        ],
-        actionSteps: [
-          `Step 1: Contact via Email (${newPost.contactEmail}).`,
-          newPost.applyOrLinkedinUrl ? `Step 2: Visit portal (${newPost.applyOrLinkedinUrl}).` : "Step 2: Connect directly via Dairy Hub Launchpad.",
-        ],
-        jobDetails: {
-          orgName: newPost.orgOrCandidate,
-          jobSector: newPost.sector,
-          totalVacancies: newPost.type === "hiring" ? "User Published Vacancy" : "1 Candidate Profile",
-          eligibility: newPost.qualification,
-          salaryPackage: newPost.salaryOrCtc,
-          selectionProcess: ["Direct Contact & Interview"],
-          appLink: newPost.applyOrLinkedinUrl || `mailto:${newPost.contactEmail}`,
-          technicalSyllabus: newPost.skills,
-        },
-        appLink: newPost.applyOrLinkedinUrl || `mailto:${newPost.contactEmail}`,
-      };
-
-      localStorage.setItem(NOTIF_KEY, JSON.stringify([newNotifItem, ...currentNotifs]));
-    } catch (e) {
-      console.error("Failed to sync to notification feed", e);
-    }
-  };
 
   // Submit Hiring Vacancy Post
   const handleCreateHiringPost = (e: React.FormEvent) => {
@@ -238,18 +189,17 @@ export function JobLaunchpadModal({ isOpen, setIsOpen }: JobLaunchpadModalProps)
       applyOrLinkedinUrl: hiringUrl.trim() || undefined,
       skills: hiringSkills.split(",").map((s) => s.trim()).filter(Boolean),
       description: hiringDesc.trim() || "No detailed description provided.",
-      timestamp: "Just now",
+      timestamp: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }),
       createdMs: Date.now(),
       isUserCreated: true,
     };
 
     const updated = [newPost, ...posts];
     savePosts(updated);
-    syncToNotificationFeed(newPost);
 
     toast({
       title: "Job Vacancy Published Live 🚀",
-      description: `Your job posting "${newPost.title}" is now visible on both Launchpad & Notifications Feed!`,
+      description: `Your job posting "${newPost.title}" is now visible in the Community Posts tab.`,
     });
 
     // Reset Form & switch tab
@@ -287,14 +237,13 @@ export function JobLaunchpadModal({ isOpen, setIsOpen }: JobLaunchpadModalProps)
       applyOrLinkedinUrl: seekingLinkedin.trim() || undefined,
       skills: seekingSkills.split(",").map((s) => s.trim()).filter(Boolean),
       description: seekingDesc.trim() || "No bio description provided.",
-      timestamp: "Just now",
+      timestamp: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }),
       createdMs: Date.now(),
       isUserCreated: true,
     };
 
     const updated = [newPost, ...posts];
     savePosts(updated);
-    syncToNotificationFeed(newPost);
 
     toast({
       title: "Candidate Profile Published 👤",
