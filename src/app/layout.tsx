@@ -1,4 +1,5 @@
 import './globals.css';
+// Food Testing upgrade live on Firebase + Vercel (2026-12-18).
 import { cn } from "@/lib/utils";
 import { AuthProvider } from "@/context/auth-context";
 import { Toaster } from "@/components/ui/toaster";
