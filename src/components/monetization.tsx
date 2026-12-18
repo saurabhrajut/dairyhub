@@ -4,18 +4,29 @@ import { Crown, ExternalLink } from "lucide-react";
 import { useSubscription } from "@/context/subscription-context";
 import { ADSENSE_CLIENT, AD_SLOTS, AFFILIATE_RESOURCES } from "@/lib/monetization";
 import { SubscriptionModal } from "./subscription-modal";
+import { Capacitor } from "@capacitor/core";
+
+/** True inside the Android/iOS app. Monetization UI stays website-only
+ *  (Firebase + Vercel); the app homepage stays as before. AdMob native
+ *  ads are separate and unaffected. SSR-safe: false until mounted. */
+export function useIsNativeApp() {
+  const [native, setNative] = useState(true); // hidden until checked: no flash in app
+  useEffect(() => { try { setNative(Capacitor.isNativePlatform()); } catch {} }, []);
+  return native;
+}
 
 /** Manual AdSense slot. Renders nothing until a slot ID env is set
  *  (Auto Ads covers placements meanwhile). Hidden for Premium users. */
 export function AdSlot({ placement, className = "" }: { placement: string; className?: string }) {
   const { isPro } = useSubscription();
+  const isNative = useIsNativeApp();
   const slot = AD_SLOTS[placement];
   const pushed = useRef(false);
   useEffect(() => {
     if (!slot || isPro || pushed.current) return;
     try { ((window as any).adsbygoogle = (window as any).adsbygoogle || []).push({}); pushed.current = true; } catch {}
   }, [slot, isPro]);
-  if (!slot || isPro) return null;
+  if (!slot || isPro || isNative) return null;
   return (
     <div className={`my-4 text-center ${className}`} aria-label="Advertisement">
       <p className="text-[10px] uppercase tracking-widest text-gray-400 mb-1">Advertisement</p>
@@ -28,21 +39,22 @@ export function AdSlot({ placement, className = "" }: { placement: string; class
 
 export function PremiumUpsell({ compact = false }: { compact?: boolean }) {
   const { isPro } = useSubscription();
+  const isNative = useIsNativeApp();
   const [open, setOpen] = useState(false);
-  if (isPro) return null;
+  if (isPro || isNative) return null;
   return (
     <>
-      <div className={`my-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow ${compact ? "p-3" : "p-5"}`}>
+      <div className={`my-3 sm:my-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow ${compact ? "p-3" : "p-3 sm:p-5"}`}>
         <div className="flex flex-wrap items-center gap-3 justify-between">
           <div className="flex items-center gap-3 min-w-0">
-            <Crown className="h-8 w-8 shrink-0" />
+            <Crown className="h-6 w-6 sm:h-8 sm:w-8 shrink-0" />
             <div>
-              <p className="font-bold">Go Premium — Ad-Free DairyHub</p>
-              {!compact && <p className="text-sm text-amber-50">No ads, full Sarathi AI, Expert Support, Interview Prep &amp; all premium calculators. Plans from ₹10/day.</p>}
+              <p className="font-bold text-sm sm:text-base">Go Premium — Ad-Free DairyHub</p>
+              {!compact && <p className="hidden sm:block text-sm text-amber-50">No ads, full Sarathi AI, Expert Support, Interview Prep &amp; all premium calculators. Plans from ₹10/day.</p>}
               {compact && <p className="text-xs text-amber-50">Remove ads + unlock all premium features. From ₹10/day.</p>}
             </div>
           </div>
-          <button onClick={() => setOpen(true)} className="rounded-full bg-white text-orange-700 font-bold px-5 py-2 text-sm hover:bg-amber-50">Upgrade Now</button>
+          <button onClick={() => setOpen(true)} className="rounded-full bg-white text-orange-700 font-bold px-4 py-1.5 sm:px-5 sm:py-2 text-xs sm:text-sm hover:bg-amber-50">Upgrade Now</button>
         </div>
       </div>
       <SubscriptionModal isOpen={open} setIsOpen={setOpen} />
@@ -51,7 +63,8 @@ export function PremiumUpsell({ compact = false }: { compact?: boolean }) {
 }
 
 export function AffiliateResources() {
-  if (!AFFILIATE_RESOURCES.length) return null;
+  const isNative = useIsNativeApp();
+  if (!AFFILIATE_RESOURCES.length || isNative) return null;
   return (
     <section className="my-6 rounded-2xl bg-white/70 border border-gray-200 p-5">
       <h3 className="font-bold text-gray-800">Recommended Resources</h3>
@@ -76,6 +89,8 @@ export function enquiryLink(subject: string) {
     : `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("DairyHub Enquiry: " + subject)}`;
 }
 export function PaidServices() {
+  const isNative = useIsNativeApp();
+  if (isNative) return null;
   return (
     <section className="my-6">
       <h3 className="font-bold text-gray-800 text-lg">Expert Services</h3>
@@ -94,7 +109,8 @@ export function PaidServices() {
   );
 }
 export function DigitalProducts() {
-  if (!DIGITAL_PRODUCTS.length) return null;
+  const isNative = useIsNativeApp();
+  if (!DIGITAL_PRODUCTS.length || isNative) return null;
   return (
     <section className="my-6">
       <h3 className="font-bold text-gray-800 text-lg">SOPs, Formats &amp; Notes</h3>
@@ -112,7 +128,8 @@ export function DigitalProducts() {
   );
 }
 export function SponsoredJobs() {
-  if (!SPONSORED_JOBS.length) return null;
+  const isNative = useIsNativeApp();
+  if (!SPONSORED_JOBS.length || isNative) return null;
   return (
     <div className="px-4 pt-3 space-y-2">
       {SPONSORED_JOBS.map((j) => (
