@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useSubscription } from "@/context/subscription-context";
+import { maybeShowInterstitial } from "@/lib/admob";
 import dynamic from "next/dynamic";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -247,9 +249,11 @@ export function TopicGrid({ activeTab = "home" }: TopicGridProps) {
     window.history.replaceState(null, "", url.toString());
   };
 
+  const { isPro } = useSubscription();
   const closeModal = () => {
     setActiveModal(null);
     setTopicParam(null);
+    maybeShowInterstitial(isPro); // native app only, capped 1/3min, premium-free
   };
 
   const openModal = (id: string, isProFeature: boolean) => {

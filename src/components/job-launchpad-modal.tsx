@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { AdSlot, PremiumUpsell, SponsoredJobs } from "./monetization";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -294,6 +295,7 @@ export function JobLaunchpadModal({ isOpen, setIsOpen }: JobLaunchpadModalProps)
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogContent className="max-w-4xl w-[96vw] max-h-[92vh] h-[92vh] flex flex-col p-0 rounded-2xl overflow-hidden bg-slate-50 border border-slate-200 shadow-2xl">
+        <SponsoredJobs />
         {/* Header */}
         <DialogHeader className="p-3 sm:p-5 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white border-b border-slate-800 pr-10 sm:pr-12 shrink-0">
           <div className="flex items-center justify-between gap-3">
@@ -1053,6 +1055,7 @@ export function JobLaunchpadModal({ isOpen, setIsOpen }: JobLaunchpadModalProps)
             </form>
           )}
         </div>
+      <div className="px-4 pb-3 shrink-0"><AdSlot placement="jobs" /><PremiumUpsell compact /></div>
       </DialogContent>
     </Dialog>
   );

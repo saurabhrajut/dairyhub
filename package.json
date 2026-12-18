@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@capacitor-community/admob": "^8.5.1",
     "@capacitor-firebase/authentication": "latest",
     "@capacitor/android": "^8.4.1",
     "@capacitor/app": "^8.1.1",

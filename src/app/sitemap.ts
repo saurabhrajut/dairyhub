@@ -19,6 +19,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     ...topicUrls,
+    { url: `${baseUrl}/employers`, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${baseUrl}/about`, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${baseUrl}/contact`, changeFrequency: "yearly", priority: 0.4 },
+    { url: `${baseUrl}/privacy`, changeFrequency: "yearly", priority: 0.4 },
     {
       url: `${baseUrl}/privacy.html`,
       changeFrequency: "yearly",
