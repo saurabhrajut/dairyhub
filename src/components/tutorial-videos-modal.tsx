@@ -75,10 +75,10 @@ export const TUTORIAL_VIDEOS: VideoTutorial[] = [
   {
     id: "std1-single-milk",
     title: "Standardization I - Single Source Milk Adjustment",
-    duration: "0:00",
+    duration: "6:08",
     category: "std1",
     description: "Standardize raw milk to Toned, Double Toned, Full Cream or Standardized milk using Skim/Cream.",
-    youtubeId: "dyuTFg28TO0",
+    youtubeId: "QqDbRHtCXB4",
     thumbnailBg: "from-sky-600 to-blue-700",
     bullets: [
       "Adjusting raw milk to Toned or Double Toned standards",
