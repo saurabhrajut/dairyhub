@@ -7,7 +7,7 @@ const Header = dynamic(() => import('@/components/header').then(m => ({ default:
 const TopicGrid = dynamic(() => import('@/components/topic-grid').then(m => ({ default: m.TopicGrid })), { ssr: false, loading: () => <div className="flex items-center justify-center py-20"><div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600"></div></div> });
 const DailyTip = dynamic(() => import('@/components/daily-tip').then(m => ({ default: m.DailyTip })), { ssr: false });
 const FestivalTicker = dynamic(() => import('@/components/festival-ticker').then(m => ({ default: m.FestivalTicker })), { ssr: false });
-const SarathiChatWidget = dynamic(() => import('@/components/sarathi-chat-widget').then(m => ({ default: m.SarathiChatWidget })), { ssr: false });
+const SarathiOrb = dynamic(() => import('@/components/dairydive-voice').then(m => ({ default: m.SarathiOrb })), { ssr: false });
 import {
   FlaskConical,
   Beaker,
@@ -148,6 +148,7 @@ export default function Home() {
       </div>
 
       <OnboardingTourModal />
+      <SarathiOrb />
       <BottomNav activeTab={activeTab} onTabChange={setActiveTab} />
     </div>
   );
