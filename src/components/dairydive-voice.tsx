@@ -1,10 +1,12 @@
 "use client";
-// DairyDive — DairyHub voice assistant. Bolkar app control karo:
+// Sarathi — DairyHub multiverse assistant (DairyDive voice merged). Bolkar app control karo:
 // sections kholo, search, SNF calculation, jobs, language switch.
 // Mic sirf tap par chalta hai; koi recording store nahi hoti.
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Mic, MicOff, Send, X } from "lucide-react";
+import { MessageCircle, Mic, MicOff, Send, X } from "lucide-react";
+import dynamic from "next/dynamic";
+const SarathiChatWidget = dynamic(() => import("./sarathi-chat-widget").then(m => ({ default: m.SarathiChatWidget })), { ssr: false });
 import { useLanguage } from "@/context/language-context";
 import { TOPIC_SLUGS } from "@/lib/topic-slugs";
 
@@ -46,11 +48,17 @@ function detectStyle(text: string): Style {
   return "en";
 }
 
-export function DairyDiveVoice() {
+export function SarathiOrb() {
   const router = useRouter();
   const pathname = usePathname();
   const { setLanguage } = useLanguage();
   const [open, setOpen] = useState(false);
+  const [mode, setMode] = useState<"voice" | "chat">("voice");
+  const [wakeOn, setWakeOn] = useState(false);
+  const [waking, setWaking] = useState(false);
+  const wakeRef = useRef<any>(null);
+  const wakeOnRef = useRef(false);
+  useEffect(() => { const v = localStorage.getItem("sarathi-wake") === "1"; setWakeOn(v); wakeOnRef.current = v; }, []);
   const [listening, setListening] = useState(false);
   const [thinking, setThinking] = useState(false);
   const [transcript, setTranscript] = useState("");
@@ -169,7 +177,7 @@ export function DairyDiveVoice() {
       if (t.includes(k) && k.length > bestLen) { best = s; bestLen = k.length; }
     }
     const wantsOpen = /(khol|open|dikha|show|jao|le chal|banao|banana|start|shuru|चालू|खोल|दिखा)/.test(t) || t.split(/\s+/).length <= 3;
-    if (best && wantsOpen) { openSection(best.id, best.name, best.nameHi, style); return; }
+    if (best && wantsOpen) { if (best.id === "sarathi-bot") { setMode("chat"); say("Sarathi chat open.", "Sarathi chat khol di.", style); return; } openSection(best.id, best.name, best.nameHi, style); return; }
     // Topic search
     const searchM = t.match(/(?:search|dhund|dhoond|find)\s+(.+)/);
     if (searchM) {
@@ -243,24 +251,65 @@ export function DairyDiveVoice() {
 
   const stopListening = () => { try { recRef.current?.stop(); } catch { /* noop */ } setListening(false); };
 
+  const wakeUp = useCallback(() => {
+    setWaking(true); setMode("voice"); setOpen(true);
+    try { wakeRef.current?.stop(); } catch { /* noop */ }
+    setTimeout(() => { setWaking(false); startListening(); }, 900);
+  }, [startListening]);
+
+  // Wake word: sirf user enable kare tab, panel band ho tab sunta hai. Browser me background always-on possible nahi — page open rehna chahiye.
+  useEffect(() => {
+    wakeOnRef.current = wakeOn;
+    if (!wakeOn || open) { try { wakeRef.current?.stop(); } catch { /* noop */ } return; }
+    const w = window as any; const SR = w.SpeechRecognition || w.webkitSpeechRecognition;
+    if (!SR) return;
+    let alive = true;
+    const rec = new SR(); rec.lang = "hi-IN"; rec.continuous = true; rec.interimResults = true;
+    rec.onresult = (e: any) => {
+      const text = Array.from(e.results).map((r: any) => r[0].transcript).join(" ").toLowerCase();
+      if (/(sarathi|saarthi|सारथी)/.test(text)) { alive = false; wakeUp(); }
+    };
+    rec.onerror = () => { /* restart onend me */ };
+    rec.onend = () => { if (alive && wakeOnRef.current) { try { rec.start(); } catch { /* noop */ } } };
+    wakeRef.current = rec;
+    try { rec.start(); } catch { /* noop */ }
+    return () => { alive = false; try { rec.stop(); } catch { /* noop */ } };
+  }, [wakeOn, open, wakeUp]);
+
+  const toggleWake = async () => {
+    if (!wakeOn) {
+      try { const st = await navigator.mediaDevices.getUserMedia({ audio: true }); st.getTracks().forEach(t => t.stop()); }
+      catch { setReply("Mic permission chahiye — allow karo ya type karo."); return; }
+    }
+    const v = !wakeOn; setWakeOn(v); localStorage.setItem("sarathi-wake", v ? "1" : "0");
+  };
+
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} aria-label="DairyDive voice assistant"
-        className="fixed bottom-24 left-4 z-[110] flex items-center gap-2 rounded-full bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 py-2.5 pl-3 pr-4 text-sm font-black text-white shadow-2xl shadow-violet-500/40 transition hover:scale-105 active:scale-95">
-        <span className="relative flex h-6 w-6 items-center justify-center">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white/40" />
-          <Mic className="relative h-4 w-4" />
+      <button type="button" onClick={() => { setWaking(true); setMode("voice"); setOpen(true); setTimeout(() => setWaking(false), 900); }} aria-label="Sarathi assistant"
+        className="fixed bottom-24 left-4 z-[110] flex flex-col items-center gap-1 transition hover:scale-105 active:scale-95">
+        <span className={`relative flex h-16 w-16 items-center justify-center ${wakeOn ? "animate-pulse" : ""}`}>
+          <span className="absolute inset-0 animate-[spin_9s_linear_infinite] rounded-full opacity-80" style={{background:"conic-gradient(from 0deg,#6366f1,#d946ef,#22d3ee,#f59e0b,#6366f1)"}} />
+          <span className="absolute inset-[3px] animate-[spin_6s_linear_infinite_reverse] rounded-full opacity-70" style={{background:"conic-gradient(from 180deg,#22d3ee,#8b5cf6,#ec4899,#22d3ee)"}} />
+          <span className="absolute inset-[7px] rounded-full bg-gradient-to-br from-indigo-950 via-violet-900 to-fuchsia-950 shadow-2xl shadow-violet-500/50" />
+          <span className="absolute h-2 w-2 rounded-full bg-cyan-300 shadow-[0_0_12px_4px_rgba(103,232,249,.8)]" style={{top:"14px",left:"18px"}} />
+          <span className="absolute h-1.5 w-1.5 rounded-full bg-fuchsia-300 shadow-[0_0_10px_3px_rgba(240,171,252,.8)]" style={{bottom:"16px",right:"15px"}} />
+          <Mic className="relative h-6 w-6 text-white" />
         </span>
-        DairyDive
+        <span className="rounded-full bg-slate-950/80 px-2.5 py-0.5 text-[11px] font-black tracking-wide text-white shadow">Sarathi</span>
       </button>
 
       {open && (
-        <div className="fixed inset-0 z-[200] flex items-end justify-center bg-slate-950/60 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-label="DairyDive voice assistant">
-          <div className="w-full max-w-md rounded-t-3xl bg-gradient-to-b from-indigo-950 via-violet-950 to-slate-950 p-5 text-white shadow-2xl sm:rounded-3xl">
-            <div className="flex justify-end">
-              <button type="button" aria-label="Close DairyDive" onClick={() => { stopListening(); window.speechSynthesis?.cancel(); setOpen(false); }}
+        <div className="fixed inset-0 z-[200] flex items-end justify-center bg-slate-950/60 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-label="Sarathi assistant">
+          <style>{`@keyframes sarathi-pop{0%{transform:scale(.6);opacity:0}55%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}@keyframes sarathi-wave{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}`}</style>
+          <div style={waking ? {animation:"sarathi-pop .7s cubic-bezier(.2,1.4,.3,1)"} : undefined} className="w-full max-w-md rounded-t-3xl bg-gradient-to-b from-indigo-950 via-violet-950 to-slate-950 p-5 text-white shadow-2xl sm:rounded-3xl">
+            <div className="flex items-center justify-between">
+              <button type="button" aria-label={mode === "voice" ? "Sarathi chat" : "Voice"} onClick={() => setMode(mode === "voice" ? "chat" : "voice")}
+                className="rounded-full bg-white/10 p-2 hover:bg-white/20">{mode === "voice" ? <MessageCircle className="h-4 w-4" /> : <Mic className="h-4 w-4" />}</button>
+              <button type="button" aria-label="Close Sarathi" onClick={() => { stopListening(); window.speechSynthesis?.cancel(); setOpen(false); }}
                 className="rounded-full bg-white/10 p-2 hover:bg-white/20"><X className="h-4 w-4" /></button>
             </div>
+            {mode === "chat" ? (<div className="mt-3 h-[72vh] overflow-hidden rounded-2xl bg-slate-50 text-slate-900"><SarathiChatWidget /></div>) : (<>
             <div className="flex flex-col items-center pb-2 pt-2">
               <button type="button" onClick={listening ? stopListening : startListening}
                 aria-label={listening ? "Stop listening" : "Start listening"}
@@ -268,6 +317,7 @@ export function DairyDiveVoice() {
                 {listening && <span className="absolute inset-0 animate-ping rounded-full bg-rose-400/50" />}
                 {listening ? <MicOff className="relative h-12 w-12" /> : <Mic className="relative h-12 w-12" />}
               </button>
+              {(listening || waking) && (<div className="mt-4 flex h-8 items-center gap-1" aria-hidden>{[0,1,2,3,4,5,6,7,8].map(i => (<span key={i} className="w-1.5 rounded-full bg-gradient-to-t from-cyan-300 via-fuchsia-400 to-amber-300" style={{height:"28px",transformOrigin:"center",animation:`sarathi-wave .7s ease-in-out ${i*0.08}s infinite`}} />))}</div>)}
               <p className="mt-3 min-h-5 text-sm font-semibold text-violet-100">
                 {listening ? "Sun raha hoon…" : thinking ? "…" : supported ? "" : "Type karo"}
               </p>
@@ -280,9 +330,17 @@ export function DairyDiveVoice() {
                 className="min-w-0 flex-1 rounded-full bg-white/10 px-4 py-3 text-sm text-white placeholder:text-violet-300 focus:outline-none focus:ring-2 focus:ring-fuchsia-400" />
               <button type="submit" aria-label="Send command" className="rounded-full bg-fuchsia-500 p-3 hover:bg-fuchsia-400"><Send className="h-4 w-4" /></button>
             </form>
+            <button type="button" onClick={toggleWake} aria-pressed={wakeOn} className="mt-4 flex w-full items-center justify-between rounded-2xl bg-white/10 px-4 py-3 text-left text-sm font-semibold">
+              <span>“Sarathi” bolo to khule</span>
+              <span className={`relative h-6 w-11 shrink-0 rounded-full transition ${wakeOn ? "bg-fuchsia-500" : "bg-white/25"}`}><span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all ${wakeOn ? "left-[22px]" : "left-0.5"}`} /></span>
+            </button>
+            <p className="mt-2 text-center text-[11px] leading-relaxed text-violet-300">On karne par page open rehte hue mic sunega — battery zyada lagegi, kuch record/save nahi hota. Page band karne par band ho jayega.</p>
+            </>)}
           </div>
         </div>
       )}
     </>
   );
 }
+
+export const DairyDiveVoice = SarathiOrb;

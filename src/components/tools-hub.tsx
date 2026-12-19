@@ -124,35 +124,6 @@ export function ToolsHub({ onOpenModal }: ToolsHubProps) {
         </Button>
       </div>
 
-      {/* FEATURED: Saarthi AI Dairy Assistant & Expert Bot */}
-      <div className="p-4 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl shadow-lg border border-indigo-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-xl bg-indigo-600/40 backdrop-blur-sm border border-indigo-400/40 flex items-center justify-center text-white shrink-0 shadow-inner">
-            <Bot className="w-7 h-7 text-indigo-300 animate-pulse" />
-          </div>
-          <div>
-            <span className="inline-flex items-center gap-1 bg-emerald-400 text-slate-950 font-extrabold text-[10px] px-2 py-0.5 rounded-full uppercase tracking-wider mb-1">
-              🤖 AI Plant Assistant
-            </span>
-            <h3 className="font-extrabold text-base text-white leading-tight">
-              Saarthi AI Dairy & Food Chatbot
-            </h3>
-            <p className="text-xs text-indigo-200 mt-0.5">
-              Ask QA/QC calculations, HTST pasteurization troubleshooting, CIP guidelines, or mock interview questions.
-            </p>
-          </div>
-        </div>
-
-        <Button
-          onClick={() => onOpenModal("sarathi-bot")}
-          className="bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-extrabold text-xs px-4 py-2 rounded-xl shrink-0 shadow-md flex items-center gap-1.5 transition-transform active:scale-95 border border-indigo-400/30"
-        >
-          <Sparkles className="w-4 h-4 text-amber-300" />
-          Launch Saarthi AI Bot
-          <ChevronRight className="w-4 h-4 text-white" />
-        </Button>
-      </div>
-
       {/* FEATURED: Standardization I (Pearson Square & Blending) */}
       <div className="p-4 bg-gradient-to-r from-sky-600 via-blue-600 to-cyan-700 text-white rounded-2xl shadow-lg border border-sky-400/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
