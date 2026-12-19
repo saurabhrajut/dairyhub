@@ -15,23 +15,37 @@ export function useIsNativeApp() {
 }
 
 /** Manual AdSense slot. Renders nothing until a slot ID env is set
- *  (Auto Ads covers placements meanwhile). Hidden for Premium users. */
-export function AdSlot({ placement, className = "" }: { placement: string; className?: string }) {
+ *  (Auto Ads covers placements meanwhile). Hidden for Premium users.
+ *  Lazy: the ad request fires only when the slot nears the viewport
+ *  (better viewability = better earning, less wasted impressions);
+ *  reserved min-height keeps CLS at zero while it loads. */
+export function AdSlot({ placement, className = "", format = "auto" }: { placement: string; className?: string; format?: "auto" | "fluid" }) {
   const { isPro } = useSubscription();
   const isNative = useIsNativeApp();
   const slot = AD_SLOTS[placement];
   const pushed = useRef(false);
+  const boxRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!slot || isPro || pushed.current) return;
-    try { ((window as any).adsbygoogle = (window as any).adsbygoogle || []).push({}); pushed.current = true; } catch {}
+    if (!slot || isPro || pushed.current || !boxRef.current) return;
+    const push = () => {
+      if (pushed.current) return;
+      pushed.current = true;
+      try { ((window as any).adsbygoogle = (window as any).adsbygoogle || []).push({}); } catch {}
+    };
+    if (!("IntersectionObserver" in window)) { push(); return; }
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { push(); io.disconnect(); }
+    }, { rootMargin: "400px" });
+    io.observe(boxRef.current);
+    return () => io.disconnect();
   }, [slot, isPro]);
   if (!slot || isPro || isNative) return null;
   return (
-    <div className={`my-4 text-center ${className}`} aria-label="Advertisement">
+    <div ref={boxRef} className={`my-4 text-center ${className}`} aria-label="Advertisement">
       <p className="text-[10px] uppercase tracking-widest text-gray-400 mb-1">Advertisement</p>
-      <ins className="adsbygoogle" style={{ display: "block", minHeight: 90 }}
+      <ins className="adsbygoogle" style={{ display: "block", minHeight: 100 }}
         data-ad-client={ADSENSE_CLIENT} data-ad-slot={slot}
-        data-ad-format="auto" data-full-width-responsive="true" />
+        data-ad-format={format} data-full-width-responsive="true" />
     </div>
   );
 }
