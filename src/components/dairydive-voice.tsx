@@ -53,6 +53,29 @@ export function SarathiOrb() {
   const pathname = usePathname();
   const { setLanguage } = useLanguage();
   const [open, setOpen] = useState(false);
+  // Mobile QA: track visualViewport so the panel always fits the visible
+  // screen (keyboard open = smaller height, input stays above keyboard).
+  useEffect(() => {
+    if (!open) return;
+    const vv = window.visualViewport;
+    const apply = () => {
+      const h = vv ? vv.height : window.innerHeight;
+      document.documentElement.style.setProperty("--app-vh", `${h}px`);
+    };
+    apply();
+    vv?.addEventListener("resize", apply);
+    vv?.addEventListener("scroll", apply);
+    window.addEventListener("resize", apply);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      vv?.removeEventListener("resize", apply);
+      vv?.removeEventListener("scroll", apply);
+      window.removeEventListener("resize", apply);
+      document.body.style.overflow = prevOverflow;
+      document.documentElement.style.removeProperty("--app-vh");
+    };
+  }, [open]);
   const [mode, setMode] = useState<"voice" | "chat">("voice");
   const [wakeOn, setWakeOn] = useState(false);
   const [waking, setWaking] = useState(false);
@@ -340,19 +363,19 @@ export function SarathiOrb() {
       </button>
 
       {open && (
-        <div className="fixed inset-0 z-[200] flex items-end justify-center bg-slate-950/60 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-label="Sarathi assistant">
+        <div className="fixed inset-0 z-[200] flex items-stretch justify-center bg-slate-950/60 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Sarathi assistant">
           <style>{`@keyframes sarathi-pop{0%{transform:scale(.6);opacity:0}55%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}@keyframes sarathi-wave{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}`}</style>
           <style>{`@keyframes sarathi-edge{0%{box-shadow:inset 0 0 0 3px rgba(99,102,241,.95),inset 0 0 42px 10px rgba(99,102,241,.75),inset 0 0 90px 22px rgba(217,70,239,.45)}33%{box-shadow:inset 0 0 0 3px rgba(34,211,238,.95),inset 0 0 42px 10px rgba(34,211,238,.7),inset 0 0 90px 22px rgba(99,102,241,.45)}66%{box-shadow:inset 0 0 0 3px rgba(245,158,11,.95),inset 0 0 42px 10px rgba(236,72,153,.7),inset 0 0 90px 22px rgba(34,211,238,.4)}100%{box-shadow:inset 0 0 0 3px rgba(99,102,241,.95),inset 0 0 42px 10px rgba(99,102,241,.75),inset 0 0 90px 22px rgba(217,70,239,.45)}}@keyframes sarathi-bottomwave{0%,100%{transform:translateY(18%) scaleY(.7);opacity:.55}50%{transform:translateY(0) scaleY(1.15);opacity:.95}}@media (prefers-reduced-motion:reduce){.sarathi-edgeglow,.sarathi-bottomwave{animation:none!important}}`}</style>
           <div aria-hidden className="sarathi-edgeglow pointer-events-none fixed inset-0 z-[205] rounded-[28px]" style={{animation:"sarathi-edge 2.6s linear infinite"}} />
           <div aria-hidden className="sarathi-bottomwave pointer-events-none fixed inset-x-0 bottom-0 z-[204] h-36" style={{background:"radial-gradient(60% 120% at 50% 115%,rgba(217,70,239,.75),rgba(99,102,241,.45) 45%,transparent 72%)",filter:"blur(6px)",animation:"sarathi-bottomwave 1.6s ease-in-out infinite"}} />
-          <div style={waking ? {animation:"sarathi-pop .7s cubic-bezier(.2,1.4,.3,1)"} : undefined} className="w-full max-w-md rounded-t-3xl bg-gradient-to-b from-indigo-950 via-violet-950 to-slate-950 p-5 text-white shadow-2xl sm:rounded-3xl">
+          <div style={waking ? {animation:"sarathi-pop .7s cubic-bezier(.2,1.4,.3,1)"} : undefined} className="app-fullscreen-panel flex w-full max-w-md flex-col overflow-y-auto bg-gradient-to-b from-indigo-950 via-violet-950 to-slate-950 p-5 text-white shadow-2xl sm:rounded-3xl">
             <div className="flex items-center justify-between">
               <button type="button" aria-label={mode === "voice" ? "Sarathi chat" : "Voice"} onClick={() => setMode(mode === "voice" ? "chat" : "voice")}
                 className="rounded-full bg-white/10 p-2 hover:bg-white/20">{mode === "voice" ? <MessageCircle className="h-4 w-4" /> : <Mic className="h-4 w-4" />}</button>
               <button type="button" aria-label="Close Sarathi" onClick={() => { stopListening(); window.speechSynthesis?.cancel(); setOpen(false); }}
                 className="rounded-full bg-white/10 p-2 hover:bg-white/20"><X className="h-4 w-4" /></button>
             </div>
-            {mode === "chat" ? (<div className="mt-3 h-[72vh] overflow-hidden rounded-2xl bg-slate-50 text-slate-900"><SarathiChatWidget /></div>) : (<>
+            {mode === "chat" ? (<div className="mt-3 min-h-0 flex-1 overflow-hidden rounded-2xl bg-slate-50 text-slate-900"><SarathiChatWidget /></div>) : (<>
             <div className="flex flex-col items-center pb-2 pt-2">
               <button type="button" onClick={listening ? stopListening : startListening}
                 aria-label={listening ? "Stop listening" : "Start listening"}
@@ -370,7 +393,7 @@ export function SarathiOrb() {
             <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (typed.trim()) { runCommand(typed); setTyped(""); } }}>
               <input ref={inputRef} value={typed} onChange={(e) => setTyped(e.target.value)}
                 placeholder="Type karo…"
-                className="min-w-0 flex-1 rounded-full bg-white/10 px-4 py-3 text-sm text-white placeholder:text-violet-300 focus:outline-none focus:ring-2 focus:ring-fuchsia-400" />
+                className="min-w-0 flex-1 rounded-full bg-white/10 px-4 py-3 text-base text-white placeholder:text-violet-300 focus:outline-none focus:ring-2 focus:ring-fuchsia-400" />
               <button type="submit" aria-label="Send command" className="rounded-full bg-fuchsia-500 p-3 hover:bg-fuchsia-400"><Send className="h-4 w-4" /></button>
             </form>
             <button type="button" onClick={toggleWake} aria-pressed={wakeOn} className="mt-4 flex w-full items-center justify-between rounded-2xl bg-white/10 px-4 py-3 text-left text-sm font-semibold">

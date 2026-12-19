@@ -724,7 +724,7 @@ function ChatInterface({ isOpen, onClose, activeMode, setActiveMode }: { isOpen:
 
         {/* Header */}
         <div className="px-3 py-2 sm:px-4 sm:py-3 flex items-center justify-between shrink-0 shadow-md transition-all duration-500 border-b border-white/10 bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-900 text-white z-20">
-            <div className="flex items-center gap-3 flex-1">
+            <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
                 {activeMode === 'gyan-ai' && (
                     <Button 
                         variant="ghost" 
@@ -739,7 +739,7 @@ function ChatInterface({ isOpen, onClose, activeMode, setActiveMode }: { isOpen:
                     </Button>
                 )}
                 
-                <div className="relative flex items-center gap-3">
+                <div className="relative flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
                     <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl border border-white/30 shadow-md flex-shrink-0 overflow-hidden bg-white/20">
                         <img 
                             src="https://firebasestorage.googleapis.com/v0/b/dhenuguide.firebasestorage.app/o/IMG_6535%20(2).jpg?alt=media&token=5843169c-b4d5-4e04-b2be-3ab1a49af457"
@@ -759,7 +759,7 @@ function ChatInterface({ isOpen, onClose, activeMode, setActiveMode }: { isOpen:
                 </div>
             </div>
             
-            <div className="flex items-center gap-1 sm:gap-2">
+            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
                  {activeMode === 'sarathi' && (
                     <Button 
                         size="sm" 

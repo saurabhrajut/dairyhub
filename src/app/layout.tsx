@@ -11,6 +11,17 @@ import Script from 'next/script';
 import { FirebaseClientProvider } from "@/firebase/client-provider";
 import { SplashScreenProvider } from "@/context/splash-screen-context";
 import { ReadingModeProvider } from "@/context/reading-mode-context";
+import type { Viewport } from 'next';
+
+// Mobile QA guardrail (docs/mobile-qa.md): viewport-fit=cover for safe areas,
+// interactive-widget=resizes-content so the keyboard shrinks the layout
+// instead of overlapping inputs (Android Chrome + Capacitor WebView).
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  interactiveWidget: 'resizes-content',
+};
 
 const inter = { variable: '--font-inter', className: '' };
 const spaceGrotesk = { variable: '--font-space-grotesk', className: '' };
