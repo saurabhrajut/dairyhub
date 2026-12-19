@@ -68,6 +68,19 @@ export default function Home() {
   const router = useRouter();
 
   useEffect(() => {
+    const onDairyDive = (e: Event) => {
+      const d = (e as CustomEvent).detail || {};
+      if (d.action === 'tab' && d.tab) setActiveTab(d.tab);
+    };
+    window.addEventListener('dairydive:command', onDairyDive);
+    try {
+      const pending = JSON.parse(sessionStorage.getItem('dairydive-pending') || 'null');
+      if (pending?.action === 'tab' && pending.tab) setActiveTab(pending.tab);
+    } catch { /* noop */ }
+    return () => window.removeEventListener('dairydive:command', onDairyDive);
+  }, []);
+
+  useEffect(() => {
     // Check if query param specifies tab
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
