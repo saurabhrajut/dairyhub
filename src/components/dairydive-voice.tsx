@@ -4,11 +4,10 @@
 // Mic sirf tap par chalta hai; koi recording store nahi hoti.
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Mic, MicOff, Send, Sparkles, Volume2, VolumeX, X } from "lucide-react";
+import { Mic, MicOff, Send, X } from "lucide-react";
 import { useLanguage } from "@/context/language-context";
 import { TOPIC_SLUGS } from "@/lib/topic-slugs";
 
-type VoiceMode = "auto" | "hindi" | "english" | "haryanvi";
 type Style = "en" | "hi" | "haryanvi";
 
 const SECTIONS: Array<{ id: string; name: string; nameHi: string; keys: string[] }> = [
@@ -39,15 +38,8 @@ const SECTIONS: Array<{ id: string; name: string; nameHi: string; keys: string[]
   { id: "industry", name: "Dairy Industry", nameHi: "Dairy Industry", keys: ["dairy industry", "industry"] },
 ];
 
-const SUGGESTIONS = [
-  "Naukri dikha", "SNF nikaal CLR 28 fat 4.5", "Microbiology khol",
-  "Food testing khol", "Resume banao", "English kar de", "Kya kar sakte ho?",
-];
 
-function detectStyle(text: string, mode: VoiceMode): Style {
-  if (mode === "english") return "en";
-  if (mode === "haryanvi") return "haryanvi";
-  if (mode === "hindi") return "hi";
+function detectStyle(text: string): Style {
   const t = text.toLowerCase();
   if (/(ke kar|kardyo|dikhaiyo|bataiyo|mhare|thaare|kukar|ke haal|ram ram|bhai ke)/.test(t)) return "haryanvi";
   if (/[\u0900-\u097F]/.test(text) || /(khol|dikha|bata|nikaal|nikal|kar de|karo|chahiye|hai|mera|mujhe|naukri|milawat|doodh|pani)/.test(t)) return "hi";
@@ -57,30 +49,24 @@ function detectStyle(text: string, mode: VoiceMode): Style {
 export function DairyDiveVoice() {
   const router = useRouter();
   const pathname = usePathname();
-  const { language, setLanguage } = useLanguage();
+  const { setLanguage } = useLanguage();
   const [open, setOpen] = useState(false);
   const [listening, setListening] = useState(false);
   const [thinking, setThinking] = useState(false);
   const [transcript, setTranscript] = useState("");
   const [reply, setReply] = useState("");
   const [typed, setTyped] = useState("");
-  const [mode, setMode] = useState<VoiceMode>("auto");
-  const [muted, setMuted] = useState(false);
   const [supported, setSupported] = useState(true);
   const recRef = useRef<any>(null);
-  const mutedRef = useRef(false);
-  mutedRef.current = muted;
-  const hi = language === "hi";
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const w = window as any;
     setSupported(!!(w.SpeechRecognition || w.webkitSpeechRecognition));
-    const saved = localStorage.getItem("dairydive-mode") as VoiceMode | null;
-    if (saved) setMode(saved);
   }, []);
 
   const speak = useCallback((text: string, style: Style) => {
-    if (mutedRef.current || typeof window === "undefined" || !window.speechSynthesis) return;
+    if (typeof window === "undefined" || !window.speechSynthesis) return;
     window.speechSynthesis.cancel();
     const clean = text.replace(/[*#_`>]/g, "").replace(/https?:\/\/\S+/g, "").slice(0, 700);
     const u = new SpeechSynthesisUtterance(clean);
@@ -120,7 +106,7 @@ export function DairyDiveVoice() {
     if (!text) return;
     setTranscript(text);
     const t = text.toLowerCase();
-    const style = detectStyle(text, mode);
+    const style = detectStyle(text);
 
     // Help
     if (/(kya kar sakte|help|madad|ke kar sake|commands|kya kya)/.test(t)) {
@@ -208,30 +194,52 @@ export function DairyDiveVoice() {
     } catch {
       say("Network issue. Please try again.", "Network me dikkat hai, phir se bolo.", style);
     } finally { setThinking(false); }
-  }, [mode, dispatch, openSection, router, say, setLanguage, speak]);
+  }, [dispatch, openSection, router, say, setLanguage, speak]);
 
-  const startListening = useCallback(() => {
+  const startListening = useCallback(async () => {
     const w = window as any;
     const SR = w.SpeechRecognition || w.webkitSpeechRecognition;
-    if (!SR) { setSupported(false); return; }
+    if (!SR) { setSupported(false); inputRef.current?.focus(); return; }
+    // Mic permission pehle confirm karo (iPhone/Mac/Android sab par) — stream turant band
+    try {
+      if (navigator.mediaDevices?.getUserMedia) {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach((tr) => tr.stop());
+      }
+    } catch {
+      setReply("Mic permission chahiye — browser settings me mic allow karo, ya neeche type karo.");
+      inputRef.current?.focus();
+      return;
+    }
     try { recRef.current?.stop(); } catch { /* noop */ }
+    window.speechSynthesis?.cancel();
     const rec = new SR();
-    rec.lang = mode === "english" ? "en-IN" : "hi-IN";
+    rec.lang = "hi-IN"; // Hinglish + English mix dono samajhta hai; reply language auto-detect
     rec.interimResults = true;
+    rec.continuous = false; // iOS Safari ke liye zaroori
     rec.maxAlternatives = 1;
+    let gotFinal = false;
     rec.onresult = (e: any) => {
       let finalText = ""; let interim = "";
       for (const r of e.results) { if (r.isFinal) finalText += r[0].transcript; else interim += r[0].transcript; }
       setTranscript(finalText || interim);
-      if (finalText) { setListening(false); runCommand(finalText); }
+      if (finalText && !gotFinal) { gotFinal = true; setListening(false); runCommand(finalText); }
     };
-    rec.onerror = () => setListening(false);
+    rec.onerror = (e: any) => {
+      setListening(false);
+      if (e?.error === "not-allowed" || e?.error === "service-not-allowed") {
+        setReply("Mic permission chahiye — browser settings me mic allow karo, ya neeche type karo.");
+        inputRef.current?.focus();
+      } else if (e?.error === "no-speech") {
+        setReply("Sunai nahi diya — mic dabakar phir bolo.");
+      }
+    };
     rec.onend = () => setListening(false);
     recRef.current = rec;
     setTranscript(""); setReply("");
     setListening(true);
     try { rec.start(); } catch { setListening(false); }
-  }, [mode, runCommand]);
+  }, [runCommand]);
 
   const stopListening = () => { try { recRef.current?.stop(); } catch { /* noop */ } setListening(false); };
 
@@ -248,80 +256,30 @@ export function DairyDiveVoice() {
 
       {open && (
         <div className="fixed inset-0 z-[200] flex items-end justify-center bg-slate-950/60 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-label="DairyDive voice assistant">
-          <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-gradient-to-b from-indigo-950 via-violet-950 to-slate-950 p-5 text-white shadow-2xl sm:rounded-3xl">
-            <div className="flex items-start justify-between">
-              <div>
-                <p className="flex items-center gap-2 text-lg font-black"><Sparkles className="h-5 w-5 text-fuchsia-300" /> DairyDive</p>
-                <p className="text-xs text-violet-200">{hi ? "Bolkar app chalao — Hindi, English, Haryanvi" : "Control DairyHub by voice — Hindi, English, Haryanvi"}</p>
-              </div>
-              <div className="flex gap-2">
-                <button type="button" aria-label="Mute voice" onClick={() => { setMuted(!muted); if (!muted) window.speechSynthesis?.cancel(); }}
-                  className="rounded-full bg-white/10 p-2 hover:bg-white/20">{muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}</button>
-                <button type="button" aria-label="Close DairyDive" onClick={() => { stopListening(); window.speechSynthesis?.cancel(); setOpen(false); }}
-                  className="rounded-full bg-white/10 p-2 hover:bg-white/20"><X className="h-4 w-4" /></button>
-              </div>
+          <div className="w-full max-w-md rounded-t-3xl bg-gradient-to-b from-indigo-950 via-violet-950 to-slate-950 p-5 text-white shadow-2xl sm:rounded-3xl">
+            <div className="flex justify-end">
+              <button type="button" aria-label="Close DairyDive" onClick={() => { stopListening(); window.speechSynthesis?.cancel(); setOpen(false); }}
+                className="rounded-full bg-white/10 p-2 hover:bg-white/20"><X className="h-4 w-4" /></button>
             </div>
-
-            <div className="mt-4 flex flex-wrap gap-1.5">
-              {([["auto", "Auto"], ["hindi", "Hindi/Hinglish"], ["english", "English"], ["haryanvi", "Haryanvi"]] as Array<[VoiceMode, string]>).map(([m, label]) => (
-                <button key={m} type="button" onClick={() => { setMode(m); localStorage.setItem("dairydive-mode", m); }}
-                  className={`rounded-full px-3 py-1 text-[11px] font-bold ${mode === m ? "bg-fuchsia-500 text-white" : "bg-white/10 text-violet-100 hover:bg-white/20"}`}>{label}</button>
-              ))}
-            </div>
-
-            <div className="mt-6 flex flex-col items-center">
+            <div className="flex flex-col items-center pb-2 pt-2">
               <button type="button" onClick={listening ? stopListening : startListening}
                 aria-label={listening ? "Stop listening" : "Start listening"}
-                className={`relative flex h-24 w-24 items-center justify-center rounded-full shadow-2xl transition active:scale-95 ${listening ? "bg-rose-500 shadow-rose-500/50" : "bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 shadow-violet-500/50"}`}>
+                className={`relative flex h-28 w-28 items-center justify-center rounded-full shadow-2xl transition active:scale-95 ${listening ? "bg-rose-500 shadow-rose-500/50" : "bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 shadow-violet-500/50"}`}>
                 {listening && <span className="absolute inset-0 animate-ping rounded-full bg-rose-400/50" />}
-                {listening ? <MicOff className="relative h-10 w-10" /> : <Mic className="relative h-10 w-10" />}
+                {listening ? <MicOff className="relative h-12 w-12" /> : <Mic className="relative h-12 w-12" />}
               </button>
-              <p className="mt-3 text-sm font-semibold text-violet-100">
-                {listening ? (hi ? "Sun raha hoon… bolo" : "Listening… speak now")
-                  : thinking ? (hi ? "Soch raha hoon…" : "Thinking…")
-                  : supported ? (hi ? "Mic dabao aur bolo" : "Tap the mic and speak")
-                  : (hi ? "Is browser me voice nahi hai — neeche type karo" : "Voice not supported here — type below")}
+              <p className="mt-3 min-h-5 text-sm font-semibold text-violet-100">
+                {listening ? "Sun raha hoon…" : thinking ? "…" : supported ? "" : "Type karo"}
               </p>
-              {listening && (
-                <div className="mt-2 flex h-6 items-end gap-1" aria-hidden>
-                  {[0, 1, 2, 3, 4, 5, 6].map((i) => (
-                    <span key={i} className="w-1.5 animate-pulse rounded bg-fuchsia-300" style={{ height: `${8 + ((i * 7) % 16)}px`, animationDelay: `${i * 0.12}s` }} />
-                  ))}
-                </div>
-              )}
+              {transcript && <p className="mt-1 max-w-full truncate text-sm text-violet-200">{transcript}</p>}
+              {reply && <p className="mt-1 max-h-32 overflow-y-auto whitespace-pre-wrap text-center text-sm leading-relaxed">{reply}</p>}
             </div>
-
-            {transcript && (
-              <div className="mt-4 rounded-2xl bg-white/10 p-3">
-                <p className="text-[10px] font-black uppercase tracking-wider text-violet-300">{hi ? "Tumne kaha" : "You said"}</p>
-                <p className="mt-1 text-sm font-semibold">{transcript}</p>
-              </div>
-            )}
-            {reply && (
-              <div className="mt-2 rounded-2xl bg-fuchsia-500/15 p-3 ring-1 ring-fuchsia-400/30">
-                <p className="text-[10px] font-black uppercase tracking-wider text-fuchsia-300">DairyDive</p>
-                <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed">{reply}</p>
-              </div>
-            )}
-
-            <div className="mt-4 flex flex-wrap gap-1.5">
-              {SUGGESTIONS.map((s) => (
-                <button key={s} type="button" onClick={() => runCommand(s)}
-                  className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-violet-100 hover:bg-white/20">{s}</button>
-              ))}
-            </div>
-
-            <form className="mt-4 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (typed.trim()) { runCommand(typed); setTyped(""); } }}>
-              <input value={typed} onChange={(e) => setTyped(e.target.value)}
-                placeholder={hi ? "Ya yahan type karo…" : "Or type here…"}
-                className="min-w-0 flex-1 rounded-full bg-white/10 px-4 py-2.5 text-sm text-white placeholder:text-violet-300 focus:outline-none focus:ring-2 focus:ring-fuchsia-400" />
-              <button type="submit" aria-label="Send command" className="rounded-full bg-fuchsia-500 p-2.5 hover:bg-fuchsia-400"><Send className="h-4 w-4" /></button>
+            <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (typed.trim()) { runCommand(typed); setTyped(""); } }}>
+              <input ref={inputRef} value={typed} onChange={(e) => setTyped(e.target.value)}
+                placeholder="Type karo…"
+                className="min-w-0 flex-1 rounded-full bg-white/10 px-4 py-3 text-sm text-white placeholder:text-violet-300 focus:outline-none focus:ring-2 focus:ring-fuchsia-400" />
+              <button type="submit" aria-label="Send command" className="rounded-full bg-fuchsia-500 p-3 hover:bg-fuchsia-400"><Send className="h-4 w-4" /></button>
             </form>
-
-            <p className="mt-3 text-center text-[10px] leading-relaxed text-violet-300">
-              {hi ? "Mic sirf tap karne par chalta hai. Koi recording save nahi hoti."
-                  : "Mic runs only when you tap it. No recording is stored."}
-            </p>
           </div>
         </div>
       )}
