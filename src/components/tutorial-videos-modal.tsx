@@ -61,10 +61,10 @@ export const TUTORIAL_VIDEOS: VideoTutorial[] = [
   {
     id: "std1-pearson",
     title: "Standardization I - Pearson Square Method",
-    duration: "1:00",
+    duration: "6:02",
     category: "std1",
     description: "Learn basic Pearson Square calculation for fat & SNF standardization in raw milk batches.",
-    youtubeId: "dyuTFg28TO0",
+    youtubeId: "5ygQZB-BrKk",
     thumbnailBg: "from-blue-600 to-indigo-700",
     bullets: [
       "Target Fat & SNF calculation methodology",
@@ -147,10 +147,10 @@ export const TUTORIAL_VIDEOS: VideoTutorial[] = [
   {
     id: "std2-fat-snf-clr",
     title: "Standardization II - Fat, SNF, CLR & Total Solids",
-    duration: "0:00",
+    duration: "2:50",
     category: "std2",
     description: "Calculate Total Solids (TS) and SNF from Fat and CLR reading using ISI/Richmond formulas.",
-    youtubeId: "dyuTFg28TO0",
+    youtubeId: "kuJe4AiSpqU",
     thumbnailBg: "from-blue-600 to-cyan-600",
     bullets: [
       "ISI & Richmond formula SNF calculation",
