@@ -325,7 +325,7 @@ export function TopicGrid({ activeTab = "home" }: TopicGridProps) {
   };
 
   return (
-    <div className="relative min-h-screen pb-20">
+    <div className="relative min-h-[100dvh] pb-20">
       {/* Animated Gradient Background with Lab Equipment */}
       <div className="fixed inset-0 -z-10 overflow-hidden">
         {/* Main gradient background */}
@@ -532,7 +532,7 @@ export function TopicGrid({ activeTab = "home" }: TopicGridProps) {
         <FoodTestingLaunchpadModal isOpen={activeModal === 'food-testing-launchpad'} setIsOpen={closeModal} />
         {activeModal === 'sarathi-bot' && (
           <Dialog open={true} onOpenChange={closeModal}>
-            <DialogContent className="max-w-4xl w-full h-[92vh] sm:h-[90vh] p-0 rounded-2xl overflow-hidden border border-slate-200 shadow-2xl bg-slate-50">
+            <DialogContent className="max-w-4xl w-full h-[92dvh] sm:h-[90dvh] p-0 rounded-2xl overflow-hidden border border-slate-200 shadow-2xl bg-slate-50">
               <SarathiChatWidget />
             </DialogContent>
           </Dialog>

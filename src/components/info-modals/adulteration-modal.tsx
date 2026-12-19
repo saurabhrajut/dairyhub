@@ -100,8 +100,8 @@ export function AdulterationModal({
       <DialogContent
         className={cn(
           // Full screen on mobile, constrained on desktop
-          "w-screen h-[100dvh] max-w-full",
-          "sm:w-[95vw] sm:h-[95vh] sm:max-w-4xl lg:max-w-6xl sm:rounded-2xl",
+          "w-full h-[100dvh] max-w-full",
+          "sm:w-[95%] sm:h-[95dvh] sm:max-w-4xl lg:max-w-6xl sm:rounded-2xl",
           // Remove default dialog padding — we handle it ourselves
           "flex flex-col p-0 gap-0",
           "bg-gradient-to-br from-slate-50 to-slate-100",

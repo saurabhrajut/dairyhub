@@ -176,7 +176,7 @@ export function StandardizationIIModal({ isOpen, setIsOpen }: { isOpen: boolean;
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       {/* ✅ Mobile Width Fix: flush 100dvh on mobile, centered modal on sm */}
-      <DialogContent className="left-0 top-0 translate-x-0 translate-y-0 w-full h-[100dvh] max-w-full max-h-[100dvh] rounded-none sm:left-[50%] sm:top-[50%] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-[95vw] sm:h-[90vh] sm:max-w-5xl sm:max-h-[90vh] sm:rounded-2xl flex flex-col p-0 sm:p-6 gap-0 border-0 sm:border bg-gradient-to-br from-slate-50 to-slate-100 overflow-hidden">
+      <DialogContent className="left-0 top-0 translate-x-0 translate-y-0 w-full h-[100dvh] max-w-full max-h-[100dvh] rounded-none sm:left-[50%] sm:top-[50%] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-[95%] sm:h-[90dvh] sm:max-w-5xl sm:max-h-[90dvh] sm:rounded-2xl flex flex-col p-0 sm:p-6 gap-0 border-0 sm:border bg-gradient-to-br from-slate-50 to-slate-100 overflow-hidden">
         {activeCalculator && ActiveCalculatorComponent ? (
           <>
             {/* ✅ Header Update: Added Colorful Icon & Video Button */}

@@ -559,7 +559,7 @@ export function ExpertSupportModal({ isOpen, setIsOpen }: { isOpen: boolean; set
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogContent className="max-w-5xl w-[95vw] h-[90vh] max-h-[90vh] flex flex-col p-0 overflow-hidden bg-slate-50 border border-slate-200 shadow-2xl rounded-2xl [&>button]:text-red-500 hover:[&>button]:text-red-700 [&>button]:opacity-100 hover:[&>button]:opacity-100 [&>button]:bg-red-50 hover:[&>button]:bg-red-100 [&>button]:p-1.5 [&>button]:rounded-full [&>button]:border [&>button]:border-red-200 [&>button]:transition-all">
+      <DialogContent className="max-w-5xl w-full h-[90dvh] max-h-[90dvh] flex flex-col p-0 overflow-hidden bg-slate-50 border border-slate-200 shadow-2xl rounded-2xl [&>button]:text-red-500 hover:[&>button]:text-red-700 [&>button]:opacity-100 hover:[&>button]:opacity-100 [&>button]:bg-red-50 hover:[&>button]:bg-red-100 [&>button]:p-1.5 [&>button]:rounded-full [&>button]:border [&>button]:border-red-200 [&>button]:transition-all">
         <div className="flex-1 w-full h-full flex flex-col min-h-0">
           
           {/* Main Top Header Banner */}

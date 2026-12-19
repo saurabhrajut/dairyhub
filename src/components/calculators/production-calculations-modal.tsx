@@ -630,7 +630,7 @@ export function ProductionCalculationsModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-      <DialogContent className="w-screen h-[100dvh] max-w-screen max-h-[100dvh] rounded-none sm:w-[95vw] sm:h-[95vh] sm:max-w-5xl sm:max-h-[95vh] sm:rounded-2xl flex flex-col p-0 sm:p-6 bg-gradient-to-br from-slate-50 to-slate-100 overflow-hidden">
+      <DialogContent className="w-full h-[100dvh] max-w-full max-h-[100dvh] rounded-none sm:w-[95%] sm:h-[95dvh] sm:max-w-5xl sm:max-h-[95dvh] sm:rounded-2xl flex flex-col p-0 sm:p-6 bg-gradient-to-br from-slate-50 to-slate-100 overflow-hidden">
         {activeCalculator && ActiveCalculatorComponent ? (
           <>
             <DialogHeader className="flex flex-row flex-wrap items-center justify-between gap-3 sm:space-x-4 shrink-0">

@@ -989,7 +989,7 @@ export function TutorialVideosModal({ open, onOpenChange, initialVideoId }: Tuto
           </div>
         </DialogHeader>
 
-        <div className="grid grid-cols-1 md:grid-cols-12 max-h-[78vh] overflow-y-auto">
+        <div className="grid grid-cols-1 md:grid-cols-12 max-h-[78dvh] overflow-y-auto">
           {/* Main Video View Area */}
           <div className="md:col-span-7 p-4 sm:p-5 bg-slate-950 flex flex-col justify-between border-b md:border-b-0 md:border-r border-slate-800/80 space-y-4">
             {selectedVideo ? (
@@ -1126,7 +1126,7 @@ export function TutorialVideosModal({ open, onOpenChange, initialVideoId }: Tuto
             </div>
 
             {/* List items */}
-            <div className="space-y-2 max-h-[55vh] overflow-y-auto pr-1">
+            <div className="space-y-2 max-h-[55dvh] overflow-y-auto pr-1">
               {filteredVideos.length > 0 ? (
                 filteredVideos.map((video) => {
                   const isSelected = selectedVideo?.id === video.id;

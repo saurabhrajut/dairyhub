@@ -12,7 +12,7 @@ interface ResumeMakerModalProps {
 export function ResumeMakerModal({ isOpen, setIsOpen }: ResumeMakerModalProps) {
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogContent className="max-w-6xl w-[96vw] max-h-[94vh] h-[94vh] flex flex-col p-2 sm:p-4 gap-0 rounded-2xl overflow-hidden">
+      <DialogContent className="max-w-6xl w-full max-h-[94dvh] h-[94dvh] flex flex-col p-2 sm:p-4 gap-0 rounded-2xl overflow-hidden">
         <DialogHeader className="p-2 sm:p-3 pb-2 border-b">
           <DialogTitle className="text-base sm:text-lg font-bold text-slate-900 flex items-center justify-between">
             <span>📄 Dairy & Food Technology Professional Resume Builder</span>

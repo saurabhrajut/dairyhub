@@ -143,7 +143,7 @@ export default function SignupPage() {
     };
 
     return (
-        <div className="relative w-full h-screen overflow-hidden">
+        <div className="relative w-full h-[100dvh] overflow-hidden">
             {/* Background Video */}
             <video
                 className="absolute top-0 left-0 w-full h-full object-cover"
@@ -178,7 +178,7 @@ export default function SignupPage() {
                     </div>
 
                     <Form {...form}>
-                        <form onSubmit={form.handleSubmit(handleSignup)} className="space-y-3.5 max-h-[55vh] overflow-y-auto pr-1">
+                        <form onSubmit={form.handleSubmit(handleSignup)} className="space-y-3.5 max-h-[55dvh] overflow-y-auto pr-1">
                             <FormField
                                 control={form.control}
                                 name="name"

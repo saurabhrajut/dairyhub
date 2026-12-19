@@ -89,8 +89,8 @@ export function AboutUsModal({
 
       {/* Adapted full-screen mobile to rounded modal design */}
       <DialogContent className="
-        w-screen h-[100dvh] max-w-screen max-h-[100dvh] rounded-none
-        sm:w-[95vw] sm:h-[95dvh] sm:max-w-4xl sm:max-h-[95dvh] sm:rounded-2xl
+        w-full h-[100dvh] max-w-full max-h-[100dvh] rounded-none
+        sm:w-[95%] sm:h-[95dvh] sm:max-w-4xl sm:max-h-[95dvh] sm:rounded-2xl
         lg:max-w-6xl
         flex flex-col p-0 gap-0 overflow-hidden shadow-2xl box-border
         [&>button]:!text-white

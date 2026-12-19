@@ -10,7 +10,8 @@
     "build:android": "BUILD_TARGET=android npx next build && npx cap sync",
     "start": "npx next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check:mobile": "node scripts/mobile-overflow-check.mjs"
   },
   "dependencies": {
     "@capacitor-community/admob": "^8.5.1",
