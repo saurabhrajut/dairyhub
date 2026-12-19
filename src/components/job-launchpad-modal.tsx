@@ -341,7 +341,7 @@ export function JobLaunchpadModal({ isOpen, setIsOpen }: JobLaunchpadModalProps)
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogContent className="max-w-4xl w-[96vw] max-h-[92vh] h-[92vh] flex flex-col p-0 rounded-2xl overflow-hidden bg-slate-50 border border-slate-200 shadow-2xl">
+      <DialogContent className="max-w-4xl w-full max-h-[92dvh] h-[92dvh] flex flex-col p-0 rounded-2xl overflow-hidden bg-slate-50 border border-slate-200 shadow-2xl">
         <SponsoredJobs onSelect={(j) => { setActiveTab("live"); setSelectedPortal(null); setSelectedJob({ id: `sponsored-${j.applyUrl}`, title: j.title, company: j.company, location: j.location, postedAt: "", source: "Sponsored", applyUrl: j.applyUrl, india: true }); }} />
         {/* Header */}
         <DialogHeader className="p-3 sm:p-5 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white border-b border-slate-800 pr-10 sm:pr-12 shrink-0">

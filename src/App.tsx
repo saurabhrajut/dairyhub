@@ -14,7 +14,7 @@ export default function App() {
   const [isExpert, setIsExpert] = useState(false);
 
   return (
-    <div className="relative w-full h-screen overflow-hidden">
+    <div className="relative w-full h-[100dvh] overflow-hidden">
       {/* Background Video */}
       <video
         className="absolute top-0 left-0 w-full h-full object-cover"
@@ -122,7 +122,7 @@ export default function App() {
               <p className="text-white/50 mt-1 text-[11px]">Create your account to access our digital dairy guide</p>
             </div>
 
-            <form onSubmit={(e) => e.preventDefault()} className="space-y-3.5 max-h-[55vh] overflow-y-auto pr-1">
+            <form onSubmit={(e) => e.preventDefault()} className="space-y-3.5 max-h-[55dvh] overflow-y-auto pr-1">
               <div>
                 <label className="block text-xs font-semibold text-white/80 mb-1">Full Name</label>
                 <div className="relative mt-1">

@@ -222,7 +222,7 @@ export function VariousCalculatorsModal({
   
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-      <DialogContent className="w-screen h-[100dvh] max-w-screen max-h-[100dvh] rounded-none sm:w-[95vw] sm:h-full sm:max-h-[90vh] sm:max-w-4xl sm:rounded-2xl flex flex-col p-0 sm:p-6 bg-gradient-to-br from-slate-50 to-slate-100 overflow-hidden">
+      <DialogContent className="w-full h-[100dvh] max-w-full max-h-[100dvh] rounded-none sm:w-[95%] sm:h-full sm:max-h-[90dvh] sm:max-w-4xl sm:rounded-2xl flex flex-col p-0 sm:p-6 bg-gradient-to-br from-slate-50 to-slate-100 overflow-hidden">
         {activeCalculator && ActiveCalculatorComponent ? (
             <>
                 <DialogHeader className="flex flex-row items-center justify-between space-x-4 pr-6 shrink-0 p-4 sm:p-0">

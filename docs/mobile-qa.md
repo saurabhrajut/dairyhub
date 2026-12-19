@@ -8,15 +8,22 @@ side gap on mobile, keyboard overlapping the input.
    `width=device-width, initialScale=1, viewportFit=cover,
    interactiveWidget=resizes-content`. Do not remove.
 2. No horizontal page scroll: `html,body { overflow-x: clip }` in
-   `globals.css`. Never use `100vw`/`w-screen` for page content
+   `globals.css`. Never use `100vw`/`w-screen`/`w-[95vw]` anywhere
    (scrollbar/safe-area makes it wider than the screen = side gap).
-   Use `w-full` + `max-w-*`. Decorative blobs: `min(500px,90vw)`.
+   Use `w-full` + `max-w-*` (desktop dialogs `sm:w-[95%]`).
+   ROOT CAUSE found 2026-12-19: a global `[role=dialog]{max-width:
+   calc(100vw - 16px)!important}` rule capped every fixed overlay
+   16px narrower, anchored left = white strip on the right. Never
+   re-add a vw-based dialog cap. `npm run check:mobile` enforces
+   all of this (scripts/mobile-overflow-check.mjs) — run before merge.
 3. Inputs >= 16px on phones (global rule) — smaller makes iOS Safari
    auto-zoom and leaves a side gap/overlap after keyboard closes.
 4. Full-screen panels/modals: use `.app-fullscreen-panel`
    (100dvh + `--app-vh` from visualViewport + safe-area padding) so
-   they shrink above the keyboard; input stays visible. Lock body
-   scroll while open.
+   they shrink above the keyboard; input stays visible. Overlay uses
+   `.app-fullscreen-overlay` (visualViewport height + offsetTop, iOS
+   keyboard shifts offsetTop). Lock body scroll while open.
+   Heights: always `dvh`, never `vh`/`h-screen` (browser bar).
 5. Dialogs: base `DialogContent` capped at `min(32rem,100vw)` and
    `max-h-[100dvh]`; full-screen topic modals use `w-full h-[100dvh]`
    pattern already in info-modals.

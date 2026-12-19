@@ -24,7 +24,7 @@ export default function Error({
   }, [error]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 p-4">
+    <div className="min-h-[100dvh] flex items-center justify-center bg-gray-100 p-4">
         <Card className="w-full max-w-lg text-center shadow-lg">
             <CardHeader>
                 <div className="mx-auto bg-red-100 p-3 rounded-full w-fit">

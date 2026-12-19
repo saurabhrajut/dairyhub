@@ -217,7 +217,7 @@ export function WaterTestingModal({ isOpen, setIsOpen }: { isOpen: boolean; setI
 
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-6xl w-[95vw] h-[90vh] flex flex-col p-4 sm:p-6 bg-gradient-to-br from-slate-50 via-blue-50 to-cyan-50 overflow-hidden">
+      <DialogContent className="max-w-6xl w-full h-[90dvh] flex flex-col p-4 sm:p-6 bg-gradient-to-br from-slate-50 via-blue-50 to-cyan-50 overflow-hidden">
         
         {selectedTest && activeConfig ? (
              // === ACTIVE VIEW (Detailed Content) ===

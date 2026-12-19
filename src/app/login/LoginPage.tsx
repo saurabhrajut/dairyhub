@@ -100,7 +100,7 @@ export default function LoginPage() {
     };
 
     return (
-        <div className="relative w-full h-screen overflow-hidden">
+        <div className="relative w-full h-[100dvh] overflow-hidden">
             {/* Background Video */}
             <video
                 className="absolute top-0 left-0 w-full h-full object-cover"

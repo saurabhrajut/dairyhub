@@ -180,7 +180,7 @@ export function PaneerProcessingModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-5xl h-[90vh] flex flex-col p-0 sm:p-6">
+      <DialogContent className="max-w-5xl h-[90dvh] flex flex-col p-0 sm:p-6">
         <DialogHeader className="p-4 sm:p-0 shrink-0">
           <DialogTitle className="text-3xl sm:text-4xl font-bold text-center text-gray-800 mb-2 font-headline">{content.mainTitle}</DialogTitle>
           <DialogDescription className="text-center text-lg text-gray-500">

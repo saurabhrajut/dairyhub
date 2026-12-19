@@ -20,7 +20,7 @@ export default function ProtectedRoute({ children }: { children: ReactNode }) {
   // Jab tak Firebase check kar raha hai, tab tak loading indicator dikhao
   if (loading || !user) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
+      <div className="flex items-center justify-center min-h-[100dvh]">
         <Loader2 className="h-12 w-12 animate-spin text-primary" />
       </div>
     );

@@ -274,7 +274,7 @@ export default function ProfilePage() {
 
   if (loading || !user) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-slate-50">
+      <div className="flex items-center justify-center min-h-[100dvh] bg-slate-50">
         <Loader2 className="animate-spin h-9 w-9 text-blue-600" />
       </div>
     );
@@ -282,7 +282,7 @@ export default function ProfilePage() {
 
   return (
     <>
-      <div className="max-w-md mx-auto min-h-screen pb-24 bg-gradient-to-b from-slate-100 via-slate-50 to-slate-100 text-slate-900 relative overflow-hidden font-sans">
+      <div className="max-w-md mx-auto min-h-[100dvh] pb-24 bg-gradient-to-b from-slate-100 via-slate-50 to-slate-100 text-slate-900 relative overflow-hidden font-sans">
         
         {/* LIGHT ELEGANT HERO HEADER */}
         <div className="relative pt-6 pb-8 px-6 bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white rounded-b-3xl shadow-lg">
@@ -590,7 +590,7 @@ export default function ProfilePage() {
               </DialogTrigger>
             </div>
 
-            <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto bg-white text-slate-900 border-slate-200">
+            <DialogContent className="max-w-md max-h-[90dvh] overflow-y-auto bg-white text-slate-900 border-slate-200">
               <DialogHeader>
                 <div className="flex justify-center mb-3">
                   <div className="w-14 h-14 rounded-2xl bg-rose-50 border border-rose-100 flex items-center justify-center">

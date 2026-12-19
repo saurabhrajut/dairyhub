@@ -62,7 +62,7 @@ export default function LoginPage() {
     }
 
     return (
-        <div className="bg-gray-50 flex items-center justify-center min-h-screen p-4">
+        <div className="bg-gray-50 flex items-center justify-center min-h-[100dvh] p-4">
             <div className="w-full max-w-sm bg-white rounded-2xl shadow-xl p-8 m-4 border">
                 <div className="text-center mb-8">
                     <MilkCanIcon className="w-16 h-16 text-primary mx-auto mb-4" />

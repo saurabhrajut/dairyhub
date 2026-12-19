@@ -731,8 +731,8 @@ export function TestSeriesModal({
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogContent className={cn(
-        "w-screen h-[100dvh] max-w-screen max-h-[100dvh] rounded-none sm:w-[98vw] sm:h-[96vh] sm:max-w-7xl sm:rounded-2xl p-0 flex flex-col bg-slate-900 text-white overflow-hidden border border-slate-800 transition-all duration-300",
-        isDesktopMode && "fixed inset-0 !top-0 !left-0 !translate-x-0 !translate-y-0 !w-screen !h-screen !max-w-none !max-h-none !rounded-none !border-0 font-sans z-[99999] p-0 m-0 bg-slate-900"
+        "w-full h-[100dvh] max-w-full max-h-[100dvh] rounded-none sm:w-[98%] sm:h-[96dvh] sm:max-w-7xl sm:rounded-2xl p-0 flex flex-col bg-slate-900 text-white overflow-hidden border border-slate-800 transition-all duration-300",
+        isDesktopMode && "fixed inset-0 !top-0 !left-0 !translate-x-0 !translate-y-0 !w-full !h-[100dvh] !max-w-none !max-h-none !rounded-none !border-0 font-sans z-[99999] p-0 m-0 bg-slate-900"
       )}>
         
         {/* HEADER BAR */}

@@ -142,7 +142,7 @@ export function SubscriptionModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogContent className="max-w-5xl h-full max-h-[90vh] flex flex-col p-0">
+      <DialogContent className="max-w-5xl h-full max-h-[90dvh] flex flex-col p-0">
         <ScrollArea className="flex-1">
           <div className="grid grid-cols-1 md:grid-cols-2">
               <div className="p-8 order-2 md:order-1 flex flex-col">
