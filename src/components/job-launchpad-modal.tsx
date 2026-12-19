@@ -23,11 +23,16 @@ import {
   Filter,
   Trash2,
   Share2,
-  Rocket
+  Rocket,
+  ArrowLeft,
+  IndianRupee,
+  CalendarDays,
+  Globe
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
-import { OFFICIAL_CAREER_LINKS } from "@/lib/career-links";
+import { OFFICIAL_CAREER_LINKS, type CareerLink } from "@/lib/career-links";
+import { useLanguage } from "@/context/language-context";
 
 interface LiveJob {
   id: string;
@@ -40,6 +45,9 @@ interface LiveJob {
   india: boolean;
   official?: boolean;
   isNew?: boolean;
+  description?: string;
+  salary?: string;
+  skills?: string[];
 }
 
 export interface LaunchpadPost {
@@ -78,10 +86,44 @@ export function JobLaunchpadModal({ isOpen, setIsOpen }: JobLaunchpadModalProps)
   const [liveFetchedAt, setLiveFetchedAt] = useState<string>("");
   const [liveSearch, setLiveSearch] = useState("");
   const [liveScope, setLiveScope] = useState<"india" | "official" | "global">("india");
+  // Detail-first flow: every job (past, present and future feed items alike)
+  // opens an in-app detail view first; the external Apply link lives only
+  // inside that detail view, never directly on the card.
+  const [selectedJob, setSelectedJob] = useState<LiveJob | null>(null);
+  const [selectedPortal, setSelectedPortal] = useState<CareerLink | null>(null);
+  const { language } = useLanguage();
+  const hi = language === "hi";
+  const L = {
+    viewDetails: hi ? "Detail Dekho" : "View Details",
+    back: hi ? "Jobs par Wapas" : "Back to Jobs",
+    applyNow: hi ? "Apply Karo" : "Apply Now",
+    share: hi ? "Share Karo" : "Share Job",
+    company: hi ? "Company" : "Company",
+    location: hi ? "Location" : "Location",
+    posted: hi ? "Post Date" : "Posted",
+    source: hi ? "Source" : "Source",
+    salary: hi ? "Salary" : "Salary",
+    skills: hi ? "Skills / Eligibility" : "Skills / Eligibility",
+    about: hi ? "Job ki Detail" : "Job Details",
+    noDesc: hi
+      ? "Is listing ki poori detail source site par hai. Apply dabane se pehle wahan eligibility, last date aur instructions dhyaan se padh lo."
+      : "Full details for this listing are on the source site. Before applying, please read the eligibility, last date and instructions there carefully.",
+    applyNote: hi
+      ? "Apply dabane par employer ki official site naye tab me khulegi. Koi bhi job ke liye paise mange to wo fake hai — kabhi payment mat karo."
+      : "Apply opens the employer's official site in a new tab. Never pay money for a job — any offer asking for payment is fake.",
+    portalAbout: hi ? "Official Career Portal" : "Official Career Portal",
+  };
+  const shareJob = async (job: LiveJob) => {
+    const text = `${job.title} — ${job.company}, ${job.location}\n${job.applyUrl}`;
+    try {
+      if (navigator.share) await navigator.share({ title: job.title, text, url: job.applyUrl });
+      else { await navigator.clipboard.writeText(text); toast({ title: hi ? "Job link copy ho gaya" : "Job link copied" }); }
+    } catch { /* user cancelled share */ }
+  };
 
   // Automatic live jobs feed — refreshed server-side every 3 hours.
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) { setSelectedJob(null); setSelectedPortal(null); return; }
     let cancelled = false;
     setLiveState("loading");
     fetch("/api/jobs")
@@ -295,7 +337,7 @@ export function JobLaunchpadModal({ isOpen, setIsOpen }: JobLaunchpadModalProps)
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogContent className="max-w-4xl w-[96vw] max-h-[92vh] h-[92vh] flex flex-col p-0 rounded-2xl overflow-hidden bg-slate-50 border border-slate-200 shadow-2xl">
-        <SponsoredJobs />
+        <SponsoredJobs onSelect={(j) => { setActiveTab("live"); setSelectedPortal(null); setSelectedJob({ id: `sponsored-${j.applyUrl}`, title: j.title, company: j.company, location: j.location, postedAt: "", source: "Sponsored", applyUrl: j.applyUrl, india: true }); }} />
         {/* Header */}
         <DialogHeader className="p-3 sm:p-5 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white border-b border-slate-800 pr-10 sm:pr-12 shrink-0">
           <div className="flex items-center justify-between gap-3">
@@ -374,6 +416,64 @@ export function JobLaunchpadModal({ isOpen, setIsOpen }: JobLaunchpadModalProps)
 
           {activeTab === "live" && (
             <div className="space-y-2.5 sm:space-y-4">
+              {(selectedJob || selectedPortal) ? (
+                <div className="bg-white rounded-2xl border border-emerald-200 shadow-xs overflow-hidden">
+                  <div className="p-4 sm:p-5 space-y-3">
+                    <button onClick={() => { setSelectedJob(null); setSelectedPortal(null); }}
+                      className="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-700 hover:text-emerald-900">
+                      <ArrowLeft className="w-4 h-4" /> {L.back}
+                    </button>
+                    {selectedJob ? (
+                      <>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <Badge className="bg-emerald-600 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">{selectedJob.source}</Badge>
+                          {selectedJob.isNew && <Badge className="bg-amber-400 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-full">NEW</Badge>}
+                          {selectedJob.official && <Badge className="bg-indigo-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">OFFICIAL</Badge>}
+                        </div>
+                        <h3 className="font-extrabold text-slate-900 text-base sm:text-lg leading-snug">{selectedJob.title}</h3>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                          <p className="flex items-center gap-2 font-bold text-slate-700"><Building2 className="w-4 h-4 text-emerald-600 shrink-0" />{L.company}: {selectedJob.company}</p>
+                          <p className="flex items-center gap-2 text-slate-600"><MapPin className="w-4 h-4 text-indigo-500 shrink-0" />{L.location}: {selectedJob.location}</p>
+                          <p className="flex items-center gap-2 text-slate-600"><CalendarDays className="w-4 h-4 text-emerald-500 shrink-0" />{L.posted}: {selectedJob.postedAt ? new Date(selectedJob.postedAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" }) : (hi ? "Official portal listing" : "Official portal listing")}</p>
+                          <p className="flex items-center gap-2 text-slate-600"><Globe className="w-4 h-4 text-indigo-500 shrink-0" />{L.source}: {selectedJob.source}</p>
+                          {selectedJob.salary ? <p className="flex items-center gap-2 font-bold text-slate-700"><IndianRupee className="w-4 h-4 text-emerald-600 shrink-0" />{L.salary}: {selectedJob.salary}</p> : null}
+                        </div>
+                        {selectedJob.skills && selectedJob.skills.length > 0 && (
+                          <div>
+                            <h4 className="text-xs font-extrabold text-slate-900 mb-1.5">{L.skills}</h4>
+                            <div className="flex flex-wrap gap-1.5">{selectedJob.skills.map((sk) => <Badge key={sk} className="bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-bold">{sk}</Badge>)}</div>
+                          </div>
+                        )}
+                        <div>
+                          <h4 className="text-xs font-extrabold text-slate-900 mb-1">{L.about}</h4>
+                          <p className="text-xs sm:text-[13px] leading-relaxed text-slate-600 whitespace-pre-line">{selectedJob.description?.trim() || L.noDesc}</p>
+                        </div>
+                      </>
+                    ) : selectedPortal ? (
+                      <>
+                        <Badge className="bg-indigo-600 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">{L.portalAbout}</Badge>
+                        <h3 className="font-extrabold text-slate-900 text-base sm:text-lg leading-snug">{selectedPortal.name}</h3>
+                        <p className="text-xs sm:text-[13px] leading-relaxed text-slate-600">{selectedPortal.note}</p>
+                        <p className="text-xs leading-relaxed text-slate-600">{L.noDesc}</p>
+                      </>
+                    ) : null}
+                    <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">{L.applyNote}</p>
+                  </div>
+                  <div className="sticky bottom-0 bg-white/95 backdrop-blur border-t border-slate-200 p-3 flex items-center gap-2">
+                    <a href={selectedJob ? selectedJob.applyUrl : selectedPortal?.url} target="_blank" rel="noopener noreferrer"
+                      className="flex-1 inline-flex justify-center items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm px-4 py-2.5 rounded-xl shadow transition-transform active:scale-95">
+                      <ExternalLink className="w-4 h-4" /> {L.applyNow}
+                    </a>
+                    {selectedJob && (
+                      <button onClick={() => shareJob(selectedJob)}
+                        className="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-xs px-3.5 py-2.5 rounded-xl">
+                        <Share2 className="w-4 h-4" /> {L.share}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ) : (<>
+
               <div className="p-2 sm:p-3.5 bg-white rounded-xl sm:rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 sm:gap-3">
                 <div className="relative flex-1">
                   <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
@@ -453,7 +553,8 @@ export function JobLaunchpadModal({ isOpen, setIsOpen }: JobLaunchpadModalProps)
                       {shown.map((job) => (
                         <div
                           key={job.id}
-                          className="p-4 bg-white rounded-2xl border border-emerald-200 hover:border-emerald-400 transition-all flex flex-col justify-between shadow-xs hover:shadow-md"
+                          onClick={() => setSelectedJob(job)}
+                          className="p-4 bg-white rounded-2xl border border-emerald-200 hover:border-emerald-400 transition-all flex flex-col justify-between shadow-xs hover:shadow-md cursor-pointer"
                         >
                           <div>
                             <div className="flex items-start justify-between gap-2 mb-2">
@@ -494,14 +595,12 @@ export function JobLaunchpadModal({ isOpen, setIsOpen }: JobLaunchpadModalProps)
                             </div>
                           </div>
                           <div className="mt-4 pt-3 border-t border-slate-100">
-                            <a
-                              href={job.applyUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
+                            <button
+                              onClick={(e) => { e.stopPropagation(); setSelectedJob(job); }}
                               className="inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11px] px-3 py-1.5 rounded-lg shadow-2xs transition-transform active:scale-95"
                             >
-                              <ExternalLink className="w-3 h-3" /> View & Apply
-                            </a>
+                              <Briefcase className="w-3 h-3" /> {L.viewDetails}
+                            </button>
                           </div>
                         </div>
                       ))}
@@ -519,21 +618,21 @@ export function JobLaunchpadModal({ isOpen, setIsOpen }: JobLaunchpadModalProps)
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
                   {OFFICIAL_CAREER_LINKS.map((link) => (
-                    <a
+                    <button
                       key={link.url}
-                      href={link.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="p-2.5 bg-slate-50 hover:bg-indigo-50 rounded-xl border border-slate-200 transition-colors"
+                      onClick={() => setSelectedPortal(link)}
+                      className="text-left p-2.5 bg-slate-50 hover:bg-indigo-50 rounded-xl border border-slate-200 transition-colors"
                     >
                       <span className="text-xs font-extrabold text-slate-900 flex items-center gap-1">
-                        {link.name} <ExternalLink className="w-3 h-3 text-indigo-500" />
+                        {link.name} <Briefcase className="w-3 h-3 text-indigo-500" />
                       </span>
                       <span className="text-[11px] text-slate-500 block mt-0.5">{link.note}</span>
-                    </a>
+                      <span className="text-[11px] font-extrabold text-emerald-700 block mt-1">{L.viewDetails}</span>
+                    </button>
                   ))}
                 </div>
               </div>
+              </>)}
             </div>
           )}
 
