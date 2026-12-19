@@ -86,7 +86,7 @@ export default function RootLayout({
                   <AuthProvider>
                     <FavoritesProvider>
                       {children}
-                      <DairyDiveVoice />
+                      {/* DairyDive: sirf mic + type */}<DairyDiveVoice />
                     </FavoritesProvider>
                   </AuthProvider>
                 </SubscriptionProvider>
