@@ -334,7 +334,7 @@ export function TopicGrid({ activeTab = "home" }: TopicGridProps) {
         {/* Gradient orbs */}
         <div className="absolute top-10 right-20 w-72 h-72 bg-gradient-to-br from-blue-400/20 to-purple-400/20 rounded-full blur-3xl animate-float" />
         <div className="absolute bottom-20 left-10 w-96 h-96 bg-gradient-to-br from-pink-400/20 to-orange-400/20 rounded-full blur-3xl animate-float-delayed" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-gradient-to-br from-cyan-400/15 to-teal-400/15 rounded-full blur-3xl animate-pulse-slow" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(500px,90vw)] h-[min(500px,90vw)] bg-gradient-to-br from-cyan-400/15 to-teal-400/15 rounded-full blur-3xl animate-pulse-slow" />
         
         {/* Grid pattern */}
         <div 

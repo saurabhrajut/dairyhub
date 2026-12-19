@@ -20,6 +20,12 @@ const config: CapacitorConfig = {
     ],
   },
   plugins: {
+    // Mobile QA: keyboard resizes the WebView body so inputs/panels stay
+    // visible above the keyboard in the Play Store app (docs/mobile-qa.md).
+    Keyboard: {
+      resize: 'body',
+      resizeOnFullScreen: true,
+    },
     FirebaseAuthentication: {
       skipNativeAuth: false,
       providers: ["google.com"]
