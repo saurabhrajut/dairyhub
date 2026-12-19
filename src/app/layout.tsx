@@ -48,6 +48,7 @@ export const metadata = {
 };
 
 import { AppBackButtonHandler } from "@/components/mobile/app-back-button-handler";
+import { DairyDiveVoice } from "@/components/dairydive-voice";
 import { AntiCopyGuard } from "@/components/security/anti-copy-guard";
 
 export default function RootLayout({
@@ -85,6 +86,7 @@ export default function RootLayout({
                   <AuthProvider>
                     <FavoritesProvider>
                       {children}
+                      <DairyDiveVoice />
                     </FavoritesProvider>
                   </AuthProvider>
                 </SubscriptionProvider>

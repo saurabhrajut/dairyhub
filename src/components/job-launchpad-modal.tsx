@@ -124,6 +124,11 @@ export function JobLaunchpadModal({ isOpen, setIsOpen }: JobLaunchpadModalProps)
   // Automatic live jobs feed — refreshed server-side every 3 hours.
   useEffect(() => {
     if (!isOpen) { setSelectedJob(null); setSelectedPortal(null); return; }
+    // DairyDive voice job search: "naukri dikha QA" pre-fills the search.
+    try {
+      const q = sessionStorage.getItem("dairydive-job-query");
+      if (q) { setLiveSearch(q); sessionStorage.removeItem("dairydive-job-query"); }
+    } catch { /* noop */ }
     let cancelled = false;
     setLiveState("loading");
     fetch("/api/jobs")

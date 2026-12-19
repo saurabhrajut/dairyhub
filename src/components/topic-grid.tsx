@@ -286,6 +286,27 @@ export function TopicGrid({ activeTab = "home" }: TopicGridProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authLoading]);
 
+  // DairyDive voice commands: open topic / search / close, from anywhere.
+  useEffect(() => {
+    const handle = (d: any) => {
+      if (!d) return;
+      if (d.action === 'open-topic' && d.id) openModal(d.id, true);
+      else if (d.action === 'search' && d.query) { setActiveModal(null); setSearchTerm(d.query); }
+      else if (d.action === 'close-topic') { setActiveModal(null); setTopicParam(null); }
+    };
+    const onCmd = (e: Event) => handle((e as CustomEvent).detail);
+    window.addEventListener('dairydive:command', onCmd);
+    try {
+      const pending = JSON.parse(sessionStorage.getItem('dairydive-pending') || 'null');
+      if (pending && pending.action !== 'tab') {
+        sessionStorage.removeItem('dairydive-pending');
+        setTimeout(() => handle(pending), 400);
+      }
+    } catch { /* noop */ }
+    return () => window.removeEventListener('dairydive:command', onCmd);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authLoading, user]);
+
   const shareActiveTopic = async () => {
     if (!activeModal) return;
     const slug = TOPIC_SLUGS[activeModal] ?? activeModal;
