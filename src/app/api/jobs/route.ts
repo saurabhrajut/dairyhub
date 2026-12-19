@@ -31,6 +31,9 @@ export interface LiveJob {
   india: boolean;
   official: boolean;
   isNew: boolean;
+  description?: string;
+  salary?: string;
+  skills?: string[];
 }
 
 type RawJob = Omit<LiveJob, "isNew">;
@@ -83,6 +86,8 @@ async function fetchText(url: string): Promise<string> {
 }
 
 type Raw = Record<string, unknown>;
+const cleanDesc = (v: unknown): string => stripTags(typeof v === "string" ? v : "").slice(0, 1500);
+const arr = (v: unknown): string[] => Array.isArray(v) ? v.filter((x): x is string => typeof x === "string").slice(0, 12) : [];
 const str = (v: unknown): string => (typeof v === "string" ? v : "");
 
 function decodeEntities(s: string): string {
@@ -149,6 +154,7 @@ async function fromFoodTechNetwork(): Promise<RawJob[]> {
       applyUrl: link,
       india: true,
       official: false,
+      description: bodyText.slice(0, 1500),
     });
   }
   return out;
@@ -236,6 +242,9 @@ async function fromJobsEveryHour(): Promise<RawJob[]> {
         applyUrl: str(j.url),
         india: INDIA.test(str(j.location)),
         official: false,
+        description: cleanDesc(j.description ?? j.summary),
+        salary: str(j.salary),
+        skills: arr(j.skills ?? j.tags),
       });
     }
   }
@@ -262,6 +271,8 @@ async function fromArbeitnow(): Promise<RawJob[]> {
       applyUrl: str(j.url),
       india: INDIA.test(str(j.location)),
       official: false,
+      description: cleanDesc(j.description),
+      skills: arr(j.tags),
     });
   }
   return out;
@@ -286,6 +297,9 @@ async function fromJobicy(): Promise<RawJob[]> {
       applyUrl: str(j.url),
       india: true,
       official: false,
+      description: cleanDesc(j.jobExcerpt ?? j.jobDescription),
+      salary: [j.annualSalaryMin, j.annualSalaryMax].filter(Boolean).join(" - "),
+      skills: arr(j.jobIndustry),
     });
   }
   return out;
@@ -316,6 +330,9 @@ async function fromHimalayas(): Promise<RawJob[]> {
       applyUrl: str(j.applicationLink),
       india: INDIA.test(locs),
       official: false,
+      description: cleanDesc(j.excerpt ?? j.description),
+      salary: [j.minSalary, j.maxSalary].filter(Boolean).join(" - "),
+      skills: arr(j.categories),
     });
   }
   return out;
@@ -356,6 +373,8 @@ async function fromAdzuna(): Promise<RawJob[]> {
         applyUrl: str(j.redirect_url),
         india: true,
         official: false,
+        description: cleanDesc(j.description),
+        salary: [j.salary_min, j.salary_max].filter(Boolean).join(" - "),
       });
     }
   }
@@ -387,6 +406,8 @@ async function fromJooble(): Promise<RawJob[]> {
         applyUrl: str(j.link),
         india: true,
         official: false,
+        description: cleanDesc(j.snippet),
+        salary: str(j.salary),
       });
     }
   }

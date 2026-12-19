@@ -101,18 +101,18 @@ export function DigitalProducts() {
     </section>
   );
 }
-export function SponsoredJobs() {
+export function SponsoredJobs({ onSelect }: { onSelect?: (job: { title: string; company: string; location: string; applyUrl: string }) => void } = {}) {
   const isNative = useIsNativeApp();
   if (!SPONSORED_JOBS.length || isNative) return null;
   return (
     <div className="px-4 pt-3 space-y-2">
       {SPONSORED_JOBS.map((j) => (
-        <a key={j.applyUrl} href={j.applyUrl} target="_blank" rel="noopener noreferrer sponsored"
-           className="block rounded-xl border-2 border-amber-400 bg-amber-50 p-3">
+        <button key={j.applyUrl} onClick={() => onSelect?.(j)}
+           className="block w-full text-left rounded-xl border-2 border-amber-400 bg-amber-50 p-3">
           <p className="text-[10px] uppercase tracking-widest text-amber-600 font-bold">Sponsored</p>
           <p className="font-bold text-gray-800">{j.title}</p>
           <p className="text-xs text-gray-600">{j.company} · {j.location}</p>
-        </a>
+        </button>
       ))}
     </div>
   );
