@@ -1,3 +1,4 @@
+// DairyHub tutorial videos attached: Standardization I + SNF calculator (YouTube)
 import './globals.css';
 // Food Testing upgrade live on Firebase + Vercel (2026-12-18).
 // Adulteration test-tube visuals (Original vs Adulterated) live (2026-12-19).
