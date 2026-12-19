@@ -40,6 +40,14 @@ export function triggerVideoTutorial(videoId?: string) {
   }
 }
 
+// Placeholder/stock IDs that are not real DairyHub uploads yet.
+const PLACEHOLDER_YOUTUBE_IDS = new Set(["dyuTFg28TO0","5qap5aO4i9A","J---aiyznGQ","8rQI8RyaVvw","3Q9Zp8x9Wms"]);
+export const isRealTutorialVideo = (v: VideoTutorial) => !!v.youtubeId && !PLACEHOLDER_YOUTUBE_IDS.has(v.youtubeId);
+// Thumbnail auto-derives from youtubeId: attach a new video ID and its
+// YouTube thumbnail shows in-app automatically, no image hardcoding.
+export const tutorialThumbnailUrl = (v: VideoTutorial) =>
+  `https://i.ytimg.com/vi/${v.youtubeId}/hqdefault.jpg`;
+
 export const TUTORIAL_VIDEOS: VideoTutorial[] = [
   // --- GENERAL & LOGIN ---
   {
@@ -996,6 +1004,26 @@ export function TutorialVideosModal({ open, onOpenChange, initialVideoId }: Tuto
               <div className="space-y-4">
                 {/* Video Player Screen Overlay */}
                 <div className="relative aspect-video rounded-xl overflow-hidden bg-slate-900 border border-slate-800 group shadow-xl">
+                  {isRealTutorialVideo(selectedVideo) && isPlaying ? (
+                    <iframe
+                      key={selectedVideo.youtubeId}
+                      src={`https://www.youtube-nocookie.com/embed/${selectedVideo.youtubeId}?autoplay=1&rel=0`}
+                      title={selectedVideo.title}
+                      className="absolute inset-0 h-full w-full"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      allowFullScreen
+                    />
+                  ) : isRealTutorialVideo(selectedVideo) ? (
+                    <button type="button" onClick={() => setIsPlaying(true)} className="absolute inset-0 h-full w-full text-left" aria-label={`Play ${selectedVideo.title}`}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={tutorialThumbnailUrl(selectedVideo)} alt={selectedVideo.title} className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+                      <span className="absolute inset-0 bg-black/25" />
+                      <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-red-600 text-white shadow-2xl transition-transform group-hover:scale-110">
+                        <Play className="ml-1 h-8 w-8 fill-white" />
+                      </span>
+                      <span className="absolute bottom-2 right-2 rounded bg-black/80 px-1.5 py-0.5 text-[11px] font-semibold text-white">{selectedVideo.duration}</span>
+                    </button>
+                  ) : (
                   <div className={cn("absolute inset-0 bg-gradient-to-br flex flex-col items-center justify-center p-4 sm:p-6 text-center space-y-3 z-20 backdrop-blur-md", selectedVideo.thumbnailBg)}>
                     {/* Floating Lovely Animated Badge */}
                     <span className="bg-gradient-to-r from-amber-400 via-pink-500 to-purple-500 text-white font-extrabold text-xs sm:text-sm px-4 py-2 rounded-full shadow-2xl flex items-center gap-2 animate-bounce border border-white/40">
@@ -1023,6 +1051,7 @@ export function TutorialVideosModal({ open, onOpenChange, initialVideoId }: Tuto
                       </div>
                     </div>
                   </div>
+                  )}
                 </div>
 
                 <div>
@@ -1043,7 +1072,7 @@ export function TutorialVideosModal({ open, onOpenChange, initialVideoId }: Tuto
                         rel="noopener noreferrer"
                         className="text-[10px] text-blue-400 hover:underline flex items-center gap-1 bg-blue-950/60 px-2 py-0.5 rounded border border-blue-800/60"
                       >
-                        <ExternalLink className="w-3 h-3" /> YouTube
+                        <ExternalLink className="w-3 h-3" /> YouTube par kholo
                       </a>
                     </div>
                   </div>
@@ -1141,16 +1170,31 @@ export function TutorialVideosModal({ open, onOpenChange, initialVideoId }: Tuto
                           : "bg-slate-900/80 border-slate-800/80 text-slate-300 hover:border-slate-700"
                       )}
                     >
-                      <div className="space-y-1 overflow-hidden">
-                        <div className="flex items-center gap-1.5">
-                          <Play className={cn("w-3.5 h-3.5 shrink-0", isSelected ? "text-blue-400 fill-blue-400" : "text-slate-400")} />
-                          <h4 className="text-xs font-semibold group-hover:text-white truncate">{video.title}</h4>
-                        </div>
-                        <p className="text-[10px] text-slate-400 truncate">{video.description}</p>
+                      <div className="relative aspect-video w-28 shrink-0 overflow-hidden rounded-lg bg-slate-800">
+                        {isRealTutorialVideo(video) ? (
+                          <>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={tutorialThumbnailUrl(video)} alt={video.title} className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+                            <span className="absolute inset-0 flex items-center justify-center bg-black/20">
+                              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-red-600/95 text-white shadow-lg">
+                                <Play className="ml-0.5 h-4 w-4 fill-white" />
+                              </span>
+                            </span>
+                            <span className="absolute bottom-1 right-1 rounded bg-black/80 px-1 py-px text-[9px] font-semibold text-white">{video.duration}</span>
+                          </>
+                        ) : (
+                          <span className={cn("absolute inset-0 bg-gradient-to-br flex items-center justify-center text-[9px] font-semibold text-white/90 text-center px-1", video.thumbnailBg)}>Coming Soon</span>
+                        )}
                       </div>
-                      <span className="text-[9px] font-mono text-slate-400 bg-slate-800 px-1.5 py-0.5 rounded shrink-0">
-                        {video.id}
-                      </span>
+                      <div className="space-y-1 overflow-hidden min-w-0 flex-1">
+                        <h4 className="text-xs font-semibold group-hover:text-white line-clamp-2">{video.title}</h4>
+                        <p className="text-[10px] text-slate-400 truncate">{video.description}</p>
+                        {isRealTutorialVideo(video) && (
+                          <a href={`https://www.youtube.com/watch?v=${video.youtubeId}`} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="inline-flex items-center gap-1 text-[10px] font-medium text-blue-400 hover:underline">
+                            <ExternalLink className="w-3 h-3" /> YouTube par kholo
+                          </a>
+                        )}
+                      </div>
                     </div>
                   );
                 })
