@@ -284,24 +284,67 @@ export function SarathiOrb() {
     const v = !wakeOn; setWakeOn(v); localStorage.setItem("sarathi-wake", v ? "1" : "0");
   };
 
+  // --- Sarathi ball physics: drag kahin bhi, throw par gravity + bounce, tap = open ---
+  const ORB = 64, LABEL = 0;
+  const [pos, setPos] = useState<{x:number;y:number}|null>(null);
+  const posRef = useRef<{x:number;y:number}|null>(null);
+  const velRef = useRef({x:0,y:0});
+  const rafRef = useRef<number>(0);
+  const dragRef = useRef<{dx:number;dy:number;sx:number;sy:number;t:number;moved:boolean;hist:Array<{x:number;y:number;t:number}>}|null>(null);
+  const lastTapRef = useRef(0);
+  const bounds = () => ({ maxX: Math.max(0, window.innerWidth - ORB - 8), maxY: Math.max(0, window.innerHeight - ORB - LABEL - 84) });
+  const applyPos = (x:number,y:number) => { const b=bounds(); const nx=Math.min(Math.max(4,x),b.maxX), ny=Math.min(Math.max(4,y),b.maxY); posRef.current={x:nx,y:ny}; setPos({x:nx,y:ny}); };
+  const savePos = () => { if (posRef.current) try{localStorage.setItem("sarathi-orb-pos",JSON.stringify(posRef.current));}catch{} };
+  useEffect(() => { try{ const raw=localStorage.getItem("sarathi-orb-pos"); if(raw){const v=JSON.parse(raw); if(typeof v?.x==="number") applyPos(v.x,v.y);} }catch{}
+    const onResize=()=>{ if(posRef.current) applyPos(posRef.current.x,posRef.current.y); };
+    window.addEventListener("resize",onResize); return ()=>window.removeEventListener("resize",onResize); }, []);
+  const settle = () => { cancelAnimationFrame(rafRef.current); let last=performance.now();
+    const step=(now:number)=>{ const dt=Math.min(32,now-last)/16.7; last=now; const cur=posRef.current; if(!cur) return;
+      const v=velRef.current; v.y+=0.55*dt; v.x*=Math.pow(0.992,dt); v.y*=Math.pow(0.999,dt);
+      let nx=cur.x+v.x*dt, ny=cur.y+v.y*dt; const b=bounds();
+      if(nx<4){nx=4;v.x=Math.abs(v.x)*0.72;} if(nx>b.maxX){nx=b.maxX;v.x=-Math.abs(v.x)*0.72;}
+      if(ny<4){ny=4;v.y=Math.abs(v.y)*0.72;}
+      if(ny>=b.maxY){ ny=b.maxY; if(Math.abs(v.y)>2.2){v.y=-Math.abs(v.y)*0.62;} else {v.y=0; v.x*=Math.pow(0.86,dt);} }
+      applyPos(nx,ny);
+      if(ny>=b.maxY-0.5 && Math.abs(v.x)<0.15 && v.y===0){ savePos(); return; }
+      rafRef.current=requestAnimationFrame(step); };
+    rafRef.current=requestAnimationFrame(step); };
+  const orbDown=(e:React.PointerEvent)=>{ cancelAnimationFrame(rafRef.current);
+    const cur=posRef.current ?? {x:16,y:window.innerHeight-ORB-LABEL-96};
+    if(!posRef.current) applyPos(cur.x,cur.y);
+    dragRef.current={dx:e.clientX-cur.x,dy:e.clientY-cur.y,sx:e.clientX,sy:e.clientY,t:Date.now(),moved:false,hist:[{x:e.clientX,y:e.clientY,t:Date.now()}]};
+    (e.target as HTMLElement).setPointerCapture?.(e.pointerId); };
+  const orbMove=(e:React.PointerEvent)=>{ const d=dragRef.current; if(!d) return;
+    if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)>7) d.moved=true;
+    if(d.moved){ applyPos(e.clientX-d.dx,e.clientY-d.dy); d.hist.push({x:e.clientX,y:e.clientY,t:Date.now()}); d.hist=d.hist.filter(h=>Date.now()-h.t<110); } };
+  const orbUp=()=>{ const d=dragRef.current; dragRef.current=null; if(!d) return;
+    if(!d.moved){ const now=Date.now();
+      if(now-lastTapRef.current<360){ lastTapRef.current=0; velRef.current={x:0,y:0}; posRef.current=null; setPos(null); try{localStorage.removeItem("sarathi-orb-pos");}catch{} return; }
+      lastTapRef.current=now; setTimeout(()=>{ if(lastTapRef.current===now){ setWaking(true); setMode("voice"); setOpen(true); setTimeout(()=>setWaking(false),900);} },370); return; }
+    const h=d.hist; if(h.length>1){ const a=h[0],b=h[h.length-1],dt=Math.max(16,b.t-a.t); velRef.current={x:(b.x-a.x)/dt*16.7,y:(b.y-a.y)/dt*16.7}; } else velRef.current={x:0,y:0};
+    settle(); };
+
   return (
     <>
-      <button type="button" onClick={() => { setWaking(true); setMode("voice"); setOpen(true); setTimeout(() => setWaking(false), 900); }} aria-label="Sarathi assistant"
-        className="fixed bottom-24 left-4 z-[110] flex flex-col items-center gap-1 transition hover:scale-105 active:scale-95">
+      <button type="button" onPointerDown={orbDown} onPointerMove={orbMove} onPointerUp={orbUp} onPointerCancel={orbUp} style={pos?{left:pos.x,top:pos.y,touchAction:"none"}:{touchAction:"none"}} aria-label="Sarathi assistant"
+        className={`fixed z-[110] flex cursor-grab select-none flex-col items-center gap-1 active:cursor-grabbing ${pos?"":"bottom-24 left-4"}`}>
         <span className={`relative flex h-16 w-16 items-center justify-center ${wakeOn ? "animate-pulse" : ""}`}>
           <span className="absolute inset-0 animate-[spin_9s_linear_infinite] rounded-full opacity-80" style={{background:"conic-gradient(from 0deg,#6366f1,#d946ef,#22d3ee,#f59e0b,#6366f1)"}} />
           <span className="absolute inset-[3px] animate-[spin_6s_linear_infinite_reverse] rounded-full opacity-70" style={{background:"conic-gradient(from 180deg,#22d3ee,#8b5cf6,#ec4899,#22d3ee)"}} />
           <span className="absolute inset-[7px] rounded-full bg-gradient-to-br from-indigo-950 via-violet-900 to-fuchsia-950 shadow-2xl shadow-violet-500/50" />
           <span className="absolute h-2 w-2 rounded-full bg-cyan-300 shadow-[0_0_12px_4px_rgba(103,232,249,.8)]" style={{top:"14px",left:"18px"}} />
           <span className="absolute h-1.5 w-1.5 rounded-full bg-fuchsia-300 shadow-[0_0_10px_3px_rgba(240,171,252,.8)]" style={{bottom:"16px",right:"15px"}} />
-          <Mic className="relative h-6 w-6 text-white" />
+          <img src="/user-avatar.jpg" alt="Sarathi" draggable={false} className="absolute inset-[9px] h-[46px] w-[46px] rounded-full object-cover ring-2 ring-white/70" /><span className="absolute -bottom-0.5 -right-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-fuchsia-500 shadow-lg ring-2 ring-white"><Mic className="h-3.5 w-3.5 text-white" /></span>
         </span>
-        <span className="rounded-full bg-slate-950/80 px-2.5 py-0.5 text-[11px] font-black tracking-wide text-white shadow">Sarathi</span>
+        
       </button>
 
       {open && (
         <div className="fixed inset-0 z-[200] flex items-end justify-center bg-slate-950/60 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-label="Sarathi assistant">
           <style>{`@keyframes sarathi-pop{0%{transform:scale(.6);opacity:0}55%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}@keyframes sarathi-wave{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}`}</style>
+          <style>{`@keyframes sarathi-edge{0%{box-shadow:inset 0 0 0 3px rgba(99,102,241,.95),inset 0 0 42px 10px rgba(99,102,241,.75),inset 0 0 90px 22px rgba(217,70,239,.45)}33%{box-shadow:inset 0 0 0 3px rgba(34,211,238,.95),inset 0 0 42px 10px rgba(34,211,238,.7),inset 0 0 90px 22px rgba(99,102,241,.45)}66%{box-shadow:inset 0 0 0 3px rgba(245,158,11,.95),inset 0 0 42px 10px rgba(236,72,153,.7),inset 0 0 90px 22px rgba(34,211,238,.4)}100%{box-shadow:inset 0 0 0 3px rgba(99,102,241,.95),inset 0 0 42px 10px rgba(99,102,241,.75),inset 0 0 90px 22px rgba(217,70,239,.45)}}@keyframes sarathi-bottomwave{0%,100%{transform:translateY(18%) scaleY(.7);opacity:.55}50%{transform:translateY(0) scaleY(1.15);opacity:.95}}@media (prefers-reduced-motion:reduce){.sarathi-edgeglow,.sarathi-bottomwave{animation:none!important}}`}</style>
+          <div aria-hidden className="sarathi-edgeglow pointer-events-none fixed inset-0 z-[205] rounded-[28px]" style={{animation:"sarathi-edge 2.6s linear infinite"}} />
+          <div aria-hidden className="sarathi-bottomwave pointer-events-none fixed inset-x-0 bottom-0 z-[204] h-36" style={{background:"radial-gradient(60% 120% at 50% 115%,rgba(217,70,239,.75),rgba(99,102,241,.45) 45%,transparent 72%)",filter:"blur(6px)",animation:"sarathi-bottomwave 1.6s ease-in-out infinite"}} />
           <div style={waking ? {animation:"sarathi-pop .7s cubic-bezier(.2,1.4,.3,1)"} : undefined} className="w-full max-w-md rounded-t-3xl bg-gradient-to-b from-indigo-950 via-violet-950 to-slate-950 p-5 text-white shadow-2xl sm:rounded-3xl">
             <div className="flex items-center justify-between">
               <button type="button" aria-label={mode === "voice" ? "Sarathi chat" : "Voice"} onClick={() => setMode(mode === "voice" ? "chat" : "voice")}
