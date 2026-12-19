@@ -1,3 +1,4 @@
+// rollout: tutorial thumbnails in-app player + YouTube button
 // rollout: attach std1-single-milk video QqDbRHtCXB4
 // DairyHub tutorial videos attached: Standardization I + SNF calculator (YouTube)
 import './globals.css';
