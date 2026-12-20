@@ -19,19 +19,11 @@ const HINGLISH_WORDS = [
 ];
 
 export function detectLanguage(message: string, selected: string): SarathiLang {
-  if (selected === "Hinglish" || selected === "English") {
-    // Strong Hinglish signal overrides an English selection so a Hinglish
-    // question never gets a stiff English reply; explicit toggle still wins
-    // for short/ambiguous messages.
-    const words = message.toLowerCase().split(/[^a-z]+/);
-    const hits = words.filter((w) => HINGLISH_WORDS.includes(w)).length;
-    if (selected === "English" && hits >= 3) return "Hinglish";
-    return selected;
-  }
+  // App me jo language select hai, jawab hamesha usi me.
+  if (selected === "Hinglish" || selected === "hi") return "Hinglish";
+  if (selected === "English" || selected === "en") return "English";
   const words = message.toLowerCase().split(/[^a-z]+/);
-  return words.filter((w) => HINGLISH_WORDS.includes(w)).length >= 2
-    ? "Hinglish"
-    : "English";
+  return words.filter((w) => HINGLISH_WORDS.includes(w)).length >= 2 ? "Hinglish" : "English";
 }
 
 interface KB {

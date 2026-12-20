@@ -17,13 +17,13 @@ import {
   FileCheck,
   Sparkles,
   GraduationCap,
-  Settings,
   ChevronRight,
   RotateCcw,
   User,
   CheckCircle2
 } from "lucide-react";
 import { useAuth } from "@/context/auth-context";
+import { useLanguage } from "@/context/language-context";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
@@ -281,7 +281,8 @@ function ChatInterface({ isOpen, onClose, activeMode, setActiveMode }: { isOpen:
   const [history, setHistory] = useState<Array<{ role: string; content: string }>>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [language, setLanguage] = useState(() => (typeof window !== 'undefined' && localStorage.getItem('sarathi_language')) || 'Hinglish');
+  const { language: appLanguage } = useLanguage();
+  const language = appLanguage === 'hi' ? 'Hinglish' : 'English';
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -300,18 +301,9 @@ function ChatInterface({ isOpen, onClose, activeMode, setActiveMode }: { isOpen:
   const [companyType, setCompanyType] = useState('Dairy plant');
   const [difficulty, setDifficulty] = useState('Medium');
   const [interviewQueue, setInterviewQueue] = useState<Array<{ question: string; answer: string; keyTerms?: string[]; offline?: any }>>([]);
-  const [showSettings, setShowSettings] = useState(false);
-  const [settingsApiKey, setSettingsApiKey] = useState("");
   const [suggestions, setSuggestions] = useState<string[]>(['CLR 28 fat 4.5 SNF kitna?', 'Doodh me milawat kaise check karein?', 'Paneer kaise banta hai?']);
   const [sarathiMode, setSarathiMode] = useState<'online' | 'offline'>('online');
 
-  // Sync API Key from localStorage
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const key = localStorage.getItem('dairyhub_api_key') || localStorage.getItem('dairyhub_gemini_api_key') || "";
-      setSettingsApiKey(key);
-    }
-  }, [isOpen]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const languageRef = useRef(language);
@@ -704,23 +696,6 @@ function ChatInterface({ isOpen, onClose, activeMode, setActiveMode }: { isOpen:
 
   return (
     <div className="flex flex-col h-full w-full bg-slate-50 relative overflow-hidden">
-        {/* Settings Overlay — free chain, no key needed */}
-        {showSettings && (
-            <div className="absolute inset-0 bg-white z-30 flex flex-col p-5">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
-                    <h3 className="text-base font-bold text-slate-800">Sarathi / Expert AI</h3>
-                    <Button variant="ghost" size="icon" onClick={() => setShowSettings(false)} className="rounded-full">
-                        <X className="w-5 h-5 text-slate-500" />
-                    </Button>
-                </div>
-                <div className="flex-1 space-y-3 text-sm text-slate-600 leading-relaxed">
-                    <p><strong className="text-slate-800">Koi API key nahi chahiye.</strong> Sarathi, Expert aur Interview Prep free AI chain par chalte hain — ek free service band ho to dusri, sab band ho to offline dimaag jawab deta hai. Isliye ye kabhi rukta nahi.</p>
-                    <p>Language neeche wale selector se badlo: <strong>Hinglish</strong> ya <strong>English</strong>.</p>
-                    <p className="text-xs bg-slate-50 p-3 rounded-xl border border-slate-100">Privacy: resume text sirf sawal banane ke liye use hota hai, server par store nahi hota.</p>
-                </div>
-                <Button onClick={() => setShowSettings(false)} className="w-full h-11 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold">Samajh Gaya</Button>
-            </div>
-        )}
 
         {/* Header */}
         <div className="px-3 py-2 sm:px-4 sm:py-3 flex items-center justify-between shrink-0 shadow-md transition-all duration-500 border-b border-white/10 bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-900 text-white z-20">
@@ -782,14 +757,6 @@ function ChatInterface({ isOpen, onClose, activeMode, setActiveMode }: { isOpen:
                     className="h-9 w-9 rounded-xl hover:bg-white/20 text-white transition-all"
                 >
                     <RotateCcw className="w-4 h-4" />
-                </Button>
-                <Button 
-                    variant="ghost" 
-                    size="icon" 
-                    onClick={() => setShowSettings(!showSettings)} 
-                    className="h-9 w-9 rounded-xl hover:bg-white/20 text-white transition-all"
-                >
-                    <Settings className="w-4 h-4" />
                 </Button>
                 <Button 
                     variant="ghost" 
@@ -1129,15 +1096,6 @@ function ChatInterface({ isOpen, onClose, activeMode, setActiveMode }: { isOpen:
             {/* Input Bar */}
             {(!isGyanHome && !isInterviewSetup) && (
                 <div className="p-3 border-t border-slate-200/80 bg-white flex items-center gap-2 shrink-0 z-10 shadow-lg">
-                    {/* Language Selector Dropdown */}
-                    <select
-                        value={language}
-                        onChange={(e) => { setLanguage(e.target.value); localStorage.setItem('sarathi_language', e.target.value); }}
-                        className="h-9 px-2 text-[10px] font-bold bg-slate-100 border border-slate-200 text-slate-700 rounded-xl focus:outline-none focus:ring-1 focus:ring-indigo-500"
-                    >
-                        <option value="English">EN</option>
-                        <option value="Hinglish">Hinglish</option>
-                    </select>
 
                     <Input
                         ref={inputRef}
