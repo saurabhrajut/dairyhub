@@ -41,17 +41,11 @@ const SECTIONS: Array<{ id: string; name: string; nameHi: string; keys: string[]
 ];
 
 
-function detectStyle(text: string): Style {
-  const t = text.toLowerCase();
-  if (/(ke kar|kardyo|dikhaiyo|bataiyo|mhare|thaare|kukar|ke haal|ram ram|bhai ke)/.test(t)) return "haryanvi";
-  if (/[\u0900-\u097F]/.test(text) || /(khol|dikha|bata|nikaal|nikal|kar de|karo|chahiye|hai|mera|mujhe|naukri|milawat|doodh|pani)/.test(t)) return "hi";
-  return "en";
-}
 
 export function SarathiOrb() {
   const router = useRouter();
   const pathname = usePathname();
-  const { setLanguage } = useLanguage();
+  const { language: appLanguage, setLanguage } = useLanguage();
   const [open, setOpen] = useState(false);
   // Mobile QA: track visualViewport so the panel always fits the visible
   // screen (keyboard open = smaller height, input stays above keyboard).
@@ -139,7 +133,7 @@ export function SarathiOrb() {
     if (!text) return;
     setTranscript(text);
     const t = text.toLowerCase();
-    const style = detectStyle(text);
+    const style: Style = appLanguage === "hi" ? "hi" : "en";
 
     // Help
     if (/(kya kar sakte|help|madad|ke kar sake|commands|kya kya)/.test(t)) {
@@ -227,7 +221,7 @@ export function SarathiOrb() {
     } catch {
       say("Network issue. Please try again.", "Network me dikkat hai, phir se bolo.", style);
     } finally { setThinking(false); }
-  }, [dispatch, openSection, router, say, setLanguage, speak]);
+  }, [dispatch, openSection, router, say, setLanguage, speak, appLanguage]);
 
   const startListening = useCallback(async () => {
     const w = window as any;
@@ -240,14 +234,14 @@ export function SarathiOrb() {
         stream.getTracks().forEach((tr) => tr.stop());
       }
     } catch {
-      setReply("Mic permission chahiye — browser settings me mic allow karo, ya neeche type karo.");
+      setReply(appLanguage === "hi" ? "Mic allow karo." : "Allow microphone.");
       inputRef.current?.focus();
       return;
     }
     try { recRef.current?.stop(); } catch { /* noop */ }
     window.speechSynthesis?.cancel();
     const rec = new SR();
-    rec.lang = "hi-IN"; // Hinglish + English mix dono samajhta hai; reply language auto-detect
+    rec.lang = appLanguage === "hi" ? "hi-IN" : "en-IN";
     rec.interimResults = true;
     rec.continuous = false; // iOS Safari ke liye zaroori
     rec.maxAlternatives = 1;
@@ -261,10 +255,10 @@ export function SarathiOrb() {
     rec.onerror = (e: any) => {
       setListening(false);
       if (e?.error === "not-allowed" || e?.error === "service-not-allowed") {
-        setReply("Mic permission chahiye — browser settings me mic allow karo, ya neeche type karo.");
+        setReply(appLanguage === "hi" ? "Mic allow karo." : "Allow microphone.");
         inputRef.current?.focus();
       } else if (e?.error === "no-speech") {
-        setReply("Sunai nahi diya — mic dabakar phir bolo.");
+        setReply("");
       }
     };
     rec.onend = () => setListening(false);
@@ -272,7 +266,7 @@ export function SarathiOrb() {
     setTranscript(""); setReply("");
     setListening(true);
     try { rec.start(); } catch { setListening(false); }
-  }, [runCommand]);
+  }, [runCommand, appLanguage]);
 
   const stopListening = () => { try { recRef.current?.stop(); } catch { /* noop */ } setListening(false); };
 
@@ -301,13 +295,6 @@ export function SarathiOrb() {
     return () => { alive = false; try { rec.stop(); } catch { /* noop */ } };
   }, [wakeOn, open, wakeUp]);
 
-  const toggleWake = async () => {
-    if (!wakeOn) {
-      try { const st = await navigator.mediaDevices.getUserMedia({ audio: true }); st.getTracks().forEach(t => t.stop()); }
-      catch { setReply("Mic permission chahiye — allow karo ya type karo."); return; }
-    }
-    const v = !wakeOn; setWakeOn(v); localStorage.setItem("sarathi-wake", v ? "1" : "0");
-  };
 
   // --- Sarathi ball physics: drag kahin bhi, throw par gravity + bounce, tap = open ---
   const ORB = 64, LABEL = 0;
@@ -345,7 +332,7 @@ export function SarathiOrb() {
   const orbUp=()=>{ const d=dragRef.current; dragRef.current=null; if(!d) return;
     if(!d.moved){ const now=Date.now();
       if(now-lastTapRef.current<360){ lastTapRef.current=0; velRef.current={x:0,y:0}; posRef.current=null; setPos(null); try{localStorage.removeItem("sarathi-orb-pos");}catch{} return; }
-      lastTapRef.current=now; setTimeout(()=>{ if(lastTapRef.current===now){ setWaking(true); setMode("voice"); setOpen(true); setTimeout(()=>setWaking(false),900);} },370); return; }
+      lastTapRef.current=now; setTimeout(()=>{ if(lastTapRef.current===now){ setWaking(true); setMode("voice"); setOpen(true); setTimeout(()=>{ setWaking(false); startListening(); },650);} },370); return; }
     const h=d.hist; if(h.length>1){ const a=h[0],b=h[h.length-1],dt=Math.max(16,b.t-a.t); velRef.current={x:(b.x-a.x)/dt*16.7,y:(b.y-a.y)/dt*16.7}; } else velRef.current={x:0,y:0};
     settle(); };
 
@@ -366,7 +353,7 @@ export function SarathiOrb() {
 
       {open && (
         <div className="app-fullscreen-overlay fixed inset-0 z-[200] flex items-stretch justify-center bg-slate-950/60 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Sarathi assistant">
-          <style>{`@keyframes sarathi-pop{0%{transform:scale(.6);opacity:0}55%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}@keyframes sarathi-wave{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}`}</style>
+          <style>{`@keyframes sarathi-pop{0%{transform:scale(.6);opacity:0}55%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}@keyframes sarathi-orb-pulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.07);opacity:1}}@keyframes sarathi-wave{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}`}</style>
           <style>{`@keyframes sarathi-edge{0%{box-shadow:inset 0 0 0 3px rgba(99,102,241,.95),inset 0 0 42px 10px rgba(99,102,241,.75),inset 0 0 90px 22px rgba(217,70,239,.45)}33%{box-shadow:inset 0 0 0 3px rgba(34,211,238,.95),inset 0 0 42px 10px rgba(34,211,238,.7),inset 0 0 90px 22px rgba(99,102,241,.45)}66%{box-shadow:inset 0 0 0 3px rgba(245,158,11,.95),inset 0 0 42px 10px rgba(236,72,153,.7),inset 0 0 90px 22px rgba(34,211,238,.4)}100%{box-shadow:inset 0 0 0 3px rgba(99,102,241,.95),inset 0 0 42px 10px rgba(99,102,241,.75),inset 0 0 90px 22px rgba(217,70,239,.45)}}@keyframes sarathi-bottomwave{0%,100%{transform:translateY(18%) scaleY(.7);opacity:.55}50%{transform:translateY(0) scaleY(1.15);opacity:.95}}@media (prefers-reduced-motion:reduce){.sarathi-edgeglow,.sarathi-bottomwave{animation:none!important}}`}</style>
           <div aria-hidden className="sarathi-edgeglow pointer-events-none fixed inset-0 z-[205] rounded-[28px]" style={{animation:"sarathi-edge 2.6s linear infinite"}} />
           <div aria-hidden className="sarathi-bottomwave pointer-events-none fixed inset-x-0 bottom-0 z-[204] h-36" style={{background:"radial-gradient(60% 120% at 50% 115%,rgba(217,70,239,.75),rgba(99,102,241,.45) 45%,transparent 72%)",filter:"blur(6px)",animation:"sarathi-bottomwave 1.6s ease-in-out infinite"}} />
@@ -381,28 +368,27 @@ export function SarathiOrb() {
             <div className="flex flex-col items-center pb-2 pt-2">
               <button type="button" onClick={listening ? stopListening : startListening}
                 aria-label={listening ? "Stop listening" : "Start listening"}
-                className={`relative flex h-28 w-28 items-center justify-center rounded-full shadow-2xl transition active:scale-95 ${listening ? "bg-rose-500 shadow-rose-500/50" : "bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 shadow-violet-500/50"}`}>
-                {listening && <span className="absolute inset-0 animate-ping rounded-full bg-rose-400/50" />}
-                {listening ? <MicOff className="relative h-12 w-12" /> : <Mic className="relative h-12 w-12" />}
+                className="relative flex h-44 w-44 items-center justify-center rounded-full transition active:scale-95">
+                <span aria-hidden className={`absolute inset-0 rounded-full border border-white/50 shadow-[0_0_45px_12px_rgba(139,92,246,.55),inset_0_0_35px_rgba(255,255,255,.25)] ${listening||thinking||waking ? "animate-[sarathi-orb-pulse_1.4s_ease-in-out_infinite]" : "animate-[sarathi-orb-pulse_3.2s_ease-in-out_infinite]"}`} />
+                <span aria-hidden className="absolute inset-[10px] animate-[spin_11s_linear_infinite] rounded-full opacity-80" style={{background:"conic-gradient(from 20deg,transparent 0deg,rgba(255,255,255,.85) 45deg,transparent 95deg,rgba(96,165,250,.55) 170deg,transparent 235deg,rgba(217,70,239,.5) 305deg,transparent 360deg)",filter:"blur(1px)"}} />
+                <span aria-hidden className="absolute inset-[34px] animate-[spin_7s_linear_infinite_reverse] rounded-[46%_54%_58%_42%/52%_44%_56%_48%] opacity-90" style={{background:"conic-gradient(from 0deg,#2563eb,#7c3aed,#e879f9,#22d3ee,#2563eb)",filter:"blur(7px)"}} />
+                <span aria-hidden className="absolute inset-[52px] animate-[spin_5s_linear_infinite] rounded-[58%_42%_45%_55%/45%_58%_42%_55%] border-2 border-cyan-200/80 shadow-[0_0_25px_6px_rgba(34,211,238,.65)]" />
+                <span aria-hidden className="absolute inset-[68px] rounded-full bg-[#0b0620]/85 shadow-[inset_0_0_22px_rgba(124,58,237,.9)]" />
+                {listening ? <MicOff className="relative h-9 w-9 text-white drop-shadow-[0_0_10px_rgba(255,255,255,.9)]" /> : <Mic className="relative h-9 w-9 text-white drop-shadow-[0_0_10px_rgba(255,255,255,.9)]" />}
               </button>
               {(listening || waking) && (<div className="mt-4 flex h-8 items-center gap-1" aria-hidden>{[0,1,2,3,4,5,6,7,8].map(i => (<span key={i} className="w-1.5 rounded-full bg-gradient-to-t from-cyan-300 via-fuchsia-400 to-amber-300" style={{height:"28px",transformOrigin:"center",animation:`sarathi-wave .7s ease-in-out ${i*0.08}s infinite`}} />))}</div>)}
               <p className="mt-3 min-h-5 text-sm font-semibold text-violet-100">
-                {listening ? "Sun raha hoon…" : thinking ? "…" : supported ? "" : "Type karo"}
+                {thinking ? "…" : ""}
               </p>
               {transcript && <p className="mt-1 max-w-full truncate text-sm text-violet-200">{transcript}</p>}
               {reply && <p className="mt-1 max-h-32 overflow-y-auto whitespace-pre-wrap text-center text-sm leading-relaxed">{reply}</p>}
             </div>
             <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (typed.trim()) { runCommand(typed); setTyped(""); } }}>
               <input ref={inputRef} value={typed} onChange={(e) => setTyped(e.target.value)}
-                placeholder="Type karo…"
+                placeholder="" aria-label="Type"
                 className="min-w-0 flex-1 rounded-full bg-white/10 px-4 py-3 text-base text-white placeholder:text-violet-300 focus:outline-none focus:ring-2 focus:ring-fuchsia-400" />
               <button type="submit" aria-label="Send command" className="rounded-full bg-fuchsia-500 p-3 hover:bg-fuchsia-400"><Send className="h-4 w-4" /></button>
             </form>
-            <button type="button" onClick={toggleWake} aria-pressed={wakeOn} className="mt-4 flex w-full items-center justify-between rounded-2xl bg-white/10 px-4 py-3 text-left text-sm font-semibold">
-              <span>“Sarathi” bolo to khule</span>
-              <span className={`relative h-6 w-11 shrink-0 rounded-full transition ${wakeOn ? "bg-fuchsia-500" : "bg-white/25"}`}><span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all ${wakeOn ? "left-[22px]" : "left-0.5"}`} /></span>
-            </button>
-            <p className="mt-2 text-center text-[11px] leading-relaxed text-violet-300">On karne par page open rehte hue mic sunega — battery zyada lagegi, kuch record/save nahi hota. Page band karne par band ho jayega.</p>
             </>)}
           </div>
         </div>
