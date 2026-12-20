@@ -97,10 +97,10 @@ export const TUTORIAL_VIDEOS: VideoTutorial[] = [
   {
     id: "std1-smp-water",
     title: "Standardization I - SMP & Water Addition",
-    duration: "0:00",
+    duration: "5:19",
     category: "std1",
     description: "Calculate Skimmed Milk Powder (SMP) and water addition for target SNF & TS adjustment.",
-    youtubeId: "dyuTFg28TO0",
+    youtubeId: "vpDUWNI0_Ng",
     thumbnailBg: "from-indigo-600 to-cyan-700",
     bullets: [
       "Skimmed Milk Powder (SMP) addition for SNF correction",
