@@ -549,6 +549,19 @@ export function SarathiOrb() {
     const h=d.hist; if(h.length>1){ const a=h[0],b=h[h.length-1],dt=Math.max(16,b.t-a.t); velRef.current={x:(b.x-a.x)/dt*16.7,y:(b.y-a.y)/dt*16.7}; } else velRef.current={x:0,y:0};
     settle(); };
 
+
+  const languageDropdown = (
+    <select
+      aria-label="Language"
+      value={appLanguage}
+      onChange={(e) => { setLanguage(e.target.value as "en" | "hi"); unlockSpeech(); }}
+      className="shrink-0 cursor-pointer rounded-full bg-white/10 px-2.5 py-3 text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-white/60 [&>option]:text-slate-950"
+    >
+      <option value="en">English</option>
+      <option value="hi">Hinglish</option>
+    </select>
+  );
+
   return (
     <>
       <button type="button" onPointerDown={orbDown} onPointerMove={orbMove} onPointerUp={orbUp} onPointerCancel={orbUp} style={pos?{left:pos.x,top:pos.y,touchAction:"none"}:{touchAction:"none"}} aria-label="Sarathi assistant"
@@ -571,16 +584,10 @@ export function SarathiOrb() {
             <div className="flex shrink-0 items-center justify-between gap-2">
               <button type="button" aria-label={mode === "voice" ? "Sarathi chat" : "Voice"} onClick={() => setMode(mode === "voice" ? "chat" : "voice")}
                 className="rounded-full bg-white/10 p-2 hover:bg-white/20">{mode === "voice" ? <MessageCircle className="h-4 w-4" /> : <Mic className="h-4 w-4" />}</button>
-              <div className="flex items-center rounded-full bg-white/10 p-1 text-xs font-bold" role="group" aria-label="Language">
-                <button type="button" onClick={() => { setLanguage("en"); unlockSpeech(); }}
-                  className={`rounded-full px-3 py-1.5 transition ${appLanguage === "en" ? "bg-white text-slate-950" : "text-slate-300"}`}>ENGLISH</button>
-                <button type="button" onClick={() => { setLanguage("hi"); unlockSpeech(); }}
-                  className={`rounded-full px-3 py-1.5 transition ${appLanguage === "hi" ? "bg-white text-slate-950" : "text-slate-300"}`}>HINGLISH</button>
-              </div>
               <button type="button" aria-label="Close Sarathi" onClick={() => { stopListening(); window.speechSynthesis?.cancel(); setOpen(false); }}
                 className="rounded-full bg-white/10 p-2 hover:bg-white/20"><X className="h-4 w-4" /></button>
             </div>
-            {mode === "chat" ? (<div className="mt-3 min-h-0 flex-1 overflow-hidden rounded-2xl bg-slate-50 text-slate-900"><SarathiChatWidget /></div>) : (<>
+            {mode === "chat" ? (<><div className="mt-3 min-h-0 flex-1 overflow-hidden rounded-2xl bg-slate-50 text-slate-900"><SarathiChatWidget /></div><div className="flex shrink-0 justify-end pt-2" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>{languageDropdown}</div></>) : (<>
             <div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto pb-2 pt-2">
               <button type="button" onClick={listening ? stopListening : startListening}
                 aria-label={listening ? "Stop listening" : "Start listening"}
@@ -599,6 +606,7 @@ export function SarathiOrb() {
               {reply && <p className="mt-1 max-h-32 overflow-y-auto whitespace-pre-wrap text-center text-sm leading-relaxed">{reply}</p>}
             </div>
             <form className="mt-auto flex shrink-0 gap-2 pt-3" style={{ paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))" }} onSubmit={(e) => { e.preventDefault(); unlockSpeech(); if (typed.trim()) { restartAfterSpeakRef.current = false; runCommand(typed); setTyped(""); } }}>
+              {languageDropdown}
               <input ref={inputRef} value={typed} onChange={(e) => setTyped(e.target.value)}
                 placeholder="" aria-label="Type"
                 className="min-w-0 flex-1 rounded-full bg-white/10 px-4 py-3 text-base text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-white/60" />
