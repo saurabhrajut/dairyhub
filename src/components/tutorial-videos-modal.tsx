@@ -169,10 +169,10 @@ export const TUTORIAL_VIDEOS: VideoTutorial[] = [
   {
     id: "std2-pearson-fat",
     title: "Standardization II - Pearson Square Fat Blending",
-    duration: "0:00",
+    duration: "5:13",
     category: "std2",
     description: "Advanced Pearson square blending for fat proportioning in dairy silos.",
-    youtubeId: "dyuTFg28TO0",
+    youtubeId: "6HoSwx4_W-c",
     thumbnailBg: "from-blue-700 to-indigo-800",
     bullets: [
       "Pearson square matrix for fat blending",
