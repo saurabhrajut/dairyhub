@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "../ui/button";
 import { useLanguage } from "@/context/language-context";
 import { pestControlContent } from "@/lib/content/pest-control-content";
+import { PestAtAGlance, PestChecklistTopic, PestTroubleshootingTopic } from "@/components/info-modals/pest-control-upgrade-visuals";
 import {
   ArrowLeft,
   BookOpen,
@@ -37,7 +38,7 @@ const LABELS = {
     backToTopics: "Topics par Wapas",
     topics: "Topics",
     modules: "Categories",
-    langPill: "Pest Control Hindi",
+    langPill: "Pest Control Hinglish",
     topicsCount: (n: number) => `${n} topics`,
   },
   en: {
@@ -152,7 +153,7 @@ const SafeHTML = ({ html }: { html: string }) => (
 // ─────────────────────────────────────────────
 // Topic Content Renderers
 // ─────────────────────────────────────────────
-const topicComponents: Record<string, React.FC<{ content: any; accent?: string }>> = {
+const topicComponents: Record<string, React.FC<{ content: any; accent?: string; lang?: "hi" | "en" }>> = {
   intro: ({ content, accent }) => (
     <Section title={content.sections.introduction.title} icon={BookOpen} accentColor={accent}>
       <SafeHTML html={content.sections.introduction.content} />
@@ -208,6 +209,8 @@ const topicComponents: Record<string, React.FC<{ content: any; accent?: string }
       <SafeHTML html={content.sections.training.content} />
     </Section>
   ),
+  checklist: ({ lang }) => <PestChecklistTopic lang={lang ?? "hi"} />,
+  troubleshooting: ({ lang }) => <PestTroubleshootingTopic lang={lang ?? "hi"} />,
   conclusion: ({ content, accent }) => (
     <Section title={content.sections.conclusion.title} icon={CheckCircle} accentColor={accent}>
       <div className="bg-emerald-50/80 p-5 rounded-xl border border-emerald-100 text-emerald-950 font-medium">
@@ -223,7 +226,7 @@ const topicComponents: Record<string, React.FC<{ content: any; accent?: string }
 const getTopicGroups = (c: any, lang: "hi" | "en") => {
   return [
     {
-      groupLabel: lang === "hi" ? "बुनियाद और जीव विज्ञान (Foundation & Biology)" : "Foundation & Biology",
+      groupLabel: lang === "hi" ? "Foundation aur Jeev Vigyan (Foundation & Biology)" : "Foundation & Biology",
       groupIcon: BookOpen,
       topics: [
         { value: "intro", title: c.tabs.intro, subtitle: "Importance & PRP", icon: BookOpen, accent: "blue", badge: "Core", badgeVariant: "secondary" as const, colorClass: "text-blue-600", bgClass: "bg-blue-50 hover:bg-blue-100", borderClass: "border-blue-200 hover:border-blue-400" },
@@ -232,7 +235,7 @@ const getTopicGroups = (c: any, lang: "hi" | "en") => {
       ],
     },
     {
-      groupLabel: lang === "hi" ? "नियंत्रण और ज़ोनिंग (Controls & Zoning)" : "Controls & Zoning",
+      groupLabel: lang === "hi" ? "Control aur Zoning (Controls & Zoning)" : "Controls & Zoning",
       groupIcon: ShieldCheck,
       topics: [
         { value: "zoning", title: c.tabs.zoning, subtitle: "Risk Zones & Traffic", icon: LayoutGrid, accent: "indigo", badge: "Zoning", badgeVariant: "secondary" as const, colorClass: "text-indigo-600", bgClass: "bg-indigo-50 hover:bg-indigo-100", borderClass: "border-indigo-200 hover:border-indigo-400" },
@@ -241,7 +244,7 @@ const getTopicGroups = (c: any, lang: "hi" | "en") => {
       ],
     },
     {
-      groupLabel: lang === "hi" ? "विशिष्ट कीट और डिजिटल (Specialized & Digital)" : "Specialized & Digital",
+      groupLabel: lang === "hi" ? "Khaas Keet aur Digital (Specialized & Digital)" : "Specialized & Digital",
       groupIcon: Search,
       topics: [
         { value: "spp", title: c.tabs.spp, subtitle: "Powder & Storage Pests", icon: AlertTriangle, accent: "amber", badge: "SPP", badgeVariant: "secondary" as const, colorClass: "text-amber-600", bgClass: "bg-amber-50 hover:bg-amber-100", borderClass: "border-amber-200 hover:border-amber-400" },
@@ -250,11 +253,13 @@ const getTopicGroups = (c: any, lang: "hi" | "en") => {
       ],
     },
     {
-      groupLabel: lang === "hi" ? "अनुपालन और निष्कर्ष (Compliance & Summary)" : "Compliance & Summary",
+      groupLabel: lang === "hi" ? "Compliance, Checklist aur Nishkarsh (Compliance & Summary)" : "Compliance & Summary",
       groupIcon: CheckCircle,
       topics: [
         { value: "compliance", title: c.tabs.compliance, subtitle: "Audit & Documentation", icon: Search, accent: "cyan", badge: "Audit", badgeVariant: "secondary" as const, colorClass: "text-cyan-600", bgClass: "bg-cyan-50 hover:bg-cyan-100", borderClass: "border-cyan-200 hover:border-cyan-400" },
         { value: "training", title: c.tabs.training, subtitle: "Culture & Response", icon: BookOpen, accent: "blue", badge: "SOP", badgeVariant: "secondary" as const, colorClass: "text-blue-600", bgClass: "bg-blue-50 hover:bg-blue-100", borderClass: "border-blue-200 hover:border-blue-400" },
+        { value: "checklist", title: lang === "hi" ? "Inspection Checklist aur Thresholds" : "Inspection Checklist & Thresholds", subtitle: "Daily/Weekly Check • Action Limits", icon: CheckCircle, accent: "emerald", badge: "New", badgeVariant: "secondary" as const, colorClass: "text-emerald-600", bgClass: "bg-emerald-50 hover:bg-emerald-100", borderClass: "border-emerald-200 hover:border-emerald-400" },
+        { value: "troubleshooting", title: lang === "hi" ? "Troubleshooting — Kaaran aur Upaay" : "Troubleshooting — Cause & Remedy", subtitle: "Fly • SPP • Rodent • ILT Problems", icon: AlertTriangle, accent: "amber", badge: "New", badgeVariant: "secondary" as const, colorClass: "text-amber-600", bgClass: "bg-amber-50 hover:bg-amber-100", borderClass: "border-amber-200 hover:border-amber-400" },
         { value: "conclusion", title: c.tabs.conclusion, subtitle: "Final Summary", icon: CheckCircle, accent: "emerald", badge: "Wrap-up", badgeVariant: "secondary" as const, colorClass: "text-emerald-600", bgClass: "bg-emerald-50 hover:bg-emerald-100", borderClass: "border-emerald-200 hover:border-emerald-400" },
       ],
     },
@@ -404,9 +409,9 @@ export function PestControlModal({
         {selectedTopicInfo && ActiveComponent ? (
 
           /* ── Topic Detail View ─────────────────── */
-          <div className="flex-1 min-h-0 overflow-y-auto overflow-x-auto bg-slate-50 strict-html-wrap">
-            <div className="p-2 sm:p-4 md:p-6 max-w-5xl mx-auto w-full pb-10">
-              <ActiveComponent content={content} accent={selectedTopicInfo.accent} />
+          <div className="flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden bg-slate-50 strict-html-wrap">
+            <div className="p-2 sm:p-4 md:p-6 max-w-5xl mx-auto w-full min-w-0 pb-10">
+              <ActiveComponent content={content} accent={selectedTopicInfo.accent} lang={lang} />
             </div>
           </div>
 
@@ -415,15 +420,16 @@ export function PestControlModal({
           /* ── Topic Grid / Home View ─────────────── */
           <div className="flex-1 min-h-0 overflow-hidden bg-slate-50/50">
             <ScrollArea className="h-full w-full" viewportRef={scrollAreaRef}>
-              <div className="p-3 sm:p-4 md:p-6 space-y-4 sm:space-y-7 max-w-6xl mx-auto pb-10">
+              <div className="p-3 sm:p-4 md:p-6 space-y-4 sm:space-y-7 max-w-6xl mx-auto w-full min-w-0 pb-10">
+                <PestAtAGlance lang={lang} />
                 {TOPIC_GROUPS.map((group) => (
                   <div key={group.groupLabel}>
 
                     {/* Group header */}
-                    <div className="flex items-center gap-2 mb-3">
+                    <div className="flex flex-wrap items-center gap-2 mb-3 min-w-0">
                       <div className="flex items-center gap-1.5">
                         <group.groupIcon className="w-4 h-4 text-emerald-500" />
-                        <h3 className="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-emerald-600">
+                        <h3 className="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-emerald-600 break-words min-w-0">
                           {group.groupLabel}
                         </h3>
                       </div>
@@ -434,7 +440,7 @@ export function PestControlModal({
                     </div>
 
                     {/* Cards grid */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 w-full min-w-0">
                       {group.topics.map((topic) => (
                         <button
                           key={topic.value}
@@ -443,7 +449,7 @@ export function PestControlModal({
                             relative flex items-start p-3 sm:p-4 rounded-xl border-2 transition-all duration-200
                             text-left shadow-sm hover:shadow-md hover:-translate-y-1
                             ${topic.bgClass} ${topic.borderClass}
-                            group w-full bg-white box-border
+                            group w-full min-w-0 max-w-full overflow-hidden bg-white box-border
                             ${(topic as any).wide ? "sm:col-span-2 lg:col-span-3" : ""}
                           `}
                         >
