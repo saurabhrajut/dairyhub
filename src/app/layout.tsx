@@ -1,3 +1,4 @@
+// rollout: Sarathi energetic clear male voice, orb only no screen glow
 // rollout: Sarathi voice react iPhone TTS language selector bottom typing
 // sarathi-superadvanced rollout
 // rollout: Pest Control upgrade visuals checklist troubleshooting both languages
