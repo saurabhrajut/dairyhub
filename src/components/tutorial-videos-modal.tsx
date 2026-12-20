@@ -113,10 +113,10 @@ export const TUTORIAL_VIDEOS: VideoTutorial[] = [
   {
     id: "std2-batch",
     title: "Standardization II - Multi-Solids Batch (Curd/Lassi)",
-    duration: "0:00",
+    duration: "5:15",
     category: "std2",
     description: "Multi-solids batch standardization for Sweet Curd, Lassi, Dahi, Paneer & Ice Cream mix.",
-    youtubeId: "dyuTFg28TO0",
+    youtubeId: "CIffb7EorLM",
     thumbnailBg: "from-purple-600 to-indigo-700",
     bullets: [
       "Sweet Curd & Lassi batch solids target calculation",
@@ -127,10 +127,10 @@ export const TUTORIAL_VIDEOS: VideoTutorial[] = [
   {
     id: "multi-solids-batch",
     title: "Multi-Solids Batch Standardization (Sweet Curd, Lassi, Paneer, Ice Cream)",
-    duration: "0:00",
+    duration: "5:15",
     category: "std2",
     description: "Advanced multi-component mass balance for products requiring Fat, SNF, Sugar, and total solids control.",
-    youtubeId: "dyuTFg28TO0",
+    youtubeId: "CIffb7EorLM",
     thumbnailBg: "from-fuchsia-600 to-pink-700",
     bullets: [
       "Complex mass balance equations for multi-ingredient batches",
