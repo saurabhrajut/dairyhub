@@ -141,10 +141,10 @@ export const TUTORIAL_VIDEOS: VideoTutorial[] = [
   {
     id: "std2-multi-milk",
     title: "Standardization II - Multi-Milk Blending (2 to 6 Milks)",
-    duration: "0:00",
+    duration: "5:08",
     category: "std2",
     description: "Blend 2, 3, 4, 5, or 6 different raw milk batches to hit target Fat & SNF percentages.",
-    youtubeId: "dyuTFg28TO0",
+    youtubeId: "3wRrs4y2VIg",
     thumbnailBg: "from-violet-600 to-fuchsia-700",
     bullets: [
       "Blending 2, 3, 4, 5, or 6 raw milk silos",
