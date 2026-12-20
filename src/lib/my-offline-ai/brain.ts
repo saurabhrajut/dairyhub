@@ -2,7 +2,7 @@
 // Retrieval over curated dairy/food knowledge + calculator intents.
 // Language: 'Hinglish' | 'English' (auto-detected when user writes Hinglish).
 
-export type SarathiLang = "Hinglish" | "English";
+export type SarathiLang = "Haryanvi" | "Hinglish" | "English";
 
 export interface SarathiAnswer {
   text: string;
@@ -20,10 +20,63 @@ const HINGLISH_WORDS = [
 
 export function detectLanguage(message: string, selected: string): SarathiLang {
   // App me jo language select hai, jawab hamesha usi me.
-  if (selected === "Hinglish" || selected === "hi") return "Hinglish";
+  // Hinglish select = Sarathi Haryanvi boli me jawab dega (user ki training).
+  if (selected === "Haryanvi" || selected === "Hinglish" || selected === "hi") return "Haryanvi";
   if (selected === "English" || selected === "en") return "English";
   const words = message.toLowerCase().split(/[^a-z]+/);
-  return words.filter((w) => HINGLISH_WORDS.includes(w)).length >= 2 ? "Hinglish" : "English";
+  return words.filter((w) => HINGLISH_WORDS.includes(w)).length >= 2 ? "Haryanvi" : "English";
+}
+
+
+// Haryanvi style: Hinglish select hone par Sarathi Haryanvi boli me jawab deta
+// hai — "bhai", "ar", "se", "konya", "ke", "manne", "tanne" wala desi andaaz,
+// technical shabd aur number bilkul waise hi rehte hain.
+export function toHaryanvi(text: string): string {
+  let t = text;
+  const swaps: Array<[RegExp, string]> = [
+    [/\bNamaste\b/g, "Ram Ram"],
+    [/\bdost\b/gi, "bhai"],
+    [/\bDost\b/g, "Bhai"],
+    [/\baur\b/gi, "ar"],
+    [/\bhai\b/gi, "se"],
+    [/\bhain\b/gi, "se"],
+    [/\bhoon\b/gi, "su"],
+    [/\bnahi\b/gi, "konya"],
+    [/\bkya\b/gi, "ke"],
+    [/\bkaise\b/gi, "kis tarah"],
+    [/\bkyun\b/gi, "kyu"],
+    [/\bmujhe\b/gi, "manne"],
+    [/\btumhe\b/gi, "tanne"],
+    [/\btumhara\b/gi, "tera"],
+    [/\btumhari\b/gi, "teri"],
+    [/\btum\b/gi, "tu"],
+    [/\baapka\b/gi, "tera"],
+    [/\baapki\b/gi, "teri"],
+    [/\baap\b/gi, "tu"],
+    [/\bkar raha\b/gi, "kar rya"],
+    [/\bkar rahi\b/gi, "kar ryi"],
+    [/\bkhol raha\b/gi, "khol rya"],
+    [/\bho gaya\b/gi, "ho gya"],
+    [/\bho gayi\b/gi, "ho gyi"],
+    [/\bkar diya\b/gi, "kar diya se"],
+    [/\bkhol diya\b/gi, "khol diya se"],
+    [/\bkar do\b/gi, "kar de"],
+    [/\bbolo\b/gi, "bol"],
+    [/\bbatao\b/gi, "bata"],
+    [/\bbata do\b/gi, "bata de"],
+    [/\bchahiye\b/gi, "chahiye se"],
+    [/\bmein\b/gi, "me"],
+    [/\bwala\b/gi, "aala"],
+    [/\bwali\b/gi, "aali"],
+    [/\bchalte hain\b/gi, "chale se"],
+    [/\bkar sakta\b/gi, "kar saku"],
+    [/\bde sakta\b/gi, "de saku"],
+    [/\bdeta hoon\b/gi, "deta su"],
+    [/\bkarta hoon\b/gi, "karta su"],
+    [/\blagbhag\b/gi, "lagbhag"],
+  ];
+  for (const [re, rep] of swaps) t = t.replace(re, rep);
+  return t;
 }
 
 interface KB {
@@ -251,12 +304,12 @@ function calculatorAnswer(message: string, lang: SarathiLang): SarathiAnswer | n
   if (clr !== null && fat !== null && /(snf|ts|total solids|kitna|calculate|nikalo)/.test(msg)) {
     const richmond = clr / 4 + 0.21 * fat + 0.36 + 1e-9;
     const modified = clr / 4 + 0.25 * fat + 0.72;
-    const text = lang === "Hinglish"
+    const text = lang !== "English"
       ? `Lo dost, calculation ready hai! 🧮\nCLR **${clr}**, Fat **${fat}%**\n• **Richmond formula:** SNF = ${clr}/4 + 0.21×${fat} + 0.36 = **${richmond.toFixed(2)}%** (TS = ${(richmond + fat).toFixed(2)}%)\n• **Modified/Pricing formula:** SNF = ${clr}/4 + 0.25×${fat} + 0.72 = **${modified.toFixed(2)}%** (TS = ${(modified + fat).toFixed(2)}%)\nDifference ${(modified - richmond).toFixed(2)}% hai — payment me kaunsa formula chal raha hai, ye pehle confirm kar lena, wahi asli paisa hai! 💰`
       : `Here you go, friend! 🧮\nCLR **${clr}**, Fat **${fat}%**\n• **Richmond:** SNF = ${clr}/4 + 0.21×${fat} + 0.36 = **${richmond.toFixed(2)}%** (TS = ${(richmond + fat).toFixed(2)}%)\n• **Modified/Pricing:** SNF = ${clr}/4 + 0.25×${fat} + 0.72 = **${modified.toFixed(2)}%** (TS = ${(modified + fat).toFixed(2)}%)\nDifference is ${(modified - richmond).toFixed(2)}% — confirm which formula your payment uses, that is where the money hides! 💰`;
     return {
       text, matched: true,
-      suggestions: lang === "Hinglish" ? ["Standardization kya hota hai?", "Milawat kaise check karein?"] : ["What is standardization?", "How to check adulteration?"],
+      suggestions: lang !== "English" ? ["Standardization kya hota hai?", "Milawat kaise check karein?"] : ["What is standardization?", "How to check adulteration?"],
       links: [{ label: "Lab Calculations", href: "/?topic=lab-calculations" }],
     };
   }
@@ -266,12 +319,12 @@ function calculatorAnswer(message: string, lang: SarathiLang): SarathiAnswer | n
   if (qty !== null && fat !== null && target !== null && fat > target) {
     const skimFat = 0.1;
     const skimQty = (qty * (fat - target)) / (target - skimFat);
-    const text = lang === "Hinglish"
+    const text = lang !== "English"
       ? `Pearson square laga diya dost! 🧮\n**${qty} litre** doodh (${fat}% fat) ko **${target}% fat** karne ke liye lagbhag **${skimQty.toFixed(1)} litre skim milk** (0.1% fat) milana padega. Total ho jayega ${(qty + skimQty).toFixed(1)} litre. SNF bhi check kar lena, sirf fat milana kaafi nahi hota! 🎯`
       : `Pearson square done, friend! 🧮\nTo bring **${qty} litres** at ${fat}% fat down to **${target}% fat**, add about **${skimQty.toFixed(1)} litres of skim milk** (0.1% fat). Total becomes ${(qty + skimQty).toFixed(1)} litres. Check SNF too — fat alone does not make legal milk! 🎯`;
     return {
       text, matched: true,
-      suggestions: lang === "Hinglish" ? ["CLR 28 fat 4.5 SNF kitna?"] : ["CLR 28 fat 4.5 SNF?"],
+      suggestions: lang !== "English" ? ["CLR 28 fat 4.5 SNF kitna?"] : ["CLR 28 fat 4.5 SNF?"],
       links: [{ label: "Advanced Standardization", href: "/?topic=advanced-standardization" }],
     };
   }
@@ -282,7 +335,7 @@ export function isCalculatorQuestion(message: string): boolean {
   return calculatorAnswer(message, "English") !== null;
 }
 
-export function sarathiBrain(
+function sarathiBrainInner(
   message: string,
   selectedLanguage: string,
   userName: string = "Dost",
@@ -297,10 +350,10 @@ export function sarathiBrain(
   if (/^(hi|hello|hey|namaste|namaskar|oye|yo)\b/.test(msg)) {
     return {
       matched: true,
-      text: lang === "Hinglish"
+      text: lang !== "English"
         ? `Namaste ${first} dost! 🙏 Main **Sarathi**, tumhara dairy wala dost. Fat, SNF, paneer, milawat, HACCP — kuch bhi pucho. Calculation bhi kar deta hoon, jaise "CLR 28 fat 4.5 SNF kitna?" 😄`
         : `Hello ${first}, friend! 🙏 I am **Sarathi**, your dairy companion. Ask me about fat, SNF, paneer, adulteration, HACCP — I even calculate, try "CLR 28 fat 4.5 SNF?" 😄`,
-      suggestions: lang === "Hinglish"
+      suggestions: lang !== "English"
         ? ["CLR 28 fat 4.5 SNF kitna?", "Doodh me milawat kaise check karein?", "Paneer kaise banta hai?"]
         : ["CLR 28 fat 4.5 SNF?", "How to check milk adulteration?", "How is paneer made?"],
       links: [],
@@ -309,20 +362,20 @@ export function sarathiBrain(
   if (/(joke|hasao|funny|mazak)/.test(msg)) {
     return {
       matched: true,
-      text: lang === "Hinglish"
+      text: lang !== "English"
         ? `Ek lactometer ne doodh se kaha: "Tum kitne bhi paani mila lo, main tumhari asliyat naap hi lunga!" 🥛🤣 Aur sunau, ya koi dairy sawal hai dost?`
         : `The lactometer told the milk: "Add all the water you want, I will still measure your truth!" 🥛🤣 Want another one, or shall we talk dairy, friend?`,
-      suggestions: lang === "Hinglish" ? ["CLR 28 fat 4.5 SNF kitna?", "HACCP kya hota hai?"] : ["CLR 28 fat 4.5 SNF?", "What is HACCP?"],
+      suggestions: lang !== "English" ? ["CLR 28 fat 4.5 SNF kitna?", "HACCP kya hota hai?"] : ["CLR 28 fat 4.5 SNF?", "What is HACCP?"],
       links: [],
     };
   }
   if (/(who are you|tum kaun|aap kaun|your name|tumhara naam)/.test(msg)) {
     return {
       matched: true,
-      text: lang === "Hinglish"
+      text: lang !== "English"
         ? `Main **Sarathi** hoon dost — DairyHub ka apna chatbot. Offline bhi chalta hoon, online free AI mile to aur smart ho jata hoon. Dairy/food ka koi bhi sawal pucho! 🤖`
         : `I am **Sarathi**, DairyHub's own chatbot. I work offline too, and get smarter when free online AI is available. Ask me anything dairy or food! 🤖`,
-      suggestions: lang === "Hinglish" ? ["Paneer kaise banta hai?", "Milawat tests?"] : ["How is paneer made?", "Adulteration tests?"],
+      suggestions: lang !== "English" ? ["Paneer kaise banta hai?", "Milawat tests?"] : ["How is paneer made?", "Adulteration tests?"],
       links: [],
     };
   }
@@ -337,20 +390,33 @@ export function sarathiBrain(
   if (best && bestScore >= 3) {
     return {
       matched: true,
-      text: lang === "Hinglish" ? best.hi : best.en,
-      suggestions: lang === "Hinglish" ? best.followHi : best.followEn,
+      text: lang !== "English" ? best.hi : best.en,
+      suggestions: lang !== "English" ? best.followHi : best.followEn,
       links: best.slug ? [{ label: best.label, href: `/?topic=${best.slug}` }] : [],
     };
   }
 
   return {
     matched: false,
-    text: lang === "Hinglish"
+    text: lang !== "English"
       ? `Dost, is sawal ka pakka jawab mere offline dimaag me nahi mila — galat gyaan dene se accha hai sach bol dun! 😅 Dairy/food se juda sawal thoda aur clear karke pucho, jaise fat, SNF, paneer, ghee, milawat, HACCP, CIP, FSSAI. Calculation chahiye to values bata do, turant kar dunga.`
       : `Friend, my offline brain does not have a certain answer for that — better honest than wrong! 😅 Ask me something dairy/food with a keyword like fat, SNF, paneer, ghee, adulteration, HACCP, CIP or FSSAI. For calculations, just give me the values.`,
-    suggestions: lang === "Hinglish"
+    suggestions: lang !== "English"
       ? ["CLR 28 fat 4.5 SNF kitna?", "Paneer kaise banta hai?", "HACCP kya hota hai?"]
       : ["CLR 28 fat 4.5 SNF?", "How is paneer made?", "What is HACCP?"],
     links: [],
   };
+}
+
+
+export function sarathiBrain(
+  message: string,
+  selectedLanguage: string,
+  userName: string = "Dost",
+): SarathiAnswer {
+  const ans = sarathiBrainInner(message, selectedLanguage, userName);
+  if (detectLanguage(message, selectedLanguage) === "Haryanvi") {
+    return { ...ans, text: toHaryanvi(ans.text) };
+  }
+  return ans;
 }

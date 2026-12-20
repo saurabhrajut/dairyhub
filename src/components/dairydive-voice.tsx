@@ -42,6 +42,142 @@ const SECTIONS: Array<{ id: string; name: string; nameHi: string; keys: string[]
 
 
 
+
+// Sarathi voice profile: user ke bheje hue sample jaisi energetic male awaaz ke
+// sabse kareeb wala device voice chuno. Browser TTS asli voice clone nahi hota —
+// ye sirf best-match male voice + clear pronunciation + energetic rate/pitch hai.
+const SARATHI_MALE_VOICES = [
+  "hemant", "madhur", "rishi", "prabhat", "ravi", "kabir", "arjun", "aditya",
+  "rohan", "kunal", "manav", "male", "man ", "david", "daniel", "george",
+  "ryan", "guy", "christopher", "eric", "andrew", "brian",
+];
+const SARATHI_FEMALE_VOICES = [
+  "kalpana", "lekha", "veena", "heera", "neerja", "priya", "ananya", "swara",
+  "zira", "samantha", "karen", "moira", "fiona", "female", "woman",
+];
+
+function pickSarathiVoice(voices: SpeechSynthesisVoice[], style: Style) {
+  if (!voices.length) return undefined;
+  const want = style === "en" ? "en-in" : "hi-in";
+  const score = (v: SpeechSynthesisVoice) => {
+    const name = (v.name || "").toLowerCase();
+    const lang = (v.lang || "").toLowerCase().replace("_", "-");
+    let n = 0;
+    if (lang === want) n += 100;
+    else if (lang.startsWith(style === "en" ? "en" : "hi")) n += 60;
+    else return -1000;
+    if (SARATHI_MALE_VOICES.some((m) => name.includes(m))) n += 45;
+    if (SARATHI_FEMALE_VOICES.some((f) => name.includes(f))) n -= 45;
+    // Crystal-clear quality signals
+    if (/natural|neural|premium|enhanced|wavenet|online/.test(name)) n += 25;
+    if (/google|microsoft|apple|siri/.test(name)) n += 12;
+    if (/compact|espeak|festival|robot/.test(name)) n -= 30;
+    if (v.localService) n += 4;
+    if (v.default) n += 2;
+    return n;
+  };
+  return [...voices].sort((a, b) => score(b) - score(a)).find((v) => score(v) > 0);
+}
+
+// Sirf boli hui awaaz ke liye pronunciation saaf karo — screen par dikhne wala
+// text bilkul waisa hi rehta hai. Technical shabd phonetic, abbreviations
+// akshar-akshar, units poore shabd me, taaki har word crystal clear sune.
+function sarathiSpokenText(text: string, style: Style) {
+  const hi = style !== "en";
+  let t = ` ${text} `;
+  const swap: Array<[RegExp, string]> = [
+    [/\bDairyHub\b/gi, "Dairy Hub"],
+    [/\bSarathi\b/gi, hi ? "Saarathi" : "Sarathi"],
+    [/\bSNF\b/g, hi ? "es en ef" : "S N F"],
+    [/\bCLR\b/g, hi ? "see el aar" : "C L R"],
+    [/\bTS\b/g, hi ? "tee es" : "T S"],
+    [/\bSMP\b/g, hi ? "es em pee" : "S M P"],
+    [/\bFSSAI\b/g, hi ? "ef es es ae ee" : "F S S A I"],
+    [/\bHACCP\b/g, hi ? "haasip" : "H A C C P"],
+    [/\bCIP\b/g, hi ? "see ae pee" : "C I P"],
+    [/\bETP\b/g, hi ? "ee tee pee" : "E T P"],
+    [/\bBOD\b/g, hi ? "bee o dee" : "B O D"],
+    [/\bCOD\b/g, hi ? "see o dee" : "C O D"],
+    [/\bTSS\b/g, hi ? "tee es es" : "T S S"],
+    [/\bHTST\b/g, hi ? "aich tee es tee" : "H T S T"],
+    [/\bUHT\b/g, hi ? "yoo aich tee" : "U H T"],
+    [/\bpH\b/g, hi ? "pee aich" : "p H"],
+    [/\bstandardization\b/gi, hi ? "standar-dai-zeshan" : "standardization"],
+    [/\bstandardisation\b/gi, hi ? "standar-dai-zeshan" : "standardisation"],
+    [/\bpasteurization\b/gi, hi ? "paas-cher-aaee-zeshan" : "pasteurization"],
+    [/\bpasteurisation\b/gi, hi ? "paas-cher-aaee-zeshan" : "pasteurisation"],
+    [/\bhomogenization\b/gi, hi ? "ho-mo-je-naai-zeshan" : "homogenization"],
+    [/\bmicrobiology\b/gi, hi ? "maai-kro-baaee-o-lo-jee" : "microbiology"],
+    [/\badulteration\b/gi, hi ? "a-dal-te-re-shan" : "adulteration"],
+    [/\blactometer\b/gi, hi ? "laik-to-mee-tar" : "lactometer"],
+    [/\bcasein\b/gi, hi ? "ke-seen" : "casein"],
+    [/\bwhey\b/gi, hi ? "ve" : "whey"],
+    [/\bpearson\b/gi, hi ? "peerson" : "Pearson"],
+    [/%/g, hi ? " pratishat " : " percent "],
+    [/°\s*C\b/g, hi ? " degree celsius " : " degrees Celsius "],
+    [/\bmg\/L\b/gi, hi ? "milli-gram per litre" : "milligrams per litre"],
+    [/\bkg\b/gi, hi ? "kilo-gram" : "kilograms"],
+    [/\bmL\b/g, hi ? "milli-litre" : "millilitres"],
+    [/\bL\b/g, hi ? "litre" : "litres"],
+    [/[•·|]/g, ", "],
+    [/\s+/g, " "],
+  ];
+  for (const [re, rep] of swap) t = t.replace(re, rep);
+  return t.trim();
+}
+
+
+// Haryanvi style: Hinglish select hone par Sarathi Haryanvi boli me jawab deta
+// hai — "bhai", "ar", "se", "konya", "ke", "manne", "tanne" wala desi andaaz,
+// technical shabd aur number bilkul waise hi rehte hain.
+function toHaryanvi(text: string): string {
+  let t = text;
+  const swaps: Array<[RegExp, string]> = [
+    [/\bNamaste\b/g, "Ram Ram"],
+    [/\bdost\b/gi, "bhai"],
+    [/\bDost\b/g, "Bhai"],
+    [/\baur\b/gi, "ar"],
+    [/\bhai\b/gi, "se"],
+    [/\bhain\b/gi, "se"],
+    [/\bhoon\b/gi, "su"],
+    [/\bnahi\b/gi, "konya"],
+    [/\bkya\b/gi, "ke"],
+    [/\bkaise\b/gi, "kis tarah"],
+    [/\bkyun\b/gi, "kyu"],
+    [/\bmujhe\b/gi, "manne"],
+    [/\btumhe\b/gi, "tanne"],
+    [/\btumhara\b/gi, "tera"],
+    [/\btumhari\b/gi, "teri"],
+    [/\btum\b/gi, "tu"],
+    [/\baapka\b/gi, "tera"],
+    [/\baapki\b/gi, "teri"],
+    [/\baap\b/gi, "tu"],
+    [/\bkar raha\b/gi, "kar rya"],
+    [/\bkar rahi\b/gi, "kar ryi"],
+    [/\bkhol raha\b/gi, "khol rya"],
+    [/\bho gaya\b/gi, "ho gya"],
+    [/\bho gayi\b/gi, "ho gyi"],
+    [/\bkar diya\b/gi, "kar diya se"],
+    [/\bkhol diya\b/gi, "khol diya se"],
+    [/\bkar do\b/gi, "kar de"],
+    [/\bbolo\b/gi, "bol"],
+    [/\bbatao\b/gi, "bata"],
+    [/\bbata do\b/gi, "bata de"],
+    [/\bchahiye\b/gi, "chahiye se"],
+    [/\bmein\b/gi, "me"],
+    [/\bwala\b/gi, "aala"],
+    [/\bwali\b/gi, "aali"],
+    [/\bchalte hain\b/gi, "chale se"],
+    [/\bkar sakta\b/gi, "kar saku"],
+    [/\bde sakta\b/gi, "de saku"],
+    [/\bdeta hoon\b/gi, "deta su"],
+    [/\bkarta hoon\b/gi, "karta su"],
+    [/\blagbhag\b/gi, "lagbhag"],
+  ];
+  for (const [re, rep] of swaps) t = t.replace(re, rep);
+  return t;
+}
+
 export function SarathiOrb() {
   const router = useRouter();
   const pathname = usePathname();
@@ -105,13 +241,15 @@ export function SarathiOrb() {
     if (typeof window === "undefined" || !window.speechSynthesis) return;
     const synth = window.speechSynthesis;
     synth.cancel();
-    const clean = text.replace(/[*#_`>]/g, "").replace(/https?:\/\/\S+/g, "").trim().slice(0, 900);
-    if (!clean) return;
-    // iPhone Safari: lambe utterance beech me ruk jaate hain — chhote chunks me bolo
-    const chunks = clean.match(/[^.!?।]+[.!?।]?/g)?.map((c) => c.trim()).filter(Boolean) || [clean];
-    const voices = synth.getVoices();
-    const v = voices.find((x) => x.lang?.toLowerCase().startsWith(style === "en" ? "en-in" : "hi"))
-      || voices.find((x) => x.lang?.toLowerCase().startsWith(style === "en" ? "en" : "hi"));
+    const rawClean = text.replace(/[*#_`>]/g, "").replace(/https?:\/\/\S+/g, "").trim().slice(0, 900);
+    if (!rawClean) return;
+    const clean = sarathiSpokenText(rawClean, style);
+    // iPhone Safari: lambe utterance beech me ruk jaate hain — chhote chunks me bolo.
+    // Comma par bhi todo taaki har hissa saaf, bina ghute hue sune.
+    const chunks = (clean.match(/[^.!?।,;:]+[.!?।,;:]?/g) || [clean])
+      .map((c) => c.trim()).filter(Boolean)
+      .flatMap((c) => c.length <= 120 ? [c] : (c.match(/.{1,110}(\s|$)/g) || [c]).map((x) => x.trim()).filter(Boolean));
+    const v = pickSarathiVoice(synth.getVoices(), style);
     setSpeaking(true);
     let idx = 0;
     const speakNext = () => {
@@ -127,7 +265,10 @@ export function SarathiOrb() {
       const u = new SpeechSynthesisUtterance(chunks[idx++]);
       u.lang = style === "en" ? "en-IN" : "hi-IN";
       if (v) u.voice = v;
-      u.rate = 1.02; u.volume = 1;
+      // Energetic + crystal clear: halka tez, male-gahra pitch, poori volume.
+      u.rate = style === "en" ? 1.04 : 1.05;
+      u.pitch = 0.92;
+      u.volume = 1;
       u.onend = speakNext;
       u.onerror = speakNext;
       utterRef.current = u; // iOS GC bug: ref rakho warna awaaz beech me band
@@ -164,7 +305,7 @@ export function SarathiOrb() {
   }, []);
 
   const say = useCallback((en: string, hiText: string, style: Style, haryanvi?: string) => {
-    const text = style === "en" ? en : style === "haryanvi" ? (haryanvi || hiText) : hiText;
+    const text = style === "en" ? en : style === "haryanvi" ? (haryanvi || toHaryanvi(hiText)) : hiText;
     setReply(text);
     speak(text, style);
     return text;
@@ -195,7 +336,7 @@ export function SarathiOrb() {
       .replace(/माइक्रोबायोलॉजी/g, "microbiology").replace(/सारथी/g, "sarathi")
       .replace(/हिंदी|हिन्दी/g, "hindi").replace(/अंग्रेज़ी|अंग्रेजी/g, "english")
       .replace(/करो|कर दो/g, "karo").replace(/बंद/g, "band");
-    const style: Style = appLanguage === "hi" ? "hi" : "en";
+    const style: Style = appLanguage === "hi" ? "haryanvi" : "en";
 
     // Help
     if (/(kya kar sakte|help|madad|ke kar sake|commands|kya kya)/.test(t)) {
@@ -210,7 +351,7 @@ export function SarathiOrb() {
       setLanguage("en"); say("Done. Language is now English.", "Ho gaya, language English kar di.", "en"); return;
     }
     if (/(hinglish|hindi|हिंदी|हिन्दी)/.test(t) && /(kar|karo|change|switch|mein|me|set)/.test(t)) {
-      setLanguage("hi"); say("Done. Language is now Hinglish.", "Ho gaya, language Hinglish kar di.", "hi"); return;
+      setLanguage("hi"); say("Done. Language is now Hinglish.", "Ho gaya, language Hinglish kar di.", "haryanvi", "Ho gya bhai, ib main Haryanvi me bolunga."); return;
     }
     // SNF calculation
     if (/(snf|clr)/.test(t)) {
@@ -272,7 +413,7 @@ export function SarathiOrb() {
     try {
       const res = await fetch("/api/chat", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: text, language: style === "en" ? "English" : "Hinglish", userName: "Dost", history: [] }),
+        body: JSON.stringify({ question: text, language: style === "en" ? "English" : "Haryanvi", userName: "Dost", history: [] }),
         signal: AbortSignal.timeout(60000),
       });
       const data = res.ok ? await res.json() : null;
@@ -288,7 +429,7 @@ export function SarathiOrb() {
   const startListening = useCallback(() => {
     const w = window as any;
     const SR = w.SpeechRecognition || w.webkitSpeechRecognition;
-    if (!SR) { setSupported(false); setReply(appLanguage === "hi" ? "Mic allow karo, ya neeche type karo." : "Allow microphone, or type below."); return; }
+    if (!SR) { setSupported(false); setReply(appLanguage === "hi" ? "Bhai mic allow kar de, na to neeche type kar de." : "Allow microphone, or type below."); return; }
     // iPhone Safari: recognition user tap ke andar synchronously start hona chahiye.
     // Pehle async getUserMedia karne se gesture toot jaata tha aur mic react nahi karta tha.
     unlockSpeech();
@@ -319,9 +460,9 @@ export function SarathiOrb() {
     rec.onerror = (e: any) => {
       setListening(false);
       if (e?.error === "not-allowed" || e?.error === "service-not-allowed") {
-        setReply(appLanguage === "hi" ? "Mic allow karo." : "Allow microphone.");
+        setReply(appLanguage === "hi" ? "Bhai mic allow kar de." : "Allow microphone.");
       } else if (e?.error === "no-speech") {
-        setReply(appLanguage === "hi" ? "Phir se bolo." : "Say again.");
+        setReply(appLanguage === "hi" ? "Bhai phir te bol de." : "Say again.");
       }
     };
     rec.onend = () => {
@@ -424,20 +565,17 @@ export function SarathiOrb() {
       </button>
 
       {open && (
-        <div className="app-fullscreen-overlay fixed inset-0 z-[200] flex items-stretch justify-center bg-slate-950/60 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Sarathi assistant">
-          <style>{`@keyframes sarathi-pop{0%{transform:scale(.6);opacity:0}55%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}@keyframes sarathi-orb-pulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.07);opacity:1}}@keyframes sarathi-wave{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}`}</style>
-          <style>{`@keyframes sarathi-edge{0%{box-shadow:inset 0 0 0 3px rgba(99,102,241,.95),inset 0 0 42px 10px rgba(99,102,241,.75),inset 0 0 90px 22px rgba(217,70,239,.45)}33%{box-shadow:inset 0 0 0 3px rgba(34,211,238,.95),inset 0 0 42px 10px rgba(34,211,238,.7),inset 0 0 90px 22px rgba(99,102,241,.45)}66%{box-shadow:inset 0 0 0 3px rgba(245,158,11,.95),inset 0 0 42px 10px rgba(236,72,153,.7),inset 0 0 90px 22px rgba(34,211,238,.4)}100%{box-shadow:inset 0 0 0 3px rgba(99,102,241,.95),inset 0 0 42px 10px rgba(99,102,241,.75),inset 0 0 90px 22px rgba(217,70,239,.45)}}@keyframes sarathi-bottomwave{0%,100%{transform:translateY(18%) scaleY(.7);opacity:.55}50%{transform:translateY(0) scaleY(1.15);opacity:.95}}@media (prefers-reduced-motion:reduce){.sarathi-edgeglow,.sarathi-bottomwave{animation:none!important}}`}</style>
-          <div aria-hidden className="sarathi-edgeglow pointer-events-none fixed inset-0 z-[205] rounded-[28px]" style={{animation:"sarathi-edge 2.6s linear infinite"}} />
-          <div aria-hidden className="sarathi-bottomwave pointer-events-none fixed inset-x-0 bottom-0 z-[204] h-36" style={{background:"radial-gradient(60% 120% at 50% 115%,rgba(217,70,239,.75),rgba(99,102,241,.45) 45%,transparent 72%)",filter:"blur(6px)",animation:"sarathi-bottomwave 1.6s ease-in-out infinite"}} />
-          <div style={waking ? {animation:"sarathi-pop .7s cubic-bezier(.2,1.4,.3,1)"} : undefined} className="app-fullscreen-panel flex h-full w-full max-w-full flex-col overflow-hidden bg-gradient-to-b from-indigo-950 via-violet-950 to-slate-950 px-5 pt-5 text-white shadow-2xl sm:h-auto sm:max-h-[92dvh] sm:max-w-md sm:rounded-3xl">
+        <div className="app-fullscreen-overlay fixed inset-0 z-[200] flex items-stretch justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Sarathi assistant">
+          <style>{`@keyframes sarathi-pop{0%{transform:scale(.6);opacity:0}55%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}@keyframes sarathi-orb-pulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.07);opacity:1}}`}</style>
+          <div style={waking ? {animation:"sarathi-pop .7s cubic-bezier(.2,1.4,.3,1)"} : undefined} className="app-fullscreen-panel flex h-full w-full max-w-full flex-col overflow-hidden bg-[#050510] px-5 pt-5 text-white shadow-2xl sm:h-auto sm:max-h-[92dvh] sm:max-w-md sm:rounded-3xl">
             <div className="flex shrink-0 items-center justify-between gap-2">
               <button type="button" aria-label={mode === "voice" ? "Sarathi chat" : "Voice"} onClick={() => setMode(mode === "voice" ? "chat" : "voice")}
                 className="rounded-full bg-white/10 p-2 hover:bg-white/20">{mode === "voice" ? <MessageCircle className="h-4 w-4" /> : <Mic className="h-4 w-4" />}</button>
               <div className="flex items-center rounded-full bg-white/10 p-1 text-xs font-bold" role="group" aria-label="Language">
                 <button type="button" onClick={() => { setLanguage("en"); unlockSpeech(); }}
-                  className={`rounded-full px-3 py-1.5 transition ${appLanguage === "en" ? "bg-fuchsia-500 text-white" : "text-violet-200"}`}>ENGLISH</button>
+                  className={`rounded-full px-3 py-1.5 transition ${appLanguage === "en" ? "bg-white text-slate-950" : "text-slate-300"}`}>ENGLISH</button>
                 <button type="button" onClick={() => { setLanguage("hi"); unlockSpeech(); }}
-                  className={`rounded-full px-3 py-1.5 transition ${appLanguage === "hi" ? "bg-fuchsia-500 text-white" : "text-violet-200"}`}>HINGLISH</button>
+                  className={`rounded-full px-3 py-1.5 transition ${appLanguage === "hi" ? "bg-white text-slate-950" : "text-slate-300"}`}>HINGLISH</button>
               </div>
               <button type="button" aria-label="Close Sarathi" onClick={() => { stopListening(); window.speechSynthesis?.cancel(); setOpen(false); }}
                 className="rounded-full bg-white/10 p-2 hover:bg-white/20"><X className="h-4 w-4" /></button>
@@ -454,18 +592,17 @@ export function SarathiOrb() {
                 <span aria-hidden className="absolute inset-[68px] rounded-full bg-[#0b0620]/85 shadow-[inset_0_0_22px_rgba(124,58,237,.9)]" />
                 {listening ? <MicOff className="relative h-9 w-9 text-white drop-shadow-[0_0_10px_rgba(255,255,255,.9)]" /> : <Mic className="relative h-9 w-9 text-white drop-shadow-[0_0_10px_rgba(255,255,255,.9)]" />}
               </button>
-              {(listening || waking || speaking) && (<div className="mt-4 flex h-8 items-center gap-1" aria-hidden>{[0,1,2,3,4,5,6,7,8].map(i => (<span key={i} className="w-1.5 rounded-full bg-gradient-to-t from-cyan-300 via-fuchsia-400 to-amber-300" style={{height:"28px",transformOrigin:"center",animation:`sarathi-wave .7s ease-in-out ${i*0.08}s infinite`}} />))}</div>)}
-              <p className="mt-3 min-h-5 text-sm font-semibold text-violet-100">
+              <p className="mt-3 min-h-5 text-sm font-semibold text-slate-100">
                 {thinking ? "…" : ""}
               </p>
-              {transcript && <p className="mt-1 max-w-full truncate text-sm text-violet-200">{transcript}</p>}
+              {transcript && <p className="mt-1 max-w-full truncate text-sm text-slate-300">{transcript}</p>}
               {reply && <p className="mt-1 max-h-32 overflow-y-auto whitespace-pre-wrap text-center text-sm leading-relaxed">{reply}</p>}
             </div>
             <form className="mt-auto flex shrink-0 gap-2 pt-3" style={{ paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))" }} onSubmit={(e) => { e.preventDefault(); unlockSpeech(); if (typed.trim()) { restartAfterSpeakRef.current = false; runCommand(typed); setTyped(""); } }}>
               <input ref={inputRef} value={typed} onChange={(e) => setTyped(e.target.value)}
                 placeholder="" aria-label="Type"
-                className="min-w-0 flex-1 rounded-full bg-white/10 px-4 py-3 text-base text-white placeholder:text-violet-300 focus:outline-none focus:ring-2 focus:ring-fuchsia-400" />
-              <button type="submit" aria-label="Send command" className="rounded-full bg-fuchsia-500 p-3 hover:bg-fuchsia-400"><Send className="h-4 w-4" /></button>
+                className="min-w-0 flex-1 rounded-full bg-white/10 px-4 py-3 text-base text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-white/60" />
+              <button type="submit" aria-label="Send command" className="rounded-full bg-white p-3 text-slate-950 hover:bg-slate-200"><Send className="h-4 w-4" /></button>
             </form>
             </>)}
           </div>
