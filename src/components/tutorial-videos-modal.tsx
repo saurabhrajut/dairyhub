@@ -183,10 +183,10 @@ export const TUTORIAL_VIDEOS: VideoTutorial[] = [
   {
     id: "std2-reconstituted",
     title: "Standardization II - Reconstituted Milk Preparation",
-    duration: "0:00",
+    duration: "5:47",
     category: "std2",
     description: "Calculate SMP powder and water requirement for reconstituting skim milk batches.",
-    youtubeId: "dyuTFg28TO0",
+    youtubeId: "L7i6T28l83E",
     thumbnailBg: "from-sky-500 to-blue-600",
     bullets: [
       "SMP powder & water ratio calculation",
