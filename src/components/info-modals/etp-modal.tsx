@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { EtpFlowDiagram } from "@/components/dairy-diagrams";
+import { EtpAtAGlance, EtpOperationTopic, EtpDesignTopic } from "@/components/info-modals/etp-upgrade-visuals";
 import {
   Dialog,
   DialogContent,
@@ -48,7 +49,7 @@ const LABELS = {
     backToTopics: "Topics par Wapas",
     topics: "Topics",
     modules: "Modules",
-    langPill: "ETP Hindi Content",
+    langPill: "ETP Hinglish Content",
     topicsCount: (n: number) => `${n} topics`,
   },
   en: {
@@ -252,7 +253,7 @@ const DataTable = ({
 // ─────────────────────────────────────────────
 // Topic Content Renderers
 // ─────────────────────────────────────────────
-const topicComponents: Record<string, React.FC<{ content: any; accent?: string }>> = {
+const topicComponents: Record<string, React.FC<{ content: any; accent?: string; lang?: "hi" | "en" }>> = {
   intro: ({ content, accent }) => {
     const intro = content.sections.introduction;
     const chars = intro.subsections.characteristics;
@@ -531,6 +532,10 @@ const topicComponents: Record<string, React.FC<{ content: any; accent?: string }
       </Section>
     );
   },
+
+  operation: ({ lang }) => <EtpOperationTopic lang={lang ?? "hi"} />,
+
+  design: ({ lang }) => <EtpDesignTopic lang={lang ?? "hi"} />,
 };
 
 // ─────────────────────────────────────────────
@@ -539,7 +544,7 @@ const topicComponents: Record<string, React.FC<{ content: any; accent?: string }
 const getTopicGroups = (c: any, lang: "hi" | "en") => {
   return [
     {
-      groupLabel: lang === "hi" ? "बुनियाद और विज्ञान (Foundation & Science)" : "Foundation & Science",
+      groupLabel: lang === "hi" ? "Foundation aur Science" : "Foundation & Science",
       groupIcon: BookOpen,
       topics: [
         { value: "intro", title: c.tabs.intro, subtitle: "Executive summary & basics", icon: BookOpen, accent: "blue", colorClass: "text-blue-600", bgClass: "bg-blue-50 hover:bg-blue-100", borderClass: "border-blue-200 hover:border-blue-400" },
@@ -548,16 +553,18 @@ const getTopicGroups = (c: any, lang: "hi" | "en") => {
       ],
     },
     {
-      groupLabel: lang === "hi" ? "प्रक्रिया और संचालन (Processes & Operations)" : "Processes & Operations",
+      groupLabel: lang === "hi" ? "Process aur Operation" : "Processes & Operations",
       groupIcon: Settings,
       topics: [
         { value: "processes", title: c.tabs.processes, subtitle: "Primary, secondary, tertiary", icon: Settings, accent: "emerald", colorClass: "text-emerald-600", bgClass: "bg-emerald-50 hover:bg-emerald-100", borderClass: "border-emerald-200 hover:border-emerald-400", wide: true },
         { value: "factors", title: c.tabs.factors, subtitle: "Key operational factors", icon: CheckCircle, accent: "teal", colorClass: "text-teal-600", bgClass: "bg-teal-50 hover:bg-teal-100", borderClass: "border-teal-200 hover:border-teal-400" },
         { value: "challenges", title: c.tabs.challenges, subtitle: "Issues & mitigations", icon: AlertTriangle, accent: "red", colorClass: "text-red-600", bgClass: "bg-red-50 hover:bg-red-100", borderClass: "border-red-200 hover:border-red-400" },
+        { value: "operation", title: lang === "hi" ? "Operation aur Troubleshooting" : "Operation & Troubleshooting", subtitle: lang === "hi" ? "Daily check, lab test, problem ke upaay" : "Daily checks, lab tests, problem fixes", icon: Activity, accent: "emerald", badge: "New", badgeVariant: "secondary" as const, colorClass: "text-emerald-600", bgClass: "bg-emerald-50 hover:bg-emerald-100", borderClass: "border-emerald-200 hover:border-emerald-400" },
+        { value: "design", title: lang === "hi" ? "Design Calculations" : "Design Calculations", subtitle: lang === "hi" ? "Worked example ke saath tank size hisaab" : "Tank sizing with a worked example", icon: Scale, accent: "teal", badge: "New", badgeVariant: "secondary" as const, colorClass: "text-teal-600", bgClass: "bg-teal-50 hover:bg-teal-100", borderClass: "border-teal-200 hover:border-teal-400" },
       ],
     },
     {
-      groupLabel: lang === "hi" ? "अनुपालन और परिणाम (Compliance & Outcomes)" : "Compliance & Outcomes",
+      groupLabel: lang === "hi" ? "Compliance aur Results" : "Compliance & Outcomes",
       groupIcon: Award,
       topics: [
         { value: "regulations", title: c.tabs.regulations, subtitle: "Standards & guidelines", icon: Scale, accent: "orange", badge: "New", badgeVariant: "secondary" as const, colorClass: "text-orange-600", bgClass: "bg-orange-50 hover:bg-orange-100", borderClass: "border-orange-200 hover:border-orange-400" },
@@ -714,8 +721,8 @@ export function EtpModal({
           /* ── Topic Detail View ─────────────────── */
           <div className="flex-1 min-h-0 overflow-y-auto overflow-x-auto bg-slate-50 strict-html-wrap">
             <div className="p-2 sm:p-4 md:p-6 max-w-5xl mx-auto w-full pb-10">
-              <ActiveComponent content={content} accent={selectedTopicInfo.accent} />
-{activeTopic === "processes" && <EtpFlowDiagram />}
+              <ActiveComponent content={content} accent={selectedTopicInfo.accent} lang={lang} />
+{activeTopic === "processes" && <><EtpFlowDiagram /><EtpAtAGlance lang={lang} /></>}
             </div>
           </div>
 
@@ -725,6 +732,7 @@ export function EtpModal({
           <div className="flex-1 min-h-0 overflow-hidden bg-slate-50/50">
             <ScrollArea className="h-full w-full" viewportRef={scrollAreaRef}>
               <div className="p-3 sm:p-4 md:p-6 space-y-4 sm:space-y-7 max-w-6xl mx-auto">
+                <EtpAtAGlance lang={lang} />
                 {TOPIC_GROUPS.map((group: any) => (
                   <div key={group.groupLabel}>
 
