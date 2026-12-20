@@ -79,6 +79,15 @@ export function SarathiOrb() {
   const wakeOnRef = useRef(false);
   useEffect(() => { const v = localStorage.getItem("sarathi-wake") === "1"; setWakeOn(v); wakeOnRef.current = v; }, []);
   const [listening, setListening] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+  const openRef = useRef(false);
+  const modeRef = useRef<"voice" | "chat">("voice");
+  const utterRef = useRef<any>(null);
+  const resumeTimerRef = useRef<any>(null);
+  const restartAfterSpeakRef = useRef(false);
+  const startListeningRef = useRef<(() => void) | null>(null);
+  useEffect(() => { openRef.current = open; }, [open]);
+  useEffect(() => { modeRef.current = mode; }, [mode]);
   const [thinking, setThinking] = useState(false);
   const [transcript, setTranscript] = useState("");
   const [reply, setReply] = useState("");
@@ -94,16 +103,64 @@ export function SarathiOrb() {
 
   const speak = useCallback((text: string, style: Style) => {
     if (typeof window === "undefined" || !window.speechSynthesis) return;
-    window.speechSynthesis.cancel();
-    const clean = text.replace(/[*#_`>]/g, "").replace(/https?:\/\/\S+/g, "").slice(0, 700);
-    const u = new SpeechSynthesisUtterance(clean);
-    u.lang = style === "en" ? "en-IN" : "hi-IN";
-    const voices = window.speechSynthesis.getVoices();
+    const synth = window.speechSynthesis;
+    synth.cancel();
+    const clean = text.replace(/[*#_`>]/g, "").replace(/https?:\/\/\S+/g, "").trim().slice(0, 900);
+    if (!clean) return;
+    // iPhone Safari: lambe utterance beech me ruk jaate hain — chhote chunks me bolo
+    const chunks = clean.match(/[^.!?।]+[.!?।]?/g)?.map((c) => c.trim()).filter(Boolean) || [clean];
+    const voices = synth.getVoices();
     const v = voices.find((x) => x.lang?.toLowerCase().startsWith(style === "en" ? "en-in" : "hi"))
       || voices.find((x) => x.lang?.toLowerCase().startsWith(style === "en" ? "en" : "hi"));
-    if (v) u.voice = v;
-    u.rate = 1.02;
-    window.speechSynthesis.speak(u);
+    setSpeaking(true);
+    let idx = 0;
+    const speakNext = () => {
+      if (idx >= chunks.length) {
+        setSpeaking(false);
+        if (resumeTimerRef.current) { clearInterval(resumeTimerRef.current); resumeTimerRef.current = null; }
+        if (restartAfterSpeakRef.current && openRef.current && modeRef.current === "voice") {
+          restartAfterSpeakRef.current = false;
+          setTimeout(() => { if (openRef.current) startListeningRef.current?.(); }, 350);
+        }
+        return;
+      }
+      const u = new SpeechSynthesisUtterance(chunks[idx++]);
+      u.lang = style === "en" ? "en-IN" : "hi-IN";
+      if (v) u.voice = v;
+      u.rate = 1.02; u.volume = 1;
+      u.onend = speakNext;
+      u.onerror = speakNext;
+      utterRef.current = u; // iOS GC bug: ref rakho warna awaaz beech me band
+      synth.speak(u);
+    };
+    speakNext();
+    // iOS paused-state heartbeat
+    if (resumeTimerRef.current) clearInterval(resumeTimerRef.current);
+    resumeTimerRef.current = setInterval(() => {
+      if (!synth.speaking && !synth.pending) { clearInterval(resumeTimerRef.current); resumeTimerRef.current = null; return; }
+      if (synth.paused) synth.resume();
+    }, 1000);
+  }, []);
+
+  // iPhone TTS unlock: user tap ke andar hi silent utterance + resume,
+  // taaki baad me async reply bhi bol sake.
+  const unlockSpeech = useCallback(() => {
+    try {
+      const synth = window.speechSynthesis;
+      if (!synth) return;
+      synth.resume();
+      const u = new SpeechSynthesisUtterance(" ");
+      u.volume = 0;
+      utterRef.current = u;
+      synth.speak(u);
+      synth.getVoices();
+    } catch { /* noop */ }
+  }, []);
+  useEffect(() => {
+    const load = () => window.speechSynthesis?.getVoices();
+    load();
+    window.speechSynthesis?.addEventListener?.("voiceschanged", load);
+    return () => window.speechSynthesis?.removeEventListener?.("voiceschanged", load);
   }, []);
 
   const say = useCallback((en: string, hiText: string, style: Style, haryanvi?: string) => {
@@ -132,7 +189,12 @@ export function SarathiOrb() {
     const text = raw.trim();
     if (!text) return;
     setTranscript(text);
-    const t = text.toLowerCase();
+    const t = text.toLowerCase()
+      .replace(/खोलो|खोल/g, "khol").replace(/दिखाओ|दिखा/g, "dikha")
+      .replace(/नौकरी/g, "naukri").replace(/मिलावट/g, "milawat")
+      .replace(/माइक्रोबायोलॉजी/g, "microbiology").replace(/सारथी/g, "sarathi")
+      .replace(/हिंदी|हिन्दी/g, "hindi").replace(/अंग्रेज़ी|अंग्रेजी/g, "english")
+      .replace(/करो|कर दो/g, "karo").replace(/बंद/g, "band");
     const style: Style = appLanguage === "hi" ? "hi" : "en";
 
     // Help
@@ -223,57 +285,67 @@ export function SarathiOrb() {
     } finally { setThinking(false); }
   }, [dispatch, openSection, router, say, setLanguage, speak, appLanguage]);
 
-  const startListening = useCallback(async () => {
+  const startListening = useCallback(() => {
     const w = window as any;
     const SR = w.SpeechRecognition || w.webkitSpeechRecognition;
-    if (!SR) { setSupported(false); inputRef.current?.focus(); return; }
-    // Mic permission pehle confirm karo (iPhone/Mac/Android sab par) — stream turant band
-    try {
-      if (navigator.mediaDevices?.getUserMedia) {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        stream.getTracks().forEach((tr) => tr.stop());
-      }
-    } catch {
-      setReply(appLanguage === "hi" ? "Mic allow karo." : "Allow microphone.");
-      inputRef.current?.focus();
-      return;
-    }
-    try { recRef.current?.stop(); } catch { /* noop */ }
-    window.speechSynthesis?.cancel();
+    if (!SR) { setSupported(false); setReply(appLanguage === "hi" ? "Mic allow karo, ya neeche type karo." : "Allow microphone, or type below."); return; }
+    // iPhone Safari: recognition user tap ke andar synchronously start hona chahiye.
+    // Pehle async getUserMedia karne se gesture toot jaata tha aur mic react nahi karta tha.
+    unlockSpeech();
+    try { recRef.current?.abort?.(); } catch { /* noop */ }
+    try { window.speechSynthesis?.cancel(); } catch { /* noop */ }
+    setSpeaking(false);
     const rec = new SR();
     rec.lang = appLanguage === "hi" ? "hi-IN" : "en-IN";
     rec.interimResults = true;
     rec.continuous = false; // iOS Safari ke liye zaroori
     rec.maxAlternatives = 1;
     let gotFinal = false;
+    let lastText = "";
+    rec.onstart = () => setListening(true);
+    rec.onaudiostart = () => setListening(true);
+    rec.onspeechstart = () => setListening(true);
     rec.onresult = (e: any) => {
       let finalText = ""; let interim = "";
       for (const r of e.results) { if (r.isFinal) finalText += r[0].transcript; else interim += r[0].transcript; }
-      setTranscript(finalText || interim);
-      if (finalText && !gotFinal) { gotFinal = true; setListening(false); runCommand(finalText); }
+      lastText = (finalText || interim).trim();
+      setTranscript(lastText); // bolte hi screen par react kare
+      if (finalText && !gotFinal) {
+        gotFinal = true; setListening(false);
+        restartAfterSpeakRef.current = true;
+        runCommand(finalText);
+      }
     };
     rec.onerror = (e: any) => {
       setListening(false);
       if (e?.error === "not-allowed" || e?.error === "service-not-allowed") {
         setReply(appLanguage === "hi" ? "Mic allow karo." : "Allow microphone.");
-        inputRef.current?.focus();
       } else if (e?.error === "no-speech") {
-        setReply("");
+        setReply(appLanguage === "hi" ? "Phir se bolo." : "Say again.");
       }
     };
-    rec.onend = () => setListening(false);
+    rec.onend = () => {
+      setListening(false);
+      // iOS kabhi final flag nahi deta — interim text ko hi command maan lo
+      if (!gotFinal && lastText) {
+        gotFinal = true;
+        restartAfterSpeakRef.current = true;
+        runCommand(lastText);
+      }
+    };
     recRef.current = rec;
     setTranscript(""); setReply("");
     setListening(true);
     try { rec.start(); } catch { setListening(false); }
-  }, [runCommand, appLanguage]);
+  }, [runCommand, appLanguage, unlockSpeech]);
+  useEffect(() => { startListeningRef.current = startListening; }, [startListening]);
 
   const stopListening = () => { try { recRef.current?.stop(); } catch { /* noop */ } setListening(false); };
 
   const wakeUp = useCallback(() => {
     setWaking(true); setMode("voice"); setOpen(true);
     try { wakeRef.current?.stop(); } catch { /* noop */ }
-    setTimeout(() => { setWaking(false); startListening(); }, 900);
+    startListening(); setTimeout(() => setWaking(false), 700);
   }, [startListening]);
 
   // Wake word: sirf user enable kare tab, panel band ho tab sunta hai. Browser me background always-on possible nahi — page open rehna chahiye.
@@ -332,7 +404,7 @@ export function SarathiOrb() {
   const orbUp=()=>{ const d=dragRef.current; dragRef.current=null; if(!d) return;
     if(!d.moved){ const now=Date.now();
       if(now-lastTapRef.current<360){ lastTapRef.current=0; velRef.current={x:0,y:0}; posRef.current=null; setPos(null); try{localStorage.removeItem("sarathi-orb-pos");}catch{} return; }
-      lastTapRef.current=now; setTimeout(()=>{ if(lastTapRef.current===now){ setWaking(true); setMode("voice"); setOpen(true); setTimeout(()=>{ setWaking(false); startListening(); },650);} },370); return; }
+      lastTapRef.current=now; setWaking(true); setMode("voice"); setOpen(true); openRef.current=true; startListening(); setTimeout(()=>setWaking(false),700); return; }
     const h=d.hist; if(h.length>1){ const a=h[0],b=h[h.length-1],dt=Math.max(16,b.t-a.t); velRef.current={x:(b.x-a.x)/dt*16.7,y:(b.y-a.y)/dt*16.7}; } else velRef.current={x:0,y:0};
     settle(); };
 
@@ -357,33 +429,39 @@ export function SarathiOrb() {
           <style>{`@keyframes sarathi-edge{0%{box-shadow:inset 0 0 0 3px rgba(99,102,241,.95),inset 0 0 42px 10px rgba(99,102,241,.75),inset 0 0 90px 22px rgba(217,70,239,.45)}33%{box-shadow:inset 0 0 0 3px rgba(34,211,238,.95),inset 0 0 42px 10px rgba(34,211,238,.7),inset 0 0 90px 22px rgba(99,102,241,.45)}66%{box-shadow:inset 0 0 0 3px rgba(245,158,11,.95),inset 0 0 42px 10px rgba(236,72,153,.7),inset 0 0 90px 22px rgba(34,211,238,.4)}100%{box-shadow:inset 0 0 0 3px rgba(99,102,241,.95),inset 0 0 42px 10px rgba(99,102,241,.75),inset 0 0 90px 22px rgba(217,70,239,.45)}}@keyframes sarathi-bottomwave{0%,100%{transform:translateY(18%) scaleY(.7);opacity:.55}50%{transform:translateY(0) scaleY(1.15);opacity:.95}}@media (prefers-reduced-motion:reduce){.sarathi-edgeglow,.sarathi-bottomwave{animation:none!important}}`}</style>
           <div aria-hidden className="sarathi-edgeglow pointer-events-none fixed inset-0 z-[205] rounded-[28px]" style={{animation:"sarathi-edge 2.6s linear infinite"}} />
           <div aria-hidden className="sarathi-bottomwave pointer-events-none fixed inset-x-0 bottom-0 z-[204] h-36" style={{background:"radial-gradient(60% 120% at 50% 115%,rgba(217,70,239,.75),rgba(99,102,241,.45) 45%,transparent 72%)",filter:"blur(6px)",animation:"sarathi-bottomwave 1.6s ease-in-out infinite"}} />
-          <div style={waking ? {animation:"sarathi-pop .7s cubic-bezier(.2,1.4,.3,1)"} : undefined} className="app-fullscreen-panel flex w-full max-w-full flex-col sm:max-w-md overflow-y-auto bg-gradient-to-b from-indigo-950 via-violet-950 to-slate-950 p-5 text-white shadow-2xl sm:rounded-3xl">
-            <div className="flex items-center justify-between">
+          <div style={waking ? {animation:"sarathi-pop .7s cubic-bezier(.2,1.4,.3,1)"} : undefined} className="app-fullscreen-panel flex h-full w-full max-w-full flex-col overflow-hidden bg-gradient-to-b from-indigo-950 via-violet-950 to-slate-950 px-5 pt-5 text-white shadow-2xl sm:h-auto sm:max-h-[92dvh] sm:max-w-md sm:rounded-3xl">
+            <div className="flex shrink-0 items-center justify-between gap-2">
               <button type="button" aria-label={mode === "voice" ? "Sarathi chat" : "Voice"} onClick={() => setMode(mode === "voice" ? "chat" : "voice")}
                 className="rounded-full bg-white/10 p-2 hover:bg-white/20">{mode === "voice" ? <MessageCircle className="h-4 w-4" /> : <Mic className="h-4 w-4" />}</button>
+              <div className="flex items-center rounded-full bg-white/10 p-1 text-xs font-bold" role="group" aria-label="Language">
+                <button type="button" onClick={() => { setLanguage("en"); unlockSpeech(); }}
+                  className={`rounded-full px-3 py-1.5 transition ${appLanguage === "en" ? "bg-fuchsia-500 text-white" : "text-violet-200"}`}>ENGLISH</button>
+                <button type="button" onClick={() => { setLanguage("hi"); unlockSpeech(); }}
+                  className={`rounded-full px-3 py-1.5 transition ${appLanguage === "hi" ? "bg-fuchsia-500 text-white" : "text-violet-200"}`}>HINGLISH</button>
+              </div>
               <button type="button" aria-label="Close Sarathi" onClick={() => { stopListening(); window.speechSynthesis?.cancel(); setOpen(false); }}
                 className="rounded-full bg-white/10 p-2 hover:bg-white/20"><X className="h-4 w-4" /></button>
             </div>
             {mode === "chat" ? (<div className="mt-3 min-h-0 flex-1 overflow-hidden rounded-2xl bg-slate-50 text-slate-900"><SarathiChatWidget /></div>) : (<>
-            <div className="flex flex-col items-center pb-2 pt-2">
+            <div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto pb-2 pt-2">
               <button type="button" onClick={listening ? stopListening : startListening}
                 aria-label={listening ? "Stop listening" : "Start listening"}
                 className="relative flex h-44 w-44 items-center justify-center rounded-full transition active:scale-95">
-                <span aria-hidden className={`absolute inset-0 rounded-full border border-white/50 shadow-[0_0_45px_12px_rgba(139,92,246,.55),inset_0_0_35px_rgba(255,255,255,.25)] ${listening||thinking||waking ? "animate-[sarathi-orb-pulse_1.4s_ease-in-out_infinite]" : "animate-[sarathi-orb-pulse_3.2s_ease-in-out_infinite]"}`} />
+                <span aria-hidden className={`absolute inset-0 rounded-full border border-white/50 shadow-[0_0_45px_12px_rgba(139,92,246,.55),inset_0_0_35px_rgba(255,255,255,.25)] ${listening||thinking||waking||speaking ? "animate-[sarathi-orb-pulse_1.4s_ease-in-out_infinite]" : "animate-[sarathi-orb-pulse_3.2s_ease-in-out_infinite]"}`} />
                 <span aria-hidden className="absolute inset-[10px] animate-[spin_11s_linear_infinite] rounded-full opacity-80" style={{background:"conic-gradient(from 20deg,transparent 0deg,rgba(255,255,255,.85) 45deg,transparent 95deg,rgba(96,165,250,.55) 170deg,transparent 235deg,rgba(217,70,239,.5) 305deg,transparent 360deg)",filter:"blur(1px)"}} />
                 <span aria-hidden className="absolute inset-[34px] animate-[spin_7s_linear_infinite_reverse] rounded-[46%_54%_58%_42%/52%_44%_56%_48%] opacity-90" style={{background:"conic-gradient(from 0deg,#2563eb,#7c3aed,#e879f9,#22d3ee,#2563eb)",filter:"blur(7px)"}} />
                 <span aria-hidden className="absolute inset-[52px] animate-[spin_5s_linear_infinite] rounded-[58%_42%_45%_55%/45%_58%_42%_55%] border-2 border-cyan-200/80 shadow-[0_0_25px_6px_rgba(34,211,238,.65)]" />
                 <span aria-hidden className="absolute inset-[68px] rounded-full bg-[#0b0620]/85 shadow-[inset_0_0_22px_rgba(124,58,237,.9)]" />
                 {listening ? <MicOff className="relative h-9 w-9 text-white drop-shadow-[0_0_10px_rgba(255,255,255,.9)]" /> : <Mic className="relative h-9 w-9 text-white drop-shadow-[0_0_10px_rgba(255,255,255,.9)]" />}
               </button>
-              {(listening || waking) && (<div className="mt-4 flex h-8 items-center gap-1" aria-hidden>{[0,1,2,3,4,5,6,7,8].map(i => (<span key={i} className="w-1.5 rounded-full bg-gradient-to-t from-cyan-300 via-fuchsia-400 to-amber-300" style={{height:"28px",transformOrigin:"center",animation:`sarathi-wave .7s ease-in-out ${i*0.08}s infinite`}} />))}</div>)}
+              {(listening || waking || speaking) && (<div className="mt-4 flex h-8 items-center gap-1" aria-hidden>{[0,1,2,3,4,5,6,7,8].map(i => (<span key={i} className="w-1.5 rounded-full bg-gradient-to-t from-cyan-300 via-fuchsia-400 to-amber-300" style={{height:"28px",transformOrigin:"center",animation:`sarathi-wave .7s ease-in-out ${i*0.08}s infinite`}} />))}</div>)}
               <p className="mt-3 min-h-5 text-sm font-semibold text-violet-100">
                 {thinking ? "…" : ""}
               </p>
               {transcript && <p className="mt-1 max-w-full truncate text-sm text-violet-200">{transcript}</p>}
               {reply && <p className="mt-1 max-h-32 overflow-y-auto whitespace-pre-wrap text-center text-sm leading-relaxed">{reply}</p>}
             </div>
-            <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (typed.trim()) { runCommand(typed); setTyped(""); } }}>
+            <form className="mt-auto flex shrink-0 gap-2 pt-3" style={{ paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))" }} onSubmit={(e) => { e.preventDefault(); unlockSpeech(); if (typed.trim()) { restartAfterSpeakRef.current = false; runCommand(typed); setTyped(""); } }}>
               <input ref={inputRef} value={typed} onChange={(e) => setTyped(e.target.value)}
                 placeholder="" aria-label="Type"
                 className="min-w-0 flex-1 rounded-full bg-white/10 px-4 py-3 text-base text-white placeholder:text-violet-300 focus:outline-none focus:ring-2 focus:ring-fuchsia-400" />
