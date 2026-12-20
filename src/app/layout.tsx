@@ -1,3 +1,4 @@
+// rollout: Solution Preparation upgrade visuals bilingual guide cards overflow fix
 // rollout: ETP section upgrade visuals operation design calculations both languages
 // rollout: attach std2-recombined video 3FxDJxbbh2Y
 // rollout: attach std2-reconstituted video L7i6T28l83E
