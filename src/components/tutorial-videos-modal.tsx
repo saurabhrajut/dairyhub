@@ -197,10 +197,10 @@ export const TUTORIAL_VIDEOS: VideoTutorial[] = [
   {
     id: "std2-recombined",
     title: "Standardization II - Recombined Milk Calculation",
-    duration: "0:00",
+    duration: "5:48",
     category: "std2",
     description: "Recombine Butter Oil / White Butter, SMP, and Water to prepare market milk.",
-    youtubeId: "dyuTFg28TO0",
+    youtubeId: "3FxDJxbbh2Y",
     thumbnailBg: "from-cyan-600 to-teal-700",
     bullets: [
       "Anhydrous Milk Fat (AMF) / Butter + SMP + Water ratio",
