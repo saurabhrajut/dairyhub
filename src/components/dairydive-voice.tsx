@@ -126,6 +126,58 @@ function sarathiSpokenText(text: string, style: Style) {
   return t.trim();
 }
 
+
+// Haryanvi style: Hinglish select hone par Sarathi Haryanvi boli me jawab deta
+// hai — "bhai", "ar", "se", "konya", "ke", "manne", "tanne" wala desi andaaz,
+// technical shabd aur number bilkul waise hi rehte hain.
+function toHaryanvi(text: string): string {
+  let t = text;
+  const swaps: Array<[RegExp, string]> = [
+    [/\bNamaste\b/g, "Ram Ram"],
+    [/\bdost\b/gi, "bhai"],
+    [/\bDost\b/g, "Bhai"],
+    [/\baur\b/gi, "ar"],
+    [/\bhai\b/gi, "se"],
+    [/\bhain\b/gi, "se"],
+    [/\bhoon\b/gi, "su"],
+    [/\bnahi\b/gi, "konya"],
+    [/\bkya\b/gi, "ke"],
+    [/\bkaise\b/gi, "kis tarah"],
+    [/\bkyun\b/gi, "kyu"],
+    [/\bmujhe\b/gi, "manne"],
+    [/\btumhe\b/gi, "tanne"],
+    [/\btumhara\b/gi, "tera"],
+    [/\btumhari\b/gi, "teri"],
+    [/\btum\b/gi, "tu"],
+    [/\baapka\b/gi, "tera"],
+    [/\baapki\b/gi, "teri"],
+    [/\baap\b/gi, "tu"],
+    [/\bkar raha\b/gi, "kar rya"],
+    [/\bkar rahi\b/gi, "kar ryi"],
+    [/\bkhol raha\b/gi, "khol rya"],
+    [/\bho gaya\b/gi, "ho gya"],
+    [/\bho gayi\b/gi, "ho gyi"],
+    [/\bkar diya\b/gi, "kar diya se"],
+    [/\bkhol diya\b/gi, "khol diya se"],
+    [/\bkar do\b/gi, "kar de"],
+    [/\bbolo\b/gi, "bol"],
+    [/\bbatao\b/gi, "bata"],
+    [/\bbata do\b/gi, "bata de"],
+    [/\bchahiye\b/gi, "chahiye se"],
+    [/\bmein\b/gi, "me"],
+    [/\bwala\b/gi, "aala"],
+    [/\bwali\b/gi, "aali"],
+    [/\bchalte hain\b/gi, "chale se"],
+    [/\bkar sakta\b/gi, "kar saku"],
+    [/\bde sakta\b/gi, "de saku"],
+    [/\bdeta hoon\b/gi, "deta su"],
+    [/\bkarta hoon\b/gi, "karta su"],
+    [/\blagbhag\b/gi, "lagbhag"],
+  ];
+  for (const [re, rep] of swaps) t = t.replace(re, rep);
+  return t;
+}
+
 export function SarathiOrb() {
   const router = useRouter();
   const pathname = usePathname();
@@ -253,7 +305,7 @@ export function SarathiOrb() {
   }, []);
 
   const say = useCallback((en: string, hiText: string, style: Style, haryanvi?: string) => {
-    const text = style === "en" ? en : style === "haryanvi" ? (haryanvi || hiText) : hiText;
+    const text = style === "en" ? en : style === "haryanvi" ? (haryanvi || toHaryanvi(hiText)) : hiText;
     setReply(text);
     speak(text, style);
     return text;
@@ -284,7 +336,7 @@ export function SarathiOrb() {
       .replace(/माइक्रोबायोलॉजी/g, "microbiology").replace(/सारथी/g, "sarathi")
       .replace(/हिंदी|हिन्दी/g, "hindi").replace(/अंग्रेज़ी|अंग्रेजी/g, "english")
       .replace(/करो|कर दो/g, "karo").replace(/बंद/g, "band");
-    const style: Style = appLanguage === "hi" ? "hi" : "en";
+    const style: Style = appLanguage === "hi" ? "haryanvi" : "en";
 
     // Help
     if (/(kya kar sakte|help|madad|ke kar sake|commands|kya kya)/.test(t)) {
@@ -299,7 +351,7 @@ export function SarathiOrb() {
       setLanguage("en"); say("Done. Language is now English.", "Ho gaya, language English kar di.", "en"); return;
     }
     if (/(hinglish|hindi|हिंदी|हिन्दी)/.test(t) && /(kar|karo|change|switch|mein|me|set)/.test(t)) {
-      setLanguage("hi"); say("Done. Language is now Hinglish.", "Ho gaya, language Hinglish kar di.", "hi"); return;
+      setLanguage("hi"); say("Done. Language is now Hinglish.", "Ho gaya, language Hinglish kar di.", "haryanvi", "Ho gya bhai, ib main Haryanvi me bolunga."); return;
     }
     // SNF calculation
     if (/(snf|clr)/.test(t)) {
@@ -361,7 +413,7 @@ export function SarathiOrb() {
     try {
       const res = await fetch("/api/chat", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: text, language: style === "en" ? "English" : "Hinglish", userName: "Dost", history: [] }),
+        body: JSON.stringify({ question: text, language: style === "en" ? "English" : "Haryanvi", userName: "Dost", history: [] }),
         signal: AbortSignal.timeout(60000),
       });
       const data = res.ok ? await res.json() : null;
@@ -377,7 +429,7 @@ export function SarathiOrb() {
   const startListening = useCallback(() => {
     const w = window as any;
     const SR = w.SpeechRecognition || w.webkitSpeechRecognition;
-    if (!SR) { setSupported(false); setReply(appLanguage === "hi" ? "Mic allow karo, ya neeche type karo." : "Allow microphone, or type below."); return; }
+    if (!SR) { setSupported(false); setReply(appLanguage === "hi" ? "Bhai mic allow kar de, na to neeche type kar de." : "Allow microphone, or type below."); return; }
     // iPhone Safari: recognition user tap ke andar synchronously start hona chahiye.
     // Pehle async getUserMedia karne se gesture toot jaata tha aur mic react nahi karta tha.
     unlockSpeech();
@@ -408,9 +460,9 @@ export function SarathiOrb() {
     rec.onerror = (e: any) => {
       setListening(false);
       if (e?.error === "not-allowed" || e?.error === "service-not-allowed") {
-        setReply(appLanguage === "hi" ? "Mic allow karo." : "Allow microphone.");
+        setReply(appLanguage === "hi" ? "Bhai mic allow kar de." : "Allow microphone.");
       } else if (e?.error === "no-speech") {
-        setReply(appLanguage === "hi" ? "Phir se bolo." : "Say again.");
+        setReply(appLanguage === "hi" ? "Bhai phir te bol de." : "Say again.");
       }
     };
     rec.onend = () => {
