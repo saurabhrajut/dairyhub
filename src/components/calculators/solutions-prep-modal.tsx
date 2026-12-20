@@ -51,6 +51,7 @@ import {
   Video
 } from "lucide-react";
 import { triggerVideoTutorial } from "@/components/tutorial-videos-modal";
+import { useLanguage } from "@/context/language-context";
 import {
   AcidIcon,
   BaseIcon,
@@ -77,15 +78,15 @@ const indicatorsInfo: Record<string, { name: string; usage: string; endpoint: st
     )
   );
   const calculatorsInfo = {
-    'acid-solution': { title: "Acids", icon: AcidIcon, component: AcidSolutionCalc, color: "from-red-500 to-orange-500" },
-    'base-solution': { title: "Bases", icon: BaseIcon, component: BaseSolutionCalc, color: "from-blue-500 to-cyan-500" },
-    'indicator-solution': { title: "Indicators", icon: IndicatorIcon, component: IndicatorCalc, color: "from-purple-500 to-pink-500" },
-    'reagent-calculator': { title: "Reagents", icon: ReagentIcon, component: ReagentCalculator, color: "from-green-500 to-emerald-500" },
-    'percentage-solution': { title: "Percentage Solution", icon: PercentageSolutionIcon, component: PercentageSolutionCalc, color: "from-yellow-500 to-amber-500" },
-    'stock-solution': { title: "Dilution", icon: DilutionIcon, component: DilutionCalc, color: "from-indigo-500 to-violet-500" },
-    'standardization': { title: "Standardization", icon: StandardizationIcon, component: StandardizationCalc, color: "from-teal-500 to-cyan-500" },
-    'strength-calculator': { title: "Strength", icon: StrengthIcon, component: StrengthCalc, color: "from-rose-500 to-pink-500" },
-    'spirit-solution': { title: "Spirit Solution", icon: SpiritSolutionIcon, component: SpiritSolutionCalc, color: "from-fuchsia-500 to-purple-500" },
+    'acid-solution': { title: "Acids", icon: AcidIcon, component: AcidSolutionCalc, color: "from-red-500 to-orange-500", guideEn: "Concentrated acid is diluted to the exact normality/molarity. Stock strength comes from purity and density, then C1V1 = C2V2 gives the volume to pipette. Example: 0.1 N H2SO4, 1000 mL needs about 2.72 mL of 98% acid (density 1.84).", guideHi: "Concentrated acid ko exact normality/molarity tak dilute kiya jaata hai. Stock strength purity aur density se aati hai, phir C1V1 = C2V2 se pipette karne wala volume milta hai. Example: 0.1 N H2SO4, 1000 mL ke liye lagbhag 2.72 mL 98% acid (density 1.84) chahiye." },
+    'base-solution': { title: "Bases", icon: BaseIcon, component: BaseSolutionCalc, color: "from-blue-500 to-cyan-500", guideEn: "Solid base is weighed from equivalent weight: Weight (g) = Normality x Eq. Wt x Volume (L). Example: 0.1 N NaOH, 1000 mL = 0.1 x 40 x 1 = 4.00 g. NaOH absorbs moisture and CO2, so standardize before use.", guideHi: "Solid base equivalent weight se tola jaata hai: Weight (g) = Normality x Eq. Wt x Volume (L). Example: 0.1 N NaOH, 1000 mL = 0.1 x 40 x 1 = 4.00 g. NaOH hawa se moisture aur CO2 pakadta hai, isliye use se pehle standardize karo." },
+    'indicator-solution': { title: "Indicators", icon: IndicatorIcon, component: IndicatorCalc, color: "from-purple-500 to-pink-500", guideEn: "Indicator is prepared at the exact % strength so 2-3 drops give a sharp endpoint colour change without affecting the titration. Too much indicator masks the endpoint; too little gives a faded colour.", guideHi: "Indicator exact % strength par banta hai taaki 2-3 drops se sharp endpoint colour change mile aur titration par asar na pade. Zyada indicator endpoint chhupa deta hai; kam indicator se rang halka pad jaata hai." },
+    'reagent-calculator': { title: "Reagents", icon: ReagentIcon, component: ReagentCalculator, color: "from-green-500 to-emerald-500", guideEn: "Ready recipes for dairy/food lab reagents, scaled to any volume. The ratio of ingredients never changes - only the batch size scales. Example: double volume means exactly double of every ingredient.", guideHi: "Dairy/food lab reagents ki ready recipes, kisi bhi volume ke liye scale hoti hain. Ingredients ka ratio kabhi nahi badalta - sirf batch size badalta hai. Example: double volume matlab har ingredient exactly double." },
+    'percentage-solution': { title: "Percentage Solution", icon: PercentageSolutionIcon, component: PercentageSolutionCalc, color: "from-yellow-500 to-amber-500", guideEn: "% w/v = grams of solute in 100 mL solution. % v/v = mL of liquid in 100 mL solution. Example: 5% w/v NaCl, 500 mL = 25 g NaCl made up to 500 mL - not dissolved in 500 mL water.", guideHi: "% w/v = 100 mL solution me solute ke grams. % v/v = 100 mL solution me liquid ke mL. Example: 5% w/v NaCl, 500 mL = 25 g NaCl ko 500 mL tak make up karo - 500 mL paani me gholo mat." },
+    'stock-solution': { title: "Dilution", icon: DilutionIcon, component: DilutionCalc, color: "from-indigo-500 to-violet-500", guideEn: "Dilution keeps moles constant: C1V1 = C2V2. Example: 100 mL of 0.1 N from 1 N stock needs V1 = 0.1 x 100 / 1 = 10 mL stock + water up to 100 mL. Dilution factor = C1 / C2 = 10x.", guideHi: "Dilution me moles constant rehte hain: C1V1 = C2V2. Example: 1 N stock se 100 mL 0.1 N banana hai to V1 = 0.1 x 100 / 1 = 10 mL stock + paani 100 mL tak. Dilution factor = C1 / C2 = 10x." },
+    'standardization': { title: "Standardization", icon: StandardizationIcon, component: StandardizationCalc, color: "from-teal-500 to-cyan-500", guideEn: "Actual strength is found by titrating against a primary standard. Normality = (Wt of primary standard x 1000) / (Eq. Wt x Titre mL). Correction factor = Actual / Nominal - multiply every result by this factor.", guideHi: "Asli strength primary standard ke against titration karke milti hai. Normality = (Primary standard ka wt x 1000) / (Eq. Wt x Titre mL). Correction factor = Actual / Nominal - har result ko is factor se multiply karo." },
+    'strength-calculator': { title: "Strength", icon: StrengthIcon, component: StrengthCalc, color: "from-rose-500 to-pink-500", guideEn: "Strength (g/L) = Normality x Equivalent Weight. Example: 0.1 N NaOH = 0.1 x 40 = 4 g/L. Molarity = Normality / n-factor, so for H2SO4 (n=2), 0.1 N = 0.05 M.", guideHi: "Strength (g/L) = Normality x Equivalent Weight. Example: 0.1 N NaOH = 0.1 x 40 = 4 g/L. Molarity = Normality / n-factor, isliye H2SO4 (n=2) ke liye 0.1 N = 0.05 M." },
+    'spirit-solution': { title: "Spirit Solution", icon: SpiritSolutionIcon, component: SpiritSolutionCalc, color: "from-fuchsia-500 to-purple-500", guideEn: "Alcohol % v/v is adjusted by Pearson-square type blending of strong spirit and water. Volume contracts on mixing alcohol and water, so always make up to the final mark after mixing and cooling.", guideHi: "Alcohol % v/v strong spirit aur paani ko Pearson-square type blending se adjust hota hai. Alcohol aur paani milane par volume sikudta hai, isliye mix karke thanda hone ke baad hi final mark tak make up karo." },
   };
 
 export function SolutionsPrepModal({ isOpen, setIsOpen }: { isOpen: boolean; setIsOpen: (open: boolean) => void; }) {
@@ -104,11 +105,11 @@ export function SolutionsPrepModal({ isOpen, setIsOpen }: { isOpen: boolean; set
             setIsOpen(true);
         }
     }}>
-      <DialogContent className="w-full h-[100dvh] max-w-full max-h-[100dvh] rounded-none sm:w-[95%] sm:h-[92dvh] sm:max-w-5xl sm:max-h-[92dvh] sm:rounded-2xl flex flex-col p-0 sm:p-6 bg-gradient-to-br from-slate-50 to-slate-100 overflow-hidden">
+      <DialogContent className="w-full min-w-0 h-[100dvh] max-w-full max-h-[100dvh] rounded-none sm:w-[95%] sm:h-[92dvh] sm:max-w-5xl sm:max-h-[92dvh] sm:rounded-2xl flex flex-col p-0 sm:p-6 bg-gradient-to-br from-slate-50 to-slate-100 overflow-hidden">
         {activeCalculator && ActiveCalculatorComponent ? (
             <>
-              <DialogHeader className="flex-row items-center justify-between space-x-4 pr-6 shrink-0 p-4 sm:p-0">
-                  <div className="flex items-center gap-3">
+              <DialogHeader className="flex-row items-center justify-between gap-3 pr-10 shrink-0 p-4 sm:p-0 min-w-0">
+                  <div className="flex items-center gap-3 min-w-0">
                       <Button variant="ghost" size="icon" onClick={handleBack} className="shrink-0 hover:bg-primary/10">
                           <ArrowLeft className="h-5 w-5" />
                       </Button>
@@ -120,7 +121,7 @@ export function SolutionsPrepModal({ isOpen, setIsOpen }: { isOpen: boolean; set
                               })()}
                           </div>
                           <div>
-                              <DialogTitle className="text-2xl font-bold font-headline">{calculatorsInfo[activeCalculator].title} Calculator</DialogTitle>
+                              <DialogTitle className="text-xl sm:text-2xl font-bold font-headline break-words">{calculatorsInfo[activeCalculator].title} Calculator</DialogTitle>
                               <DialogDescription>Advanced calculation with step-by-step verification</DialogDescription>
                           </div>
                       </div>
@@ -134,8 +135,9 @@ export function SolutionsPrepModal({ isOpen, setIsOpen }: { isOpen: boolean; set
                     <Video className="w-3.5 h-3.5 text-amber-600" /> Watch Video 📺
                   </Button>
               </DialogHeader>
-              <ScrollArea className="h-full mt-6 pr-4">
-                  <div className="p-4 sm:p-0">
+              <ScrollArea className="flex-1 min-h-0 w-full mt-4 sm:mt-6">
+                  <div className="p-4 sm:p-1 w-full max-w-full min-w-0 overflow-x-hidden">
+                      <CalculatorGuide en={(calculatorsInfo[activeCalculator] as any).guideEn} hi={(calculatorsInfo[activeCalculator] as any).guideHi} />
                       <ActiveCalculatorComponent />
                   </div>
               </ScrollArea>
@@ -163,29 +165,163 @@ export function SolutionsPrepModal({ isOpen, setIsOpen }: { isOpen: boolean; set
                       </Button>
                   </div>
               </DialogHeader>
-              <ScrollArea className="flex-1 mt-6 pr-4">
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 p-4">
+              <ScrollArea className="flex-1 min-h-0 w-full mt-4 sm:mt-6">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4 p-4 w-full max-w-full min-w-0">
                       {Object.entries(calculatorsInfo).map(([key, { title, icon: Icon, color }]) => (
                           <button
                               key={key}
                               onClick={() => setActiveCalculator(key as CalculatorType)}
-                              className="group relative flex flex-col items-center justify-center p-6 bg-card hover:shadow-xl rounded-2xl border-2 border-transparent hover:border-primary/20 text-center aspect-square transition-all duration-300 overflow-hidden"
+                              className="group relative flex flex-col items-center justify-center p-4 sm:p-6 min-w-0 bg-card hover:shadow-xl rounded-2xl border-2 border-transparent hover:border-primary/20 text-center aspect-square transition-all duration-300 overflow-hidden"
                           >
                               <div className={`absolute inset-0 bg-gradient-to-br ${color} opacity-0 group-hover:opacity-10 transition-opacity duration-300`} />
                               <div className={`relative p-3 rounded-xl bg-gradient-to-br ${color} mb-3 group-hover:scale-110 transition-transform duration-300`}>
                                   <Icon className="w-8 h-8 text-white" />
                               </div>
-                              <span className="relative font-semibold font-headline text-card-foreground text-sm group-hover:text-primary transition-colors">
+                              <span className="relative font-semibold font-headline text-card-foreground text-sm group-hover:text-primary transition-colors break-words max-w-full">
                                   {title}
                               </span>
                           </button>
                       ))}
                   </div>
+                  <SolutionHomeGuide />
               </ScrollArea>
             </>
         )}
       </DialogContent>
     </Dialog>
+  );
+}
+
+
+// ---- Bilingual guide + visuals (English / Hinglish, same numbers) ----
+const bi = (lang: string, en: string, hi: string) => (lang === "hi" ? hi : en);
+
+function VolumetricFlaskDiagram({ lang }: { lang: string }) {
+  const L = {
+    stopper: bi(lang, "Stopper", "Stopper (dhakkan)"),
+    mark: bi(lang, "Graduation mark — meniscus bottom on this line", "Graduation mark — meniscus ka neeche wala hissa is line par"),
+    neck: bi(lang, "Narrow neck = accurate volume", "Patli gardan = accurate volume"),
+    bulb: bi(lang, "Bulb — dissolve fully before making up", "Bulb — make up se pehle poora gholo"),
+    eye: bi(lang, "Read at eye level", "Aankh ke level par padho"),
+  };
+  return (
+    <svg viewBox="0 0 340 300" className="w-full max-w-[340px] h-auto mx-auto" role="img" aria-label="Volumetric flask diagram">
+      <rect x="150" y="18" width="40" height="26" rx="4" fill="#94a3b8" />
+      <rect x="158" y="44" width="24" height="86" fill="#e0f2fe" stroke="#0369a1" strokeWidth="2.5" />
+      <path d="M158 130 L96 238 Q90 262 118 262 L222 262 Q250 262 244 238 L182 130 Z" fill="#e0f2fe" stroke="#0369a1" strokeWidth="2.5" />
+      <path d="M158 150 L112 238 Q108 252 124 252 L216 252 Q232 252 228 238 L182 150 Z" fill="#38bdf8" opacity="0.55" />
+      <line x1="150" y1="96" x2="190" y2="96" stroke="#dc2626" strokeWidth="3" />
+      <ellipse cx="170" cy="100" rx="11" ry="4" fill="none" stroke="#dc2626" strokeWidth="2" />
+      <text x="196" y="34" fontSize="11" fill="#334155">{L.stopper}</text>
+      <text x="196" y="92" fontSize="11" fontWeight="700" fill="#dc2626">{bi(lang, "Mark", "Mark")}</text>
+      <text x="196" y="120" fontSize="11" fill="#334155">{L.neck}</text>
+      <text x="8" y="286" fontSize="11" fill="#334155">{L.bulb}</text>
+      <text x="196" y="286" fontSize="11" fill="#334155">{L.eye}</text>
+      <text x="8" y="92" fontSize="11" fontWeight="700" fill="#dc2626">{bi(lang, "Meniscus", "Meniscus")}</text>
+    </svg>
+  );
+}
+
+function SolutionHomeGuide() {
+  const { language } = useLanguage();
+  const lang = language === "hi" ? "hi" : "en";
+  const steps = [
+    [bi(lang, "1. Weigh / Pipette", "1. Tolo / Pipette karo"), bi(lang, "Analytical balance for solids, pipette for concentrated liquids.", "Solid ke liye analytical balance, concentrated liquid ke liye pipette.")],
+    [bi(lang, "2. Dissolve", "2. Gholo"), bi(lang, "Dissolve in about 70% of final volume. Acid always into water.", "Final volume ke lagbhag 70% paani me gholo. Acid hamesha paani me daalo.")],
+    [bi(lang, "3. Transfer", "3. Transfer karo"), bi(lang, "Transfer to volumetric flask, rinse beaker 2-3 times into flask.", "Volumetric flask me transfer karo, beaker 2-3 baar dho kar flask me daalo.")],
+    [bi(lang, "4. Make up to mark", "4. Mark tak make up"), bi(lang, "Cool to room temperature, then bottom of meniscus exactly on mark.", "Room temperature tak thanda karo, phir meniscus ka neeche wala hissa exact mark par.")],
+    [bi(lang, "5. Mix + Label", "5. Mix + Label"), bi(lang, "Stopper, invert 10-15 times. Label: name, strength, date, prepared by.", "Stopper laga kar 10-15 baar ulta-seedha karo. Label: naam, strength, date, banane wala.")],
+  ];
+  const formulas = [
+    ["Normality (N)", bi(lang, "Weight (g) = N x Eq. Wt x Volume (L). 0.1 N NaOH 1 L = 4.00 g", "Weight (g) = N x Eq. Wt x Volume (L). 0.1 N NaOH 1 L = 4.00 g")],
+    ["Molarity (M)", bi(lang, "Weight (g) = M x Mol. Wt x Volume (L). 0.1 M NaOH 1 L = 4.00 g", "Weight (g) = M x Mol. Wt x Volume (L). 0.1 M NaOH 1 L = 4.00 g")],
+    ["C1V1 = C2V2", bi(lang, "Dilution: 1 N to 100 mL 0.1 N = 10 mL stock, water to 100 mL", "Dilution: 1 N se 100 mL 0.1 N = 10 mL stock, paani 100 mL tak")],
+    ["% w/v", bi(lang, "5% w/v, 500 mL = 25 g solute made up to 500 mL", "5% w/v, 500 mL = 25 g solute, 500 mL tak make up")],
+  ];
+  const indicators = [
+    ["Phenolphthalein", "#f8fafc", "#ec4899", bi(lang, "Colourless to Pink", "Rangheen se Gulabi")],
+    ["Methyl Orange", "#facc15", "#ef4444", bi(lang, "Yellow to Red/Orange", "Peela se Laal/Narangi")],
+    ["Bromothymol Blue", "#facc15", "#2563eb", bi(lang, "Yellow to Blue (pH 7)", "Peela se Neela (pH 7)")],
+    ["Kjeldahl Mixed", "#22c55e", "#a855f7", bi(lang, "Green to Violet/Pink", "Hara se Baingani/Gulabi")],
+  ];
+  return (
+    <div className="px-4 pb-6 space-y-4 w-full max-w-full min-w-0">
+      <Card className="border-2 border-emerald-200 bg-white/80 min-w-0 overflow-hidden">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-lg break-words">{bi(lang, "How every solution is prepared", "Har solution aise banta hai")}</CardTitle>
+          <CardDescription>{bi(lang, "Same 5 steps for acids, bases, reagents and indicators. Numbers and formulas are identical in English and Hinglish.", "Acid, base, reagent aur indicator - sab ke wahi 5 steps. Numbers aur formulas English aur Hinglish dono me ek jaise hain.")}</CardDescription>
+        </CardHeader>
+        <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4 min-w-0">
+          <div className="min-w-0">
+            <VolumetricFlaskDiagram lang={lang} />
+            <p className="text-xs text-center text-muted-foreground break-words">{bi(lang, "Graduation mark — bottom of meniscus exactly on this line, read at eye level.", "Graduation mark — meniscus ka neeche wala hissa exact is line par, aankh ke level par padho.")}</p>
+          </div>
+          <ol className="space-y-2 min-w-0">
+            {steps.map(([t, d]) => (
+              <li key={t} className="bg-emerald-50 border border-emerald-200 rounded-lg p-3 min-w-0">
+                <p className="font-semibold text-sm break-words">{t}</p>
+                <p className="text-sm text-muted-foreground break-words">{d}</p>
+              </li>
+            ))}
+          </ol>
+        </CardContent>
+      </Card>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0">
+        {formulas.map(([t, d]) => (
+          <Card key={t} className="border-2 border-indigo-200 bg-indigo-50/70 min-w-0 overflow-hidden">
+            <CardContent className="pt-4 min-w-0">
+              <p className="font-bold text-indigo-800 break-words">{t}</p>
+              <p className="text-sm break-words mt-1">{d}</p>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <Card className="border-2 border-purple-200 bg-white/80 min-w-0 overflow-hidden">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-lg break-words">{bi(lang, "Indicator endpoint colours — before vs after", "Indicator endpoint rang — pehle vs baad me")}</CardTitle>
+        </CardHeader>
+        <CardContent className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 min-w-0">
+          {indicators.map(([name, before, after, label]) => (
+            <div key={name} className="flex items-center gap-3 bg-purple-50 border border-purple-200 rounded-lg p-3 min-w-0">
+              <div className="flex items-end gap-1 shrink-0" aria-hidden="true">
+                <div className="w-5 h-12 rounded-b-full border-2 border-slate-400" style={{ background: `linear-gradient(to top, ${before} 70%, transparent 70%)` }} />
+                <span className="text-slate-500 font-bold">→</span>
+                <div className="w-5 h-12 rounded-b-full border-2 border-slate-400" style={{ background: `linear-gradient(to top, ${after} 70%, transparent 70%)` }} />
+              </div>
+              <div className="min-w-0">
+                <p className="font-semibold text-sm break-words">{name}</p>
+                <p className="text-xs text-muted-foreground break-words">{label}</p>
+              </div>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+
+      <Alert className="border-2 border-red-300 bg-red-50 min-w-0">
+        <AlertTriangle className="h-5 w-5 text-red-600" />
+        <AlertTitle className="break-words">{bi(lang, "Safety — never break these", "Safety — ye kabhi mat todo")}</AlertTitle>
+        <AlertDescription className="break-words">
+          {bi(lang, "Always add acid to water, never water to acid. Wear gloves, goggles and lab coat. NaOH and acid solutions heat up on mixing — cool before final volume. Label every bottle with name, strength, date and expiry; store away from direct sunlight.",
+                  "Acid hamesha paani me daalo, paani acid me kabhi nahi. Gloves, goggles aur lab coat pehno. NaOH aur acid milane par garam hote hain — final volume se pehle thanda karo. Har bottle par naam, strength, date aur expiry ka label lagao; seedhi dhoop se door rakho.")}
+        </AlertDescription>
+      </Alert>
+    </div>
+  );
+}
+
+function CalculatorGuide({ en, hi }: { en: string; hi: string }) {
+  const { language } = useLanguage();
+  const lang = language === "hi" ? "hi" : "en";
+  return (
+    <Card className="border-2 border-teal-200 bg-teal-50/80 mb-4 min-w-0 overflow-hidden">
+      <CardContent className="pt-4 min-w-0">
+        <p className="font-bold text-teal-800 text-sm break-words">{bi(lang, "Principle + worked example", "Principle + worked example (hisab ke saath)")}</p>
+        <p className="text-sm mt-1 break-words">{bi(lang, en, hi)}</p>
+        <p className="text-xs text-muted-foreground mt-2 break-words">{bi(lang, "Common error: dissolving in the full final volume instead of making up to the mark after dissolving.", "Common galti: poore final volume me gholna, jabki gholne ke baad mark tak make up karna hota hai.")}</p>
+      </CardContent>
+    </Card>
   );
 }
 
@@ -213,12 +349,12 @@ const VerificationStep = memo(({
     const Icon = config.icon;
     
     return (
-        <div className={`flex gap-4 p-4 rounded-xl border-2 ${config.border} ${config.bg} transition-all duration-300`}>
+        <div className={`flex gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl border-2 min-w-0 max-w-full ${config.border} ${config.bg} transition-all duration-300`}>
             <div className={`flex-shrink-0 w-10 h-10 rounded-full ${config.bg} border-2 ${config.border} flex items-center justify-center ${config.color} font-bold`}>
                 {status === 'complete' ? <Icon className="w-6 h-6" /> : stepNumber}
             </div>
-            <div className="flex-1 space-y-2">
-                <h4 className={`font-bold text-lg ${config.color}`}>{title}</h4>
+            <div className="flex-1 min-w-0 space-y-2">
+                <h4 className={`font-bold text-base sm:text-lg break-words ${config.color}`}>{title}</h4>
                 {description && <p className="text-sm text-muted-foreground">{description}</p>}
                 {children}
             </div>
@@ -251,14 +387,14 @@ const CalculationBreakdown = memo(({ steps }: { steps: { label: string; value: s
                     <CardContent className="space-y-3 pt-0">
                         {steps.map((step, idx) => (
                             <div key={idx} className="bg-white p-3 rounded-lg border border-purple-200">
-                                <div className="flex justify-between items-start mb-1">
-                                    <span className="text-sm font-medium text-gray-700">{step.label}:</span>
-                                    <Badge variant="outline" className="font-mono text-base bg-purple-100 text-purple-800 border-purple-300">
+                                <div className="flex flex-wrap justify-between items-start gap-2 mb-1 min-w-0">
+                                    <span className="text-sm font-medium text-gray-700 min-w-0 break-words">{step.label}:</span>
+                                    <Badge variant="outline" className="font-mono text-sm sm:text-base bg-purple-100 text-purple-800 border-purple-300 max-w-full whitespace-normal break-all text-right">
                                         {step.value} {step.unit || ''}
                                     </Badge>
                                 </div>
                                 {step.formula && (
-                                    <div className="mt-2 p-2 bg-gray-50 rounded text-xs font-mono text-gray-600 overflow-x-auto">
+                                    <div className="mt-2 p-2 bg-gray-50 rounded text-xs font-mono text-gray-600 break-all whitespace-pre-wrap">
                                         {step.formula}
                                     </div>
                                 )}
@@ -311,9 +447,9 @@ const MobileVerification = memo(({
                                 </h4>
                                 <div className="space-y-2">
                                     {inputValues.map((input, idx) => (
-                                        <div key={idx} className="flex justify-between items-center bg-white p-2 rounded border border-amber-200">
+                                        <div key={idx} className="flex flex-wrap justify-between items-center gap-2 bg-white p-2 rounded border border-amber-200 min-w-0">
                                             <span className="text-sm text-gray-700">{input.label}</span>
-                                            <span className="font-semibold text-amber-800">{input.value}</span>
+                                            <span className="font-semibold text-amber-800 min-w-0 break-all text-right">{input.value}</span>
                                         </div>
                                     ))}
                                 </div>
@@ -328,9 +464,9 @@ const MobileVerification = memo(({
                                 <div className="space-y-2">
                                     {calculations.map((calc, idx) => (
                                         <div key={idx} className="bg-white p-2 rounded border border-green-200">
-                                            <div className="flex justify-between items-center">
-                                                <span className="text-sm text-gray-700">{calc.label}</span>
-                                                <Badge className="bg-green-100 text-green-800 border-green-300">
+                                            <div className="flex flex-wrap justify-between items-center gap-2 min-w-0">
+                                                <span className="text-sm text-gray-700 min-w-0 break-words">{calc.label}</span>
+                                                <Badge className="bg-green-100 text-green-800 border-green-300 max-w-full whitespace-normal break-all text-right">
                                                     {calc.value} {calc.unit || ''}
                                                 </Badge>
                                             </div>
@@ -378,13 +514,13 @@ const MobileVerification = memo(({
 MobileVerification.displayName = "MobileVerification";
 
 const CalculatorCard = ({ title, children, description }: { title: string; children: React.ReactNode; description?: string }) => (
-    <div className="bg-gradient-to-br from-white to-gray-50 p-6 rounded-2xl shadow-lg border-2 border-primary/10 mt-4">
+    <div className="bg-gradient-to-br from-white to-gray-50 p-4 sm:p-6 rounded-2xl shadow-lg border-2 border-primary/10 mt-4 min-w-0 max-w-full overflow-hidden">
         <div className="flex items-center gap-3 mb-4">
             <div className="p-2 rounded-lg bg-gradient-to-br from-blue-500 to-purple-500">
                 <Calculator className="h-6 w-6 text-white" />
             </div>
             <div>
-                <h3 className="text-2xl font-bold text-primary font-headline">{title}</h3>
+                <h3 className="text-xl sm:text-2xl font-bold text-primary font-headline break-words">{title}</h3>
                 {description && <p className="text-sm text-muted-foreground mt-1">{description}</p>}
             </div>
         </div>
@@ -577,7 +713,7 @@ function SolutionCalculator({ chemType, title, idPrefix }: { chemType: 'acids' |
                 >
                     <div className="space-y-3">
                         <Select name={`${idPrefix}-select`} value={chemicalKey} onValueChange={setChemicalKey} required>
-                            <SelectTrigger className="border-2">
+                            <SelectTrigger className="border-2 w-full min-w-0">
                                 <SelectValue placeholder="Select a chemical" />
                             </SelectTrigger>
                             <SelectContent>
@@ -608,22 +744,22 @@ function SolutionCalculator({ chemType, title, idPrefix }: { chemType: 'acids' |
                                 <CollapsibleContent className="mt-2">
                                     <Card className="border-2 border-blue-200 bg-blue-50">
                                         <CardContent className="pt-4 space-y-2">
-                                            <div className="grid grid-cols-2 gap-3 text-sm">
-                                                <div className="flex justify-between">
+                                            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 text-sm min-w-0">
+                                                <div className="flex flex-wrap justify-between items-center gap-2 min-w-0">
                                                     <span className="text-gray-600">Type:</span>
                                                     <Badge variant="outline">{chemical.type === 'solid' ? 'Solid 🧂' : 'Liquid 💧'}</Badge>
                                                 </div>
-                                                <div className="flex justify-between">
+                                                <div className="flex flex-wrap justify-between items-center gap-2 min-w-0">
                                                     <span className="text-gray-600">MW:</span>
                                                     <Badge className="bg-blue-100 text-blue-800">{chemical.molarMass} g/mol</Badge>
                                                 </div>
                                                 {chemical.nFactor > 0 && (
                                                     <>
-                                                        <div className="flex justify-between">
+                                                        <div className="flex flex-wrap justify-between items-center gap-2 min-w-0">
                                                             <span className="text-gray-600">n-factor:</span>
                                                             <Badge className="bg-green-100 text-green-800">{chemical.nFactor}</Badge>
                                                         </div>
-                                                        <div className="flex justify-between">
+                                                        <div className="flex flex-wrap justify-between items-center gap-2 min-w-0">
                                                             <span className="text-gray-600">Eq. Wt:</span>
                                                             <Badge className="bg-purple-100 text-purple-800">
                                                                 {(chemical.molarMass / chemical.nFactor).toFixed(2)} g/eq
@@ -633,11 +769,11 @@ function SolutionCalculator({ chemType, title, idPrefix }: { chemType: 'acids' |
                                                 )}
                                                 {chemical.type === 'liquid' && (
                                                     <>
-                                                        <div className="flex justify-between">
+                                                        <div className="flex flex-wrap justify-between items-center gap-2 min-w-0">
                                                             <span className="text-gray-600">Purity:</span>
                                                             <Badge className="bg-yellow-100 text-yellow-800">{chemical.purity}%</Badge>
                                                         </div>
-                                                        <div className="flex justify-between">
+                                                        <div className="flex flex-wrap justify-between items-center gap-2 min-w-0">
                                                             <span className="text-gray-600">Density:</span>
                                                             <Badge className="bg-cyan-100 text-cyan-800">{chemical.density} g/mL</Badge>
                                                         </div>
@@ -670,7 +806,7 @@ function SolutionCalculator({ chemType, title, idPrefix }: { chemType: 'acids' |
                                 step="any" 
                                 value={strength} 
                                 onChange={(e) => setStrength(e.target.value)} 
-                                className="mt-2 border-2 text-lg"
+                                className="mt-2 border-2 text-base sm:text-lg w-full min-w-0"
                                 required 
                             />
                         </div>
@@ -685,7 +821,7 @@ function SolutionCalculator({ chemType, title, idPrefix }: { chemType: 'acids' |
                                 step="any" 
                                 value={volume} 
                                 onChange={(e) => setVolume(e.target.value)} 
-                                className="mt-2 border-2 text-lg"
+                                className="mt-2 border-2 text-base sm:text-lg w-full min-w-0"
                                 required 
                             />
                         </div>
@@ -694,7 +830,7 @@ function SolutionCalculator({ chemType, title, idPrefix }: { chemType: 'acids' |
                 
                 <Button 
                     type="submit" 
-                    className="w-full h-12 text-lg font-bold bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 shadow-lg"
+                    className="w-full min-h-12 h-auto py-3 whitespace-normal text-base sm:text-lg font-bold bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 shadow-lg"
                 >
                     <Calculator className="mr-2 h-5 w-5" />
                     Calculate Solution
@@ -727,7 +863,7 @@ function SolutionCalculator({ chemType, title, idPrefix }: { chemType: 'acids' |
                             </AlertTitle>
                             <AlertDescription>
                                 <div 
-                                    className="prose prose-sm max-w-none mt-2" 
+                                    className="prose prose-sm max-w-none mt-2 break-words [overflow-wrap:anywhere]" 
                                     dangerouslySetInnerHTML={{__html: result}} 
                                 />
                             </AlertDescription>
@@ -951,7 +1087,7 @@ function IndicatorCalc() {
                 >
                     <div className="space-y-3">
                         <Select name="indicator-select" value={indicatorKey} onValueChange={setIndicatorKey} required>
-                            <SelectTrigger className="border-2">
+                            <SelectTrigger className="border-2 w-full min-w-0">
                                 <SelectValue placeholder="Select an indicator" />
                             </SelectTrigger>
                             <SelectContent>
@@ -982,19 +1118,19 @@ function IndicatorCalc() {
                                 <CollapsibleContent className="mt-2">
                                     <Card className="border-2 border-purple-200 bg-gradient-to-br from-purple-50 to-pink-50">
                                         <CardContent className="pt-4 space-y-3">
-                                            <div className="grid grid-cols-2 gap-3 text-sm">
+                                            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 text-sm min-w-0">
                                                 <div className="col-span-2">
                                                     <Badge className="bg-purple-600 text-white">Indicator Details</Badge>
                                                 </div>
                                                 
-                                                <div className="flex justify-between">
+                                                <div className="flex flex-wrap justify-between items-center gap-2 min-w-0">
                                                     <span className="text-gray-600">Type:</span>
                                                     <Badge variant="outline" className="bg-blue-50">
                                                         {indicator.type.toUpperCase().replace('_', ' ')}
                                                     </Badge>
                                                 </div>
                                                 
-                                                <div className="flex justify-between">
+                                                <div className="flex flex-wrap justify-between items-center gap-2 min-w-0">
                                                     <span className="text-gray-600">Base Volume:</span>
                                                     <Badge className="bg-green-100 text-green-800">
                                                         {indicator.baseVolume} mL
@@ -1002,7 +1138,7 @@ function IndicatorCalc() {
                                                 </div>
                                                 
                                                 {indicator.weight && (
-                                                    <div className="flex justify-between">
+                                                    <div className="flex flex-wrap justify-between items-center gap-2 min-w-0">
                                                         <span className="text-gray-600">Base Weight:</span>
                                                         <Badge className="bg-amber-100 text-amber-800">
                                                             {indicator.weight} g
@@ -1011,7 +1147,7 @@ function IndicatorCalc() {
                                                 )}
                                                 
                                                 {indicator.volume && (
-                                                    <div className="flex justify-between">
+                                                    <div className="flex flex-wrap justify-between items-center gap-2 min-w-0">
                                                         <span className="text-gray-600">Stock Vol:</span>
                                                         <Badge className="bg-cyan-100 text-cyan-800">
                                                             {indicator.volume} mL
@@ -1071,7 +1207,7 @@ function IndicatorCalc() {
                             step="any" 
                             value={volume} 
                             onChange={e => setVolume(e.target.value)} 
-                            className="mt-2 border-2 text-lg"
+                            className="mt-2 border-2 text-base sm:text-lg w-full min-w-0"
                             required 
                         />
                         <p className="text-xs text-muted-foreground mt-2">
@@ -1082,7 +1218,7 @@ function IndicatorCalc() {
                 
                 <Button 
                     type="submit" 
-                    className="w-full h-12 text-lg font-bold bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 shadow-lg"
+                    className="w-full min-h-12 h-auto py-3 whitespace-normal text-base sm:text-lg font-bold bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 shadow-lg"
                 >
                     <Beaker className="mr-2 h-5 w-5" />
                     Get Preparation Instructions
@@ -1152,7 +1288,7 @@ function IndicatorCalc() {
                             </AlertTitle>
                             <AlertDescription>
                                 <div 
-                                    className="prose prose-sm max-w-none mt-2" 
+                                    className="prose prose-sm max-w-none mt-2 break-words [overflow-wrap:anywhere]" 
                                     dangerouslySetInnerHTML={{__html: result}} 
                                 />
                             </AlertDescription>
@@ -1479,7 +1615,7 @@ function ReagentCalculator() {
                 >
                     <div className="space-y-3">
                         <Select value={selectedReagent} onValueChange={setSelectedReagent}>
-                            <SelectTrigger className="border-2">
+                            <SelectTrigger className="border-2 w-full min-w-0">
                                 <SelectValue placeholder="-- Please select a reagent --" />
                             </SelectTrigger>
                             <SelectContent>
@@ -1523,19 +1659,19 @@ function ReagentCalculator() {
                                 <CollapsibleContent className="mt-2">
                                     <Card className="border-2 border-green-200 bg-gradient-to-br from-green-50 to-emerald-50">
                                         <CardContent className="pt-4 space-y-3">
-                                            <div className="grid grid-cols-2 gap-3 text-sm">
+                                            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 text-sm min-w-0">
                                                 <div className="col-span-2">
                                                     <Badge className="bg-green-600 text-white">Reagent Details</Badge>
                                                 </div>
                                                 
-                                                <div className="flex justify-between">
+                                                <div className="flex flex-wrap justify-between items-center gap-2 min-w-0">
                                                     <span className="text-gray-600">Test Name:</span>
                                                     <Badge variant="outline" className="bg-blue-50">
                                                         {recipe.testName}
                                                     </Badge>
                                                 </div>
                                                 
-                                                <div className="flex justify-between">
+                                                <div className="flex flex-wrap justify-between items-center gap-2 min-w-0">
                                                     <span className="text-gray-600">Type:</span>
                                                     <Badge className="bg-purple-100 text-purple-800">
                                                         {recipe.type.toUpperCase().replace('_', ' ')}
@@ -1574,7 +1710,7 @@ function ReagentCalculator() {
                             value={volume} 
                             onChange={e => setVolume(e.target.value)} 
                             placeholder="e.g., 100" 
-                            className="mt-2 border-2 text-lg"
+                            className="mt-2 border-2 text-base sm:text-lg w-full min-w-0"
                         />
                         <p className="text-xs text-muted-foreground mt-2">
                             💡 Common volumes: 50 mL, 100 mL, 250 mL, 500 mL, 1000 mL
@@ -1585,7 +1721,7 @@ function ReagentCalculator() {
                 {/* Calculate Button */}
                 <Button 
                     onClick={handleCalculate} 
-                    className="w-full h-12 text-lg font-bold bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 shadow-lg"
+                    className="w-full min-h-12 h-auto py-3 whitespace-normal text-base sm:text-lg font-bold bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 shadow-lg"
                 >
                     <FlaskConical className="mr-2 h-5 w-5" />
                     Calculate Reagent Amounts
@@ -1623,7 +1759,7 @@ function ReagentCalculator() {
                             </AlertTitle>
                             <AlertDescription>
                                 <div 
-                                    className="prose prose-sm max-w-none mt-2" 
+                                    className="prose prose-sm max-w-none mt-2 break-words [overflow-wrap:anywhere]" 
                                     dangerouslySetInnerHTML={{ __html: result }} 
                                 />
                             </AlertDescription>
@@ -1969,7 +2105,7 @@ function StandardizationCalc() {
                     status="complete"
                 >
                     <Select value={standardizationMethod} onValueChange={(v) => setStandardizationMethod(v as 'primary' | 'secondary')}>
-                        <SelectTrigger className="border-2">
+                        <SelectTrigger className="border-2 w-full min-w-0">
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -2001,7 +2137,7 @@ function StandardizationCalc() {
                                 <div>
                                     <Label>Solution to Standardize (Titrant)</Label>
                                     <Select value={primaryTitrantKey} onValueChange={setPrimaryTitrantKey}>
-                                        <SelectTrigger className="border-2"><SelectValue placeholder="Select Titrant" /></SelectTrigger>
+                                        <SelectTrigger className="border-2 w-full min-w-0"><SelectValue placeholder="Select Titrant" /></SelectTrigger>
                                         <SelectContent>
                                             {/* ↓↓↓ FIX 2: SelectGroup remove karo ↓↓↓ */}
                                             <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground bg-muted/50">Acids</div>
@@ -2024,7 +2160,7 @@ function StandardizationCalc() {
                                 <div>
                                     <Label>Primary Standard Used</Label>
                                     <Select value={primaryStdKey} onValueChange={setPrimaryStdKey}>
-                                        <SelectTrigger className="border-2"><SelectValue placeholder="Select Primary Standard" /></SelectTrigger>
+                                        <SelectTrigger className="border-2 w-full min-w-0"><SelectValue placeholder="Select Primary Standard" /></SelectTrigger>
                                         <SelectContent>
                                             {Object.entries(chemicals.primaryStandards).map(([key, value]) => (
                                                 <SelectItem key={key} value={key}>
@@ -2066,7 +2202,7 @@ function StandardizationCalc() {
                                 <div className="md:col-span-2">
                                     <Label>Indicator</Label>
                                     <Select value={indicatorKey} onValueChange={setIndicatorKey}>
-                                        <SelectTrigger className="border-2"><SelectValue placeholder="Select Indicator" /></SelectTrigger>
+                                        <SelectTrigger className="border-2 w-full min-w-0"><SelectValue placeholder="Select Indicator" /></SelectTrigger>
                                         <SelectContent>
                                             {/* ↓↓↓ FIX 3: Safe check for array ↓↓↓ */}
                                             {availableIndicators && availableIndicators.length > 0 ? (
@@ -2099,7 +2235,7 @@ function StandardizationCalc() {
                                 <div>
                                     <Label>Solution to Standardize (Analyte)</Label>
                                     <Select value={secondaryAnalyteKey} onValueChange={setSecondaryAnalyteKey}>
-                                        <SelectTrigger className="border-2"><SelectValue placeholder="Select Analyte" /></SelectTrigger>
+                                        <SelectTrigger className="border-2 w-full min-w-0"><SelectValue placeholder="Select Analyte" /></SelectTrigger>
                                         <SelectContent>
                                             {/* ↓↓↓ FIX 2: SelectGroup remove karo ↓↓↓ */}
                                             <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground bg-muted/50">Acids</div>
@@ -2117,7 +2253,7 @@ function StandardizationCalc() {
                                 <div>
                                     <Label>Standard Solution Used (Titrant)</Label>
                                     <Select value={secondaryTitrantKey} onValueChange={setSecondaryTitrantKey} disabled={!secondaryAnalyteKey || availableTitrants.length === 0}>
-                                        <SelectTrigger className="border-2"><SelectValue placeholder="Select Titrant" /></SelectTrigger>
+                                        <SelectTrigger className="border-2 w-full min-w-0"><SelectValue placeholder="Select Titrant" /></SelectTrigger>
                                         <SelectContent>
                                             {/* ↓↓↓ FIX 3: Safe check for array ↓↓↓ */}
                                             {availableTitrants && availableTitrants.length > 0 ? (
@@ -2155,7 +2291,7 @@ function StandardizationCalc() {
                                 <div>
                                     <Label>Indicator</Label>
                                     <Select value={indicatorKey} onValueChange={setIndicatorKey}>
-                                        <SelectTrigger className="border-2"><SelectValue placeholder="Select Indicator" /></SelectTrigger>
+                                        <SelectTrigger className="border-2 w-full min-w-0"><SelectValue placeholder="Select Indicator" /></SelectTrigger>
                                         <SelectContent>
                                             {availableIndicators && availableIndicators.length > 0 ? (
                                                 availableIndicators.map(key => (
@@ -2179,7 +2315,7 @@ function StandardizationCalc() {
                 
                 <Button 
                     onClick={handleCalculateNormality} 
-                    className="w-full h-12 text-lg font-bold bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 shadow-lg"
+                    className="w-full min-h-12 h-auto py-3 whitespace-normal text-base sm:text-lg font-bold bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 shadow-lg"
                 >
                     <Calculator className="mr-2 h-5 w-5" />
                     Calculate Exact Normality
@@ -2209,7 +2345,7 @@ function StandardizationCalc() {
                             <CheckCircle2 className="h-5 w-5 text-teal-600" />
                             <AlertTitle className="text-lg font-bold text-teal-800">Calculated Normality</AlertTitle>
                             <AlertDescription>
-                                <div className="text-4xl font-bold text-teal-700 mt-2">
+                                <div className="text-3xl sm:text-4xl font-bold text-teal-700 mt-2 break-all">
                                     {calculatedNormality.toFixed(6)} N
                                 </div>
                                 <p className="text-sm text-gray-600 mt-2">
@@ -2393,7 +2529,7 @@ function StrengthCalc() {
                 >
                     <div className="space-y-3">
                         <Select value={chemicalKey} onValueChange={setChemicalKey}>
-                            <SelectTrigger className="border-2">
+                            <SelectTrigger className="border-2 w-full min-w-0">
                                 <SelectValue placeholder="Select a chemical" />
                             </SelectTrigger>
                             <SelectContent>
@@ -2429,12 +2565,12 @@ function StrengthCalc() {
                                 <CollapsibleContent className="mt-2">
                                     <Card className="border-2 border-rose-200 bg-gradient-to-br from-rose-50 to-pink-50">
                                         <CardContent className="pt-4">
-                                            <div className="grid grid-cols-2 gap-3 text-sm">
-                                                <div className="flex justify-between">
+                                            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 text-sm min-w-0">
+                                                <div className="flex flex-wrap justify-between items-center gap-2 min-w-0">
                                                     <span className="text-gray-600">MW:</span>
                                                     <Badge className="bg-blue-100 text-blue-800">{chemical.molarMass} g/mol</Badge>
                                                 </div>
-                                                <div className="flex justify-between">
+                                                <div className="flex flex-wrap justify-between items-center gap-2 min-w-0">
                                                     <span className="text-gray-600">n-factor:</span>
                                                     <Badge className="bg-green-100 text-green-800">{chemical.nFactor}</Badge>
                                                 </div>
@@ -2467,7 +2603,7 @@ function StrengthCalc() {
                             step="any" 
                             value={normality} 
                             onChange={e => setNormality(e.target.value)} 
-                            className="mt-2 border-2 text-lg"
+                            className="mt-2 border-2 text-base sm:text-lg w-full min-w-0"
                             required 
                         />
                         <p className="text-xs text-muted-foreground mt-2">
@@ -2478,7 +2614,7 @@ function StrengthCalc() {
                 
                 <Button 
                     type="submit" 
-                    className="w-full h-12 text-lg font-bold bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 shadow-lg"
+                    className="w-full min-h-12 h-auto py-3 whitespace-normal text-base sm:text-lg font-bold bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 shadow-lg"
                 >
                     <Calculator className="mr-2 h-5 w-5" />
                     Calculate Strength
@@ -2511,7 +2647,7 @@ function StrengthCalc() {
                             </AlertTitle>
                             <AlertDescription>
                                 <div 
-                                    className="prose prose-sm max-w-none mt-2" 
+                                    className="prose prose-sm max-w-none mt-2 break-words [overflow-wrap:anywhere]" 
                                     dangerouslySetInnerHTML={{__html: result}} 
                                 />
                             </AlertDescription>
@@ -2637,7 +2773,7 @@ function SpiritSolutionCalc() {
                 >
                     <div className="space-y-3">
                         <Select value={spiritKey} onValueChange={setSpiritKey}>
-                            <SelectTrigger className="border-2">
+                            <SelectTrigger className="border-2 w-full min-w-0">
                                 <SelectValue placeholder="Select a spirit" />
                             </SelectTrigger>
                             <SelectContent>
@@ -2682,7 +2818,7 @@ function SpiritSolutionCalc() {
                                 step="any" 
                                 value={reqStrength} 
                                 onChange={e => setReqStrength(e.target.value)} 
-                                className="mt-2 border-2 text-lg"
+                                className="mt-2 border-2 text-base sm:text-lg w-full min-w-0"
                                 required 
                             />
                         </div>
@@ -2694,7 +2830,7 @@ function SpiritSolutionCalc() {
                                 step="any" 
                                 value={reqVolume} 
                                 onChange={e => setReqVolume(e.target.value)} 
-                                className="mt-2 border-2 text-lg"
+                                className="mt-2 border-2 text-base sm:text-lg w-full min-w-0"
                                 required 
                             />
                         </div>
@@ -2703,7 +2839,7 @@ function SpiritSolutionCalc() {
                 
                 <Button 
                     type="submit" 
-                    className="w-full h-12 text-lg font-bold bg-gradient-to-r from-fuchsia-600 to-purple-600 hover:from-fuchsia-700 hover:to-purple-700 shadow-lg"
+                    className="w-full min-h-12 h-auto py-3 whitespace-normal text-base sm:text-lg font-bold bg-gradient-to-r from-fuchsia-600 to-purple-600 hover:from-fuchsia-700 hover:to-purple-700 shadow-lg"
                 >
                     <Calculator className="mr-2 h-5 w-5" />
                     Calculate Spirit Dilution
@@ -2736,7 +2872,7 @@ function SpiritSolutionCalc() {
                             </AlertTitle>
                             <AlertDescription>
                                 <div 
-                                    className="prose prose-sm max-w-none mt-2" 
+                                    className="prose prose-sm max-w-none mt-2 break-words [overflow-wrap:anywhere]" 
                                     dangerouslySetInnerHTML={{__html: result}} 
                                 />
                             </AlertDescription>
@@ -2910,7 +3046,7 @@ function PercentageSolutionCalc() {
                     status={chemicalKey ? 'complete' : 'active'}
                 >
                     <Select value={chemicalKey} onValueChange={setChemicalKey}>
-                        <SelectTrigger className="border-2">
+                        <SelectTrigger className="border-2 w-full min-w-0">
                             <SelectValue placeholder="Select a chemical" />
                         </SelectTrigger>
                         <SelectContent>
@@ -2946,14 +3082,14 @@ function PercentageSolutionCalc() {
                             <CollapsibleContent className="mt-2">
                                 <Card className="border-2 border-yellow-200 bg-gradient-to-br from-yellow-50 to-amber-50">
                                     <CardContent className="pt-4">
-                                        <div className="grid grid-cols-2 gap-3 text-sm">
-                                            <div className="flex justify-between">
+                                        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 text-sm min-w-0">
+                                            <div className="flex flex-wrap justify-between items-center gap-2 min-w-0">
                                                 <span className="text-gray-600">Type:</span>
                                                 <Badge variant="outline">{chemical.type === 'solid' ? 'Solid 🧂' : 'Liquid 💧'}</Badge>
                                             </div>
                                             {chemical.type === 'liquid' && (
                                                 <>
-                                                    <div className="flex justify-between">
+                                                    <div className="flex flex-wrap justify-between items-center gap-2 min-w-0">
                                                         <span className="text-gray-600">Purity:</span>
                                                         <Badge className="bg-yellow-100 text-yellow-800">{chemical.purity}%</Badge>
                                                     </div>
@@ -2986,7 +3122,7 @@ function PercentageSolutionCalc() {
                                 step="any" 
                                 value={percentage} 
                                 onChange={e => setPercentage(e.target.value)} 
-                                className="mt-2 border-2 text-lg"
+                                className="mt-2 border-2 text-base sm:text-lg w-full min-w-0"
                                 required 
                             />
                         </div>
@@ -2998,7 +3134,7 @@ function PercentageSolutionCalc() {
                                 step="any" 
                                 value={volume} 
                                 onChange={e => setVolume(e.target.value)} 
-                                className="mt-2 border-2 text-lg"
+                                className="mt-2 border-2 text-base sm:text-lg w-full min-w-0"
                                 required 
                             />
                         </div>
@@ -3007,7 +3143,7 @@ function PercentageSolutionCalc() {
                 
                 <Button 
                     type="submit" 
-                    className="w-full h-12 text-lg font-bold bg-gradient-to-r from-yellow-600 to-amber-600 hover:from-yellow-700 hover:to-amber-700 shadow-lg"
+                    className="w-full min-h-12 h-auto py-3 whitespace-normal text-base sm:text-lg font-bold bg-gradient-to-r from-yellow-600 to-amber-600 hover:from-yellow-700 hover:to-amber-700 shadow-lg"
                 >
                     <Calculator className="mr-2 h-5 w-5" />
                     Calculate Percentage Solution
@@ -3040,7 +3176,7 @@ function PercentageSolutionCalc() {
                             </AlertTitle>
                             <AlertDescription>
                                 <div 
-                                    className="prose prose-sm max-w-none mt-2" 
+                                    className="prose prose-sm max-w-none mt-2 break-words [overflow-wrap:anywhere]" 
                                     dangerouslySetInnerHTML={{__html: result}} 
                                 />
                             </AlertDescription>
@@ -3181,7 +3317,7 @@ function DilutionCalc() {
                     status={chemicalKey ? 'complete' : 'active'}
                 >
                     <Select value={chemicalKey} onValueChange={handleChemChange}>
-                        <SelectTrigger className="border-2">
+                        <SelectTrigger className="border-2 w-full min-w-0">
                             <SelectValue placeholder="Select an acid or base" />
                         </SelectTrigger>
                         <SelectContent>
@@ -3214,7 +3350,7 @@ function DilutionCalc() {
                             <CollapsibleContent className="mt-2">
                                 <Card className="border-2 border-indigo-200 bg-gradient-to-br from-indigo-50 to-violet-50">
                                     <CardContent className="pt-4">
-                                        <div className="grid grid-cols-2 gap-3 text-sm">
+                                        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 text-sm min-w-0">
                                             <div className="flex justify-between col-span-2">
                                                 <span className="text-gray-600">Stock Purity:</span>
                                                 <Badge className="bg-yellow-100 text-yellow-800">{chemical.purity}%</Badge>
@@ -3246,7 +3382,7 @@ function DilutionCalc() {
                                 step="any" 
                                 value={n1} 
                                 onChange={e => setN1(e.target.value)} 
-                                className="mt-2 border-2 text-lg"
+                                className="mt-2 border-2 text-base sm:text-lg w-full min-w-0"
                                 required 
                             />
                         </div>
@@ -3258,7 +3394,7 @@ function DilutionCalc() {
                                 step="any" 
                                 value={n2} 
                                 onChange={e => setN2(e.target.value)} 
-                                className="mt-2 border-2 text-lg"
+                                className="mt-2 border-2 text-base sm:text-lg w-full min-w-0"
                                 required 
                             />
                         </div>
@@ -3270,7 +3406,7 @@ function DilutionCalc() {
                                 step="any" 
                                 value={v2} 
                                 onChange={e => setV2(e.target.value)} 
-                                className="mt-2 border-2 text-lg"
+                                className="mt-2 border-2 text-base sm:text-lg w-full min-w-0"
                                 required 
                             />
                         </div>
@@ -3279,7 +3415,7 @@ function DilutionCalc() {
                 
                 <Button 
                     type="submit" 
-                    className="w-full h-12 text-lg font-bold bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 shadow-lg"
+                    className="w-full min-h-12 h-auto py-3 whitespace-normal text-base sm:text-lg font-bold bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 shadow-lg"
                 >
                     <Calculator className="mr-2 h-5 w-5" />
                     Calculate Dilution (V₁)
@@ -3312,7 +3448,7 @@ function DilutionCalc() {
                             </AlertTitle>
                             <AlertDescription>
                                 <div 
-                                    className="prose prose-sm max-w-none mt-2" 
+                                    className="prose prose-sm max-w-none mt-2 break-words [overflow-wrap:anywhere]" 
                                     dangerouslySetInnerHTML={{__html: result}} 
                                 />
                             </AlertDescription>
