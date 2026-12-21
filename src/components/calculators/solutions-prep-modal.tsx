@@ -1,12 +1,6 @@
 
 "use client";
-import {
-  useState,
-  useCallback,
-  memo,
-  useEffect,
-  useMemo
-} from "react";
+import { useState, useCallback, memo, useEffect, useMemo, useRef } from "react";
 import {
   Dialog,
   DialogContent,
@@ -64,6 +58,7 @@ import {
   StrengthIcon
 } from "@/components/icons";
 
+import { guardCalcResult, INVALID_CALC_INPUT_MESSAGE } from "@/lib/calc-guard";
 type CalculatorType = 'acid-solution' | 'base-solution' | 'indicator-solution' | 'reagent-calculator' | 'percentage-solution' | 'stock-solution' | 'standardization' | 'strength-calculator' | 'spirit-solution';
 
 const indicatorsInfo: Record<string, { name: string; usage: string; endpoint: string; type: ('strong_acid_strong_base' | 'weak_acid_strong_base' | 'strong_acid_weak_base')[] }> = {
@@ -601,7 +596,7 @@ function SolutionCalculator({ chemType, title, idPrefix }: { chemType: 'acids' |
             warnings.push('⚠️ Wear appropriate PPE (gloves, goggles, lab coat)');
             warnings.push('⚠️ Use an analytical balance for accurate weighing');
             
-            setVerificationData({
+            setVerificationData(guardCalcResult({
                 inputValues: [
                     { label: 'Chemical', value: chemical.name },
                     { label: 'Method', value: prepBy === 'normality' ? 'Normality' : 'Molarity' },
@@ -613,7 +608,7 @@ function SolutionCalculator({ chemType, title, idPrefix }: { chemType: 'acids' |
                     { label: 'Equivalent/Molecular Weight', value: equivalentWeight.toFixed(4), unit: 'g/mol' }
                 ],
                 warnings
-            });
+            }, () => { setError(INVALID_CALC_INPUT_MESSAGE); setCalculationSteps([]); }, null));
             
         } else if (chemical.type === 'liquid') {
             const stockMolarity = (chemical.purity / 100 * chemical.density * 1000) / chemical.molarMass;
@@ -653,7 +648,7 @@ function SolutionCalculator({ chemType, title, idPrefix }: { chemType: 'acids' |
             warnings.push('⚠️ Allow solution to cool before final volume adjustment');
             warnings.push('⚠️ Work in a fume hood with proper ventilation');
             
-            setVerificationData({
+            setVerificationData(guardCalcResult({
                 inputValues: [
                     { label: 'Chemical', value: chemical.name },
                     { label: 'Method', value: prepBy === 'normality' ? 'Normality' : 'Molarity' },
@@ -668,13 +663,27 @@ function SolutionCalculator({ chemType, title, idPrefix }: { chemType: 'acids' |
                     { label: 'Dilution Factor', value: (stockStrength / str).toFixed(2), unit: 'x' }
                 ],
                 warnings
-            });
+            }, () => { setError(INVALID_CALC_INPUT_MESSAGE); setCalculationSteps([]); }, null));
         }
         
         setCalculationSteps(steps);
-        setResult(resultText);
-    }, [strength, volume, chemical, prepBy]);
+        setResult(guardCalcResult(resultText, () => { setError(INVALID_CALC_INPUT_MESSAGE); setCalculationSteps([]); }, null));
+    }, [strength, volume, chemical, prepBy, chemicalKey]);
     
+      // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([chemicalKey, strength, volume, prepBy]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); setError(null); setCalculationSteps([]); }
+  }, [chemicalKey, strength, volume, prepBy]);
+  // Stale-result guard: input badalte hi purana verificationData clear (dobara Calculate karna hoga)
+  const staleGuardRef2 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([chemicalKey, strength, volume, prepBy]);
+    if (staleGuardRef2.current === null) { staleGuardRef2.current = snapshot; return; }
+    if (staleGuardRef2.current !== snapshot) { staleGuardRef2.current = snapshot; setVerificationData(null); setError(null); setCalculationSteps([]); }
+  }, [chemicalKey, strength, volume, prepBy]);
     return (
         <CalculatorCard title={title} description="Enter the parameters below to calculate the required amount">
             <form onSubmit={handleSubmit} className="space-y-6">
@@ -1063,16 +1072,30 @@ function IndicatorCalc() {
         warnings.push('✓ Wear safety goggles and lab coat');
         warnings.push('✓ Work in well-ventilated area');
         
-        setVerificationData({
+        setVerificationData(guardCalcResult({
             inputValues,
             calculations,
             warnings
-        });
+        }, () => { setError(INVALID_CALC_INPUT_MESSAGE); setCalculationSteps([]); }, null));
         
         setCalculationSteps(steps);
-        setResult(resultText);
+        setResult(guardCalcResult(resultText, () => { setError(INVALID_CALC_INPUT_MESSAGE); setCalculationSteps([]); }, null));
     }, [indicatorKey, volume]);
 
+      // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([indicatorKey, volume]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); setError(null); setCalculationSteps([]); }
+  }, [indicatorKey, volume]);
+  // Stale-result guard: input badalte hi purana verificationData clear (dobara Calculate karna hoga)
+  const staleGuardRef2 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([indicatorKey, volume]);
+    if (staleGuardRef2.current === null) { staleGuardRef2.current = snapshot; return; }
+    if (staleGuardRef2.current !== snapshot) { staleGuardRef2.current = snapshot; setVerificationData(null); setError(null); setCalculationSteps([]); }
+  }, [indicatorKey, volume]);
     return (
         <CalculatorCard 
             title="Prepare Indicator Solution" 
@@ -1590,16 +1613,30 @@ function ReagentCalculator() {
         warnings.push('✓ Label container with reagent name and date');
         warnings.push('✓ Store as per chemical compatibility guidelines');
 
-        setVerificationData({
+        setVerificationData(guardCalcResult({
             inputValues,
             calculations,
             warnings
-        });
+        }, () => { setError(INVALID_CALC_INPUT_MESSAGE); setCalculationSteps([]); }, null));
         
         setCalculationSteps(steps);
-        setResult(resultHTML);
+        setResult(guardCalcResult(resultHTML, () => { setError(INVALID_CALC_INPUT_MESSAGE); setCalculationSteps([]); }, null));
     }, [selectedReagent, volume]);
 
+      // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([selectedReagent, volume]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); setError(null); setCalculationSteps([]); }
+  }, [selectedReagent, volume]);
+  // Stale-result guard: input badalte hi purana verificationData clear (dobara Calculate karna hoga)
+  const staleGuardRef2 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([selectedReagent, volume]);
+    if (staleGuardRef2.current === null) { staleGuardRef2.current = snapshot; return; }
+    if (staleGuardRef2.current !== snapshot) { staleGuardRef2.current = snapshot; setVerificationData(null); setError(null); setCalculationSteps([]); }
+  }, [selectedReagent, volume]);
     return (
         <CalculatorCard 
             title="Reagent Calculator" 
@@ -1929,7 +1966,7 @@ function StandardizationCalc() {
                 { label: 'Calculated Titrant Normality', value: n2.toFixed(6), unit: 'N' }
             );
             
-            setCalculatedNormality(n2);
+            setCalculatedNormality(guardCalcResult(n2, () => { setError(INVALID_CALC_INPUT_MESSAGE); setCalculationSteps([]); }, null));
             
             warnings.push('✓ Primary standardization provides highest accuracy');
             warnings.push('✓ Use analytical balance for weighing');
@@ -1977,7 +2014,7 @@ function StandardizationCalc() {
                 { label: 'Calculated Analyte Normality', value: n2.toFixed(6), unit: 'N' }
             );
             
-            setCalculatedNormality(n2);
+            setCalculatedNormality(guardCalcResult(n2, () => { setError(INVALID_CALC_INPUT_MESSAGE); setCalculationSteps([]); }, null));
             
             warnings.push('⚠️ Titrant must be previously standardized');
             warnings.push('✓ Perform multiple titrations for accuracy');
@@ -1991,7 +2028,7 @@ function StandardizationCalc() {
             inputValues.push({ label: 'Indicator Used', value: selectedIndicator.name });
         }
         
-        setVerificationData({ inputValues, calculations, warnings });
+        setVerificationData(guardCalcResult({ inputValues, calculations, warnings }, () => { setError(INVALID_CALC_INPUT_MESSAGE); setCalculationSteps([]); }, null));
         setCalculationSteps(steps);
     }, [
         standardizationMethod,
@@ -2089,9 +2126,30 @@ function StandardizationCalc() {
             </div>`;
         }
         
-        setAdjustmentResult(resultMsg);
+        setAdjustmentResult(guardCalcResult(resultMsg, () => { setError(INVALID_CALC_INPUT_MESSAGE); setCalculationSteps([]); }, null));
     }, [calculatedNormality, targetNormality, currentVolume, volumeUnit, standardizationMethod, primaryTitrantKey, secondaryAnalyteKey, allChemicals]);
 
+      // Stale-result guard: input badalte hi purana calculatedNormality clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([standardizationMethod, indicatorKey, primaryTitrantKey, primaryStdKey, stdWeight, stdVol, titrantVol, primaryStdTakenVol, secondaryAnalyteKey, secondaryTitrantKey, secondaryTitrantNormality, analyteVolume, secondaryTitrantVolume]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setCalculatedNormality(null); setError(null); setCalculationSteps([]); }
+  }, [standardizationMethod, indicatorKey, primaryTitrantKey, primaryStdKey, stdWeight, stdVol, titrantVol, primaryStdTakenVol, secondaryAnalyteKey, secondaryTitrantKey, secondaryTitrantNormality, analyteVolume, secondaryTitrantVolume]);
+  // Stale-result guard: input badalte hi purana adjustmentResult clear (dobara Calculate karna hoga)
+  const staleGuardRef2 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([standardizationMethod, calculatedNormality, primaryTitrantKey, secondaryAnalyteKey, targetNormality, currentVolume, volumeUnit]);
+    if (staleGuardRef2.current === null) { staleGuardRef2.current = snapshot; return; }
+    if (staleGuardRef2.current !== snapshot) { staleGuardRef2.current = snapshot; setAdjustmentResult(null); setError(null); setCalculationSteps([]); }
+  }, [standardizationMethod, calculatedNormality, primaryTitrantKey, secondaryAnalyteKey, targetNormality, currentVolume, volumeUnit]);
+  // Stale-result guard: input badalte hi purana verificationData clear (dobara Calculate karna hoga)
+  const staleGuardRef3 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([standardizationMethod, indicatorKey, primaryTitrantKey, primaryStdKey, stdWeight, stdVol, titrantVol, primaryStdTakenVol, secondaryAnalyteKey, secondaryTitrantKey, secondaryTitrantNormality, analyteVolume, secondaryTitrantVolume]);
+    if (staleGuardRef3.current === null) { staleGuardRef3.current = snapshot; return; }
+    if (staleGuardRef3.current !== snapshot) { staleGuardRef3.current = snapshot; setVerificationData(null); setError(null); setCalculationSteps([]); }
+  }, [standardizationMethod, indicatorKey, primaryTitrantKey, primaryStdKey, stdWeight, stdVol, titrantVol, primaryStdTakenVol, secondaryAnalyteKey, secondaryTitrantKey, secondaryTitrantNormality, analyteVolume, secondaryTitrantVolume]);
     return (
         <CalculatorCard 
             title="Solution Standardization & Adjustment" 
@@ -2510,11 +2568,25 @@ function StrengthCalc() {
         warnings.push('✓ Also known as titre or concentration');
         warnings.push('✓ Relationship: Strength = Normality × Equivalent Weight');
         
-        setVerificationData({ inputValues, calculations, warnings });
+        setVerificationData(guardCalcResult({ inputValues, calculations, warnings }, () => { setError(INVALID_CALC_INPUT_MESSAGE); setCalculationSteps([]); }, null));
         setCalculationSteps(steps);
-        setResult(resultText);
+        setResult(guardCalcResult(resultText, () => { setError(INVALID_CALC_INPUT_MESSAGE); setCalculationSteps([]); }, null));
     }, [chemicalKey, normality, allChemicals]);
 
+      // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([chemicalKey, normality]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); setError(null); setCalculationSteps([]); }
+  }, [chemicalKey, normality]);
+  // Stale-result guard: input badalte hi purana verificationData clear (dobara Calculate karna hoga)
+  const staleGuardRef2 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([chemicalKey, normality]);
+    if (staleGuardRef2.current === null) { staleGuardRef2.current = snapshot; return; }
+    if (staleGuardRef2.current !== snapshot) { staleGuardRef2.current = snapshot; setVerificationData(null); setError(null); setCalculationSteps([]); }
+  }, [chemicalKey, normality]);
     return (
         <CalculatorCard 
             title="Strength Calculator" 
@@ -2754,11 +2826,25 @@ function SpiritSolutionCalc() {
         warnings.push('✓ Label with concentration and preparation date');
         warnings.push('⚠️ Handle in well-ventilated area (flammable)');
         
-        setVerificationData({ inputValues, calculations, warnings });
+        setVerificationData(guardCalcResult({ inputValues, calculations, warnings }, () => { setError(INVALID_CALC_INPUT_MESSAGE); setCalculationSteps([]); }, null));
         setCalculationSteps(steps);
-        setResult(resultText);
+        setResult(guardCalcResult(resultText, () => { setError(INVALID_CALC_INPUT_MESSAGE); setCalculationSteps([]); }, null));
     }, [spiritKey, reqStrength, reqVolume]);
 
+      // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([spiritKey, reqStrength, reqVolume]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); setError(null); setCalculationSteps([]); }
+  }, [spiritKey, reqStrength, reqVolume]);
+  // Stale-result guard: input badalte hi purana verificationData clear (dobara Calculate karna hoga)
+  const staleGuardRef2 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([spiritKey, reqStrength, reqVolume]);
+    if (staleGuardRef2.current === null) { staleGuardRef2.current = snapshot; return; }
+    if (staleGuardRef2.current !== snapshot) { staleGuardRef2.current = snapshot; setVerificationData(null); setError(null); setCalculationSteps([]); }
+  }, [spiritKey, reqStrength, reqVolume]);
     return (
         <CalculatorCard 
             title="Spirit/Alcohol Solution" 
@@ -3028,11 +3114,25 @@ function PercentageSolutionCalc() {
         warnings.push('✓ Label container properly');
         warnings.push('✓ Store as per chemical compatibility');
         
-        setVerificationData({ inputValues, calculations, warnings });
+        setVerificationData(guardCalcResult({ inputValues, calculations, warnings }, () => { setError(INVALID_CALC_INPUT_MESSAGE); setCalculationSteps([]); }, null));
         setCalculationSteps(steps);
-        setResult(resultText);
+        setResult(guardCalcResult(resultText, () => { setError(INVALID_CALC_INPUT_MESSAGE); setCalculationSteps([]); }, null));
     }, [chemicalKey, percentage, volume, allChemicals]);
     
+      // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([chemicalKey, percentage, volume]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); setError(null); setCalculationSteps([]); }
+  }, [chemicalKey, percentage, volume]);
+  // Stale-result guard: input badalte hi purana verificationData clear (dobara Calculate karna hoga)
+  const staleGuardRef2 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([chemicalKey, percentage, volume]);
+    if (staleGuardRef2.current === null) { staleGuardRef2.current = snapshot; return; }
+    if (staleGuardRef2.current !== snapshot) { staleGuardRef2.current = snapshot; setVerificationData(null); setError(null); setCalculationSteps([]); }
+  }, [chemicalKey, percentage, volume]);
     return (
         <CalculatorCard 
             title="Percentage Solution Calculator" 
@@ -3213,7 +3313,7 @@ function DilutionCalc() {
         } else {
             setN1("");
         }
-    }, [allChemicals]);
+    }, [allChemicals, chemicalKey]);
 
     const handleSubmit = useCallback((e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -3299,11 +3399,25 @@ function DilutionCalc() {
         warnings.push('⚠️ Mix thoroughly after dilution');
         warnings.push('✓ Label with new concentration and date');
         
-        setVerificationData({ inputValues, calculations, warnings });
+        setVerificationData(guardCalcResult({ inputValues, calculations, warnings }, () => { setError(INVALID_CALC_INPUT_MESSAGE); setCalculationSteps([]); }, null));
         setCalculationSteps(steps);
-        setResult(resultText);
-    }, [n1, n2, v2, chemical]);
+        setResult(guardCalcResult(resultText, () => { setError(INVALID_CALC_INPUT_MESSAGE); setCalculationSteps([]); }, null));
+    }, [n1, n2, v2, chemical, chemicalKey]);
 
+      // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([n1, n2, v2, chemicalKey]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); setError(null); setCalculationSteps([]); }
+  }, [n1, n2, v2, chemicalKey]);
+  // Stale-result guard: input badalte hi purana verificationData clear (dobara Calculate karna hoga)
+  const staleGuardRef2 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([n1, n2, v2, chemicalKey]);
+    if (staleGuardRef2.current === null) { staleGuardRef2.current = snapshot; return; }
+    if (staleGuardRef2.current !== snapshot) { staleGuardRef2.current = snapshot; setVerificationData(null); setError(null); setCalculationSteps([]); }
+  }, [n1, n2, v2, chemicalKey]);
     return (
         <CalculatorCard 
             title="Stock Solution Dilution" 

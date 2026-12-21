@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import {
   Dialog,
   DialogContent,
@@ -39,6 +39,7 @@ import {
 import { cn } from "@/lib/utils";
 import { triggerVideoTutorial } from "@/components/tutorial-videos-modal";
 
+import { guardCalcResult, INVALID_CALC_INPUT_MESSAGE } from "@/lib/calc-guard";
 type MainComponent = 'cream' | 'rich_milk' | 'skim_milk';
 
 interface Results {
@@ -239,7 +240,7 @@ export function StandardizationIModal({
     steps.push(`📉 Error: Fat ${(finalFatP - targetFat*100).toExponential(2)} | SNF ${(finalSnfP - targetSnfValue*100).toExponential(2)}`);
 
     setCalculationSteps(steps);
-    setResults({
+    setResults(guardCalcResult({
       mainComponentAmount: finalMain,
       smpAmount: finalSmp,
       waterAmount: finalWater,
@@ -252,11 +253,18 @@ export function StandardizationIModal({
       mainComponentName: mainComp.name,
       fatError: Math.abs(finalFatP - (targetFat * 100)),
       snfError: Math.abs(finalSnfP - (targetSnfValue * 100))
-    });
+    }, () => { setError(INVALID_CALC_INPUT_MESSAGE); setCalculationSteps([]); }, null));
 
-  }, [milkQuantity, milkUnit, milkFat, milkClr, targetMilkType, mainComponent, creamFat, creamSnf, richMilkFat, richMilkClr, skimMilkFat, skimMilkClr, smpFat, smpTs, calculateSnf, snfFormula, customSnfConstants, selectedStandard]);
+  }, [milkQuantity, milkUnit, milkFat, milkClr, targetMilkType, mainComponent, creamFat, creamSnf, richMilkFat, richMilkClr, skimMilkFat, skimMilkClr, smpFat, smpTs, calculateSnf, snfFormula, customSnfConstants, selectedStandard, allStandards]);
 
   // --- RENDER ---
+    // Stale-result guard: input badalte hi purana results clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([milkQuantity, milkUnit, milkFat, milkClr, targetMilkType, mainComponent, creamFat, creamSnf, richMilkFat, richMilkClr, skimMilkFat, skimMilkClr, smpFat, smpTs, allStandards]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResults(null); setError(null); setCalculationSteps([]); }
+  }, [milkQuantity, milkUnit, milkFat, milkClr, targetMilkType, mainComponent, creamFat, creamSnf, richMilkFat, richMilkClr, skimMilkFat, skimMilkClr, smpFat, smpTs, allStandards]);
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogContent className="w-full h-[100dvh] max-w-full max-h-[100dvh] rounded-none sm:w-[95%] sm:h-[95dvh] sm:max-w-5xl sm:max-h-[90dvh] sm:rounded-2xl flex flex-col p-0 sm:p-6 bg-gradient-to-br from-slate-50 via-white to-blue-50 overflow-hidden">

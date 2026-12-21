@@ -150,3 +150,5 @@ export default function RootLayout({
 
 // milk-handling-upgrade rollout trigger (Firebase filter src/app/*) 2026-12-21
 // dairy-industry-upgrade rollout trigger
+
+// calculator-stale-result-fix rollout trigger (Firebase filter src/app/*) 2026-12-21

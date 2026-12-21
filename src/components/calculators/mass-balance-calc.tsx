@@ -483,7 +483,7 @@ export default function MassBalanceCalc() {
         creamKg: totalCreamKg
       }
     };
-  }, [calcRowStats]);
+  }, [calcRowStats, separation.creamDensity, separation.creamFatPct, separation.creamSnfPct, separation.separatedLiters, separation.density, separation.creamRemovedKg]);
 
   const handlePrintMonthly = () => {
     window.print();
