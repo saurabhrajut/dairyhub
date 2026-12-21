@@ -423,8 +423,8 @@ export default function MassBalanceCalc() {
           const combinedFatPct = (daySrcLtr * dens) > 0 ? (daySrcFat / (daySrcLtr * dens)) * 100 : 0;
           const combinedSnfPct = (daySrcLtr * dens) > 0 ? (daySrcSnf / (daySrcLtr * dens)) * 100 : 0;
           const skimmedMilkMassKg = (parseFloat(sep.separatedLiters) || 0) - creamLiters;
-          const skimmedFatKg = skimmedMilkMassKg * (combinedFatPct / 100);
-          const skimmedSnfKg = skimmedMilkMassKg * (combinedSnfPct / 100);
+          const skimmedFatKg = skimmedMilkMassKg * 0.0005; // skim ~0.05% fat
+          const skimmedSnfKg = skimmedMilkMassKg * (Math.max(combinedSnfPct, 8.5) / 100);
 
           const reconFat = daySrcFat - dayVarFat - dayBalFat - (creamFatKg - skimmedFatKg);
           const reconSnf = daySrcSnf - dayVarSnf - dayBalSnf - (creamSnfKg - skimmedSnfKg);
@@ -571,19 +571,19 @@ export default function MassBalanceCalc() {
 
   const milkSeparatedKg = sepLtr * sepDensity;
   const creamRemovedLiters = creamDensity > 0 ? creamKg / creamDensity : 0;
-  const effectiveCreamLiters = creamKg > 0 ? creamRemovedLiters : sepLtr * parseFloat(separation.creamFatPct || "0.05"); // Fallback
+  const effectiveCreamLiters = creamKg > 0 ? creamRemovedLiters : 0;
   
   // Cream Fat and SNF kg based on Effective Cream Liters
   const creamFatKg = effectiveCreamLiters * creamDensity * (creamFatPct / 100);
   const creamSnfKg = effectiveCreamLiters * creamDensity * (creamSnfPct / 100);
 
   // Skimmed Milk Mass and Volume matching the Excel math
-  const skimmedMilkMassKg = sepLtr - effectiveCreamLiters;
-  const skimmedMilkLiters = sepDensity > 0 ? skimmedMilkMassKg / sepDensity : 0;
+  const skimmedMilkMassKg = Math.max(0, milkSeparatedKg - creamKg);
+  const skimmedMilkLiters = skimmedMilkMassKg / 1.035; // skim density approx
 
   // Skimmed milk fat & SNF based on mass balance
-  const skimmedFatKg = skimmedMilkMassKg * (combinedFatPct / 100);
-  const skimmedSnfKg = skimmedMilkMassKg * (combinedSnfPct / 100);
+  const skimmedFatKg = skimmedMilkMassKg * 0.0005; // skim ~0.05% fat
+  const skimmedSnfKg = skimmedMilkMassKg * (Math.max(combinedSnfPct, 8.5) / 100);
 
   // 3. Variant (Dispatched) totals
   let variantLitersTotal = 0;
@@ -617,9 +617,9 @@ export default function MassBalanceCalc() {
 
   // 5. Plant Reconciliation Formulas
   // Reconciliation Fat = Bought Fat - Dispatched Fat - Balance Fat - (Cream Fat - Skimmed Fat)
-  const reconciliationFat = sourceFatTotal - variantFatTotal - balanceFatTotal - (creamFatKg - skimmedFatKg);
+  const reconciliationFat = sourceFatTotal - variantFatTotal - balanceFatTotal - creamFatKg;
   // Reconciliation SNF = Bought SNF - Dispatched SNF - Balance SNF - (Cream SNF - Skimmed SNF)
-  const reconciliationSnf = sourceSnfTotal - variantSnfTotal - balanceSnfTotal - (creamSnfKg - skimmedSnfKg);
+  const reconciliationSnf = sourceSnfTotal - variantSnfTotal - balanceSnfTotal - creamSnfKg;
 
   const reconciliationFatPct = sourceFatTotal > 0 ? (reconciliationFat / sourceFatTotal) * 100 : 0;
   const reconciliationSnfPct = sourceSnfTotal > 0 ? (reconciliationSnf / sourceSnfTotal) * 100 : 0;

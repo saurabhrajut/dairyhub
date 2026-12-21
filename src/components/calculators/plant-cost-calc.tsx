@@ -271,7 +271,7 @@ export default function PlantCostCalc() {
       // Financials
       const dailyRevenue = dailySaleableQty * sellPrice;
       const dailyRawMilkCost = allocatedDaily * rawCostPerL;
-      const dailyVariableProcCost = dailySaleableQty * (pack + ing + energy + logistics);
+      const dailyVariableProcCost = dailyGrossOutput * (pack + ing + energy) + dailySaleableQty * logistics;
       const dailyTotalVariableCost = dailyRawMilkCost + dailyVariableProcCost;
       const dailyContribution = dailyRevenue - dailyTotalVariableCost;
 
@@ -333,8 +333,8 @@ export default function PlantCostCalc() {
     const totalContributionDaily = totalRevenueDaily - periodTotalVariableCost / multiplier;
     const overallCMR = totalRevenueDaily > 0 ? totalContributionDaily / totalRevenueDaily : 0;
     
-    const breakEvenRevenue = overallCMR > 0 ? periodFixedCost / overallCMR : 0;
-    const safetyMarginPct = periodRevenue > 0 ? ((periodRevenue - breakEvenRevenue) / periodRevenue) * 100 : 0;
+    const breakEvenRevenue = overallCMR > 0 ? periodFixedCost / overallCMR : Number.POSITIVE_INFINITY;
+    const safetyMarginPct = periodRevenue > 0 && Number.isFinite(breakEvenRevenue) ? ((periodRevenue - breakEvenRevenue) / periodRevenue) * 100 : -100;
 
     const costStructure = {
       rawMilk: periodTotalCost > 0 ? (periodRawMilkCost / periodTotalCost) * 100 : 0,
@@ -408,12 +408,12 @@ export default function PlantCostCalc() {
             const loss = parseFloat(prod.processLoss) || 0;
 
             const gross = qty * y;
-            const saleable = Math.max(0, gross - (gross * loss / 105)); // Exact loss percentage formula
+            const saleable = Math.max(0, gross * (1 - loss / 100));
 
             dayAllocated += qty;
             dayRevenue += saleable * price;
             dayRawMilkCost += qty * raw;
-            dayVariableProcCost += saleable * (pack + ing + energy + logistics);
+            dayVariableProcCost += gross * (pack + ing + energy) + saleable * logistics;
           });
 
           const dayVariableCost = dayRawMilkCost + dayVariableProcCost;
