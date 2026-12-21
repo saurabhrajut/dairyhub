@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "../ui/button";
 import { useLanguage } from "@/context/language-context";
 import { milkHandlingPreservationContent } from "@/lib/content/milk-handling-preservation-content";
+import { MilkHandlingHomeVisuals, milkHandlingPracticalContent } from "./milk-handling-upgrade-visuals";
 import {
   ArrowLeft,
   BookOpen,
@@ -39,7 +40,7 @@ const LABELS = {
     backToTopics: "Topics par Wapas",
     topics: "Topics",
     modules: "Categories",
-    langPill: "Handling Hindi Content",
+    langPill: "Handling Hinglish Content",
     topicsCount: (n: number) => `${n} topics`,
   },
   en: {
@@ -707,6 +708,24 @@ const topicComponents: Record<string, React.FC<{ content: any; accent?: string }
     </Section>
   ),
 
+  coldChainPractical: ({ content, accent }) => (
+    <Section title={content.practical.coldChain.mainTitle} icon={Snowflake} accentColor={accent}>
+      <p className="text-gray-600 mb-4">{content.practical.coldChain.description}</p>
+      {content.practical.coldChain.blocks.map((b: any) => (
+        <SubSection key={b.title} title={b.title} accent="border-cyan-200"><RawHTML html={b.content} /></SubSection>
+      ))}
+    </Section>
+  ),
+
+  spoilageTroubleshooting: ({ content, accent }) => (
+    <Section title={content.practical.troubleshooting.mainTitle} icon={ShieldCheck} accentColor={accent}>
+      <p className="text-gray-600 mb-4">{content.practical.troubleshooting.description}</p>
+      {content.practical.troubleshooting.blocks.map((b: any) => (
+        <SubSection key={b.title} title={b.title} accent="border-rose-200"><RawHTML html={b.content} /></SubSection>
+      ))}
+    </Section>
+  ),
+
   conclusions: ({ content, accent }) => (
     <Section title={content.sections.conclusions.title} icon={CheckCircle} accentColor={accent}>
       <div className="bg-teal-50/80 p-5 sm:p-6 rounded-xl border border-teal-100 text-teal-950 font-medium space-y-4">
@@ -737,49 +756,57 @@ const topicComponents: Record<string, React.FC<{ content: any; accent?: string }
 const getTopicGroups = (c: any, lang: "hi" | "en") => {
   return [
     {
-      groupLabel: lang === "hi" ? "बुनियाद (Foundation)" : "Foundation",
+      groupLabel: lang === "hi" ? "Foundation (Buniyad)" : "Foundation",
       groupIcon: BookOpen,
       topics: [
-        { value: "introduction", title: c.tabs.introduction, subtitle: lang === "hi" ? "बुनियादी बातें" : "Importance & Basics", icon: BookOpen, accent: "blue", badge: "Core", badgeVariant: "secondary" as const, colorClass: "text-blue-600", bgClass: "bg-blue-50 hover:bg-blue-100", borderClass: "border-blue-200 hover:border-blue-400" },
+        { value: "introduction", title: c.tabs.introduction, subtitle: lang === "hi" ? "Importance aur Basics" : "Importance & Basics", icon: BookOpen, accent: "blue", badge: "Core", badgeVariant: "secondary" as const, colorClass: "text-blue-600", bgClass: "bg-blue-50 hover:bg-blue-100", borderClass: "border-blue-200 hover:border-blue-400" },
       ],
     },
     {
-      groupLabel: lang === "hi" ? "लॉजिस्टिक्स और हैंडलिंग (Logistics & Handling)" : "Logistics & Handling",
+      groupLabel: lang === "hi" ? "Logistics aur Handling" : "Logistics & Handling",
       groupIcon: Truck,
       topics: [
-        { value: "reception", title: c.tabs.reception, subtitle: lang === "hi" ? "फार्म और प्लांट रिसेप्शन" : "Farm & Plant Reception", icon: Droplet, accent: "emerald", badge: "Handling", badgeVariant: "secondary" as const, colorClass: "text-emerald-600", bgClass: "bg-emerald-50 hover:bg-emerald-100", borderClass: "border-emerald-200 hover:border-emerald-400" },
-        { value: "transportation", title: c.tabs.transportation, subtitle: lang === "hi" ? "हाइजीनिक ट्रांजिट और तापमान" : "Hygienic Transit & Temps", icon: Truck, accent: "orange", badge: "Transit", badgeVariant: "secondary" as const, colorClass: "text-orange-600", bgClass: "bg-orange-50 hover:bg-orange-100", borderClass: "border-orange-200 hover:border-orange-400" },
+        { value: "reception", title: c.tabs.reception, subtitle: lang === "hi" ? "Farm aur Plant Reception" : "Farm & Plant Reception", icon: Droplet, accent: "emerald", badge: "Handling", badgeVariant: "secondary" as const, colorClass: "text-emerald-600", bgClass: "bg-emerald-50 hover:bg-emerald-100", borderClass: "border-emerald-200 hover:border-emerald-400" },
+        { value: "transportation", title: c.tabs.transportation, subtitle: lang === "hi" ? "Hygienic Transit aur Temperature" : "Hygienic Transit & Temps", icon: Truck, accent: "orange", badge: "Transit", badgeVariant: "secondary" as const, colorClass: "text-orange-600", bgClass: "bg-orange-50 hover:bg-orange-100", borderClass: "border-orange-200 hover:border-orange-400" },
       ],
     },
     {
-      groupLabel: lang === "hi" ? "संचालन और प्रसंस्करण (Operations & Processing)" : "Operations & Processing",
+      groupLabel: lang === "hi" ? "Operations aur Processing" : "Operations & Processing",
       groupIcon: Activity,
       topics: [
-        { value: "storage", title: c.tabs.storage, subtitle: lang === "hi" ? "साइलो और कोल्ड स्टोरेज" : "Silos & Cold Storage", icon: Warehouse, accent: "cyan", badge: "Storage", badgeVariant: "secondary" as const, colorClass: "text-cyan-600", bgClass: "bg-cyan-50 hover:bg-cyan-100", borderClass: "border-cyan-200 hover:border-cyan-400" },
-        { value: "processingMethods", title: c.tabs.processingMethods, subtitle: lang === "hi" ? "दूध प्रसंस्करण तकनीक" : "Milk Processing Tech", icon: Activity, accent: "indigo", badge: "Processing", badgeVariant: "secondary" as const, colorClass: "text-indigo-600", bgClass: "bg-indigo-50 hover:bg-indigo-100", borderClass: "border-indigo-200 hover:border-indigo-400" },
+        { value: "storage", title: c.tabs.storage, subtitle: lang === "hi" ? "Silo aur Cold Storage" : "Silos & Cold Storage", icon: Warehouse, accent: "cyan", badge: "Storage", badgeVariant: "secondary" as const, colorClass: "text-cyan-600", bgClass: "bg-cyan-50 hover:bg-cyan-100", borderClass: "border-cyan-200 hover:border-cyan-400" },
+        { value: "processingMethods", title: c.tabs.processingMethods, subtitle: lang === "hi" ? "Doodh Processing Technique" : "Milk Processing Tech", icon: Activity, accent: "indigo", badge: "Processing", badgeVariant: "secondary" as const, colorClass: "text-indigo-600", bgClass: "bg-indigo-50 hover:bg-indigo-100", borderClass: "border-indigo-200 hover:border-indigo-400" },
       ],
     },
     {
-      groupLabel: lang === "hi" ? "गुणवत्ता और सुरक्षा (Quality & Safety)" : "Quality & Safety",
+      groupLabel: lang === "hi" ? "Quality aur Safety" : "Quality & Safety",
       groupIcon: ShieldCheck,
       topics: [
-        { value: "preservation", title: c.tabs.preservation, subtitle: lang === "hi" ? "रासायनिक और भौतिक विधियां" : "Chemical & Physical Methods", icon: Shield, accent: "purple", badge: "Safety", badgeVariant: "secondary" as const, colorClass: "text-purple-600", bgClass: "bg-purple-50 hover:bg-purple-100", borderClass: "border-purple-200 hover:border-purple-400" },
-        { value: "qualityTesting", title: c.tabs.qualityTesting, subtitle: lang === "hi" ? "प्रयोगशाला परीक्षण विधियां" : "Advanced Lab Testing", icon: ShieldCheck, accent: "rose", badge: "Testing", badgeVariant: "secondary" as const, colorClass: "text-rose-600", bgClass: "bg-rose-50 hover:bg-rose-100", borderClass: "border-rose-200 hover:border-rose-400" },
+        { value: "preservation", title: c.tabs.preservation, subtitle: lang === "hi" ? "Chemical aur Physical Methods" : "Chemical & Physical Methods", icon: Shield, accent: "purple", badge: "Safety", badgeVariant: "secondary" as const, colorClass: "text-purple-600", bgClass: "bg-purple-50 hover:bg-purple-100", borderClass: "border-purple-200 hover:border-purple-400" },
+        { value: "qualityTesting", title: c.tabs.qualityTesting, subtitle: lang === "hi" ? "Advanced Lab Testing" : "Advanced Lab Testing", icon: ShieldCheck, accent: "rose", badge: "Testing", badgeVariant: "secondary" as const, colorClass: "text-rose-600", bgClass: "bg-rose-50 hover:bg-rose-100", borderClass: "border-rose-200 hover:border-rose-400" },
       ],
     },
     {
-      groupLabel: lang === "hi" ? "पैकेजिंग और बर्बादी (Packaging & Wastage)" : "Packaging & Wastage",
+      groupLabel: lang === "hi" ? "Packaging aur Wastage" : "Packaging & Wastage",
       groupIcon: PackageCheck,
       topics: [
-        { value: "packagingLabeling", title: c.tabs.packagingLabeling, subtitle: lang === "hi" ? "पैकेजिंग और लेबलिंग नियम" : "Packaging & Regulations", icon: PackageCheck, accent: "amber", badge: "Packaging", badgeVariant: "secondary" as const, colorClass: "text-amber-600", bgClass: "bg-amber-50 hover:bg-amber-100", borderClass: "border-amber-200 hover:border-amber-400" },
-        { value: "wastageManagement", title: c.tabs.wastageManagement, subtitle: lang === "hi" ? "दूध की बर्बादी और सस्टेनेबिलिटी" : "Loss Reduction & Footprint", icon: Snowflake, accent: "teal", badge: "Waste Mgmt", badgeVariant: "secondary" as const, colorClass: "text-teal-600", bgClass: "bg-teal-50 hover:bg-teal-100", borderClass: "border-teal-200 hover:border-teal-400" },
+        { value: "packagingLabeling", title: c.tabs.packagingLabeling, subtitle: lang === "hi" ? "Packaging aur Labeling Rules" : "Packaging & Regulations", icon: PackageCheck, accent: "amber", badge: "Packaging", badgeVariant: "secondary" as const, colorClass: "text-amber-600", bgClass: "bg-amber-50 hover:bg-amber-100", borderClass: "border-amber-200 hover:border-amber-400" },
+        { value: "wastageManagement", title: c.tabs.wastageManagement, subtitle: lang === "hi" ? "Doodh Wastage aur Sustainability" : "Loss Reduction & Footprint", icon: Snowflake, accent: "teal", badge: "Waste Mgmt", badgeVariant: "secondary" as const, colorClass: "text-teal-600", bgClass: "bg-teal-50 hover:bg-teal-100", borderClass: "border-teal-200 hover:border-teal-400" },
       ],
     },
     {
-      groupLabel: lang === "hi" ? "निष्कर्ष (Summary)" : "Summary",
+      groupLabel: lang === "hi" ? "Practical Cold Chain aur Troubleshooting" : "Practical Cold Chain & Troubleshooting",
+      groupIcon: Snowflake,
+      topics: [
+        { value: "coldChainPractical", title: lang === "hi" ? "Cold Chain Calculations, Checklist aur Thresholds" : "Cold Chain Calculations, Checklist & Thresholds", subtitle: lang === "hi" ? "Cooling science, worked examples, reception decision" : "Cooling science, worked examples, reception decision", icon: Snowflake, accent: "cyan", badge: "New", badgeVariant: "secondary" as const, colorClass: "text-cyan-600", bgClass: "bg-cyan-50 hover:bg-cyan-100", borderClass: "border-cyan-200 hover:border-cyan-400" },
+        { value: "spoilageTroubleshooting", title: lang === "hi" ? "Troubleshooting aur Spoilage Science" : "Troubleshooting & Spoilage Science", subtitle: lang === "hi" ? "Khatas, psychrotroph, mastitis, residues — kaaran aur ilaaj" : "Souring, psychrotrophs, mastitis, residues — cause and cure", icon: ShieldCheck, accent: "rose", badge: "New", badgeVariant: "secondary" as const, colorClass: "text-rose-600", bgClass: "bg-rose-50 hover:bg-rose-100", borderClass: "border-rose-200 hover:border-rose-400" },
+      ],
+    },
+    {
+      groupLabel: lang === "hi" ? "Summary (Nishkarsh)" : "Summary",
       groupIcon: CheckCircle,
       topics: [
-        { value: "conclusions", title: c.tabs.conclusions, subtitle: lang === "hi" ? "मुख्य बातें और भविष्य की राह" : "Key Takeaways & Future Trends", icon: CheckCircle, accent: "rose", badge: "Wrap Up", badgeVariant: "secondary" as const, colorClass: "text-rose-600", bgClass: "bg-rose-50 hover:bg-rose-100", borderClass: "border-rose-200 hover:border-rose-400", wide: true },
+        { value: "conclusions", title: c.tabs.conclusions, subtitle: lang === "hi" ? "Key Takeaways aur Future Trends" : "Key Takeaways & Future Trends", icon: CheckCircle, accent: "rose", badge: "Wrap Up", badgeVariant: "secondary" as const, colorClass: "text-rose-600", bgClass: "bg-rose-50 hover:bg-rose-100", borderClass: "border-rose-200 hover:border-rose-400", wide: true },
       ],
     },
   ];
@@ -799,7 +826,7 @@ export function MilkHandlingPreservationModal({
   const lang = ((language ?? "hi") === "en" ? "en" : "hi") as "hi" | "en";
   const lbl = LABELS[lang];
 
-  const content = t(milkHandlingPreservationContent);
+  const content = { ...t(milkHandlingPreservationContent), practical: t(milkHandlingPracticalContent) };
   const [activeTopic, setActiveTopic] = useState<string | null>(null);
 
   const scrollAreaRef = useRef<HTMLDivElement>(null);
@@ -928,7 +955,7 @@ export function MilkHandlingPreservationModal({
         {selectedTopicInfo && ActiveComponent ? (
 
           /* ── Topic Detail View ─────────────────── */
-          <div className="flex-1 min-h-0 overflow-y-auto overflow-x-auto bg-slate-50 strict-html-wrap">
+          <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden bg-slate-50 strict-html-wrap">
             <div className="p-2 sm:p-4 md:p-6 max-w-5xl mx-auto w-full pb-10">
               <ActiveComponent content={content} accent={selectedTopicInfo.accent} />
 {activeTopic === "transportation" && <ColdChainDiagram />}
@@ -941,11 +968,12 @@ export function MilkHandlingPreservationModal({
           <div className="flex-1 min-h-0 overflow-hidden bg-slate-50/50">
             <ScrollArea className="h-full w-full" viewportRef={scrollAreaRef}>
               <div className="p-3 sm:p-4 md:p-6 space-y-4 sm:space-y-7 max-w-6xl mx-auto pb-10">
+                <MilkHandlingHomeVisuals lang={lang} />
                 {TOPIC_GROUPS.map((group) => (
-                  <div key={group.groupLabel}>
+                  <div key={group.groupLabel} className="min-w-0">
 
                     {/* Group header */}
-                    <div className="flex items-center gap-2 mb-3">
+                    <div className="flex items-center gap-2 mb-3 min-w-0 flex-wrap">
                       <div className="flex items-center gap-1.5">
                         <group.groupIcon className="w-4 h-4 text-indigo-500" />
                         <h3 className="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-indigo-600">
@@ -968,7 +996,7 @@ export function MilkHandlingPreservationModal({
                             relative flex items-start p-3 sm:p-4 rounded-xl border-2 transition-all duration-200
                             text-left shadow-sm hover:shadow-md hover:-translate-y-1
                             ${topic.bgClass} ${topic.borderClass}
-                            group w-full bg-white box-border
+                            group w-full min-w-0 bg-white box-border
                             ${(topic as any).wide ? "sm:col-span-2 lg:col-span-3" : ""}
                           `}
                         >

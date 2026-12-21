@@ -144,3 +144,5 @@ export default function RootLayout({
 
 // rollout: attach SMP & Water tutorial video vpDUWNI0_Ng
 // cip-upgrade rollout trigger (Firebase filter src/app/*) 2026-12-21
+
+// milk-handling-upgrade rollout trigger (Firebase filter src/app/*) 2026-12-21
