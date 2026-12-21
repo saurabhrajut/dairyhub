@@ -33,8 +33,12 @@ import {
   LayoutGrid,
   ShieldCheck,
   ListChecks,
-  Activity
+  Activity,
+  ClipboardList,
+  AlertTriangle,
+  Lightbulb
 } from "lucide-react";
+import { ValidationAtAGlance, ValidationChecklistTopic, ValidationTroubleshootingTopic, ValidationDeepTopic } from "./validation-upgrade-visuals";
 
 // ─────────────────────────────────────────────
 // Language-aware UI label helpers
@@ -44,7 +48,7 @@ const LABELS = {
     backToTopics: "Topics par Wapas",
     topics: "Topics",
     modules: "Categories",
-    langPill: "Validation Hindi",
+    langPill: "Validation Hinglish Content",
     topicsCount: (n: number) => `${n} topics`,
   },
   en: {
@@ -194,7 +198,7 @@ const RawHTML = ({ html }: { html: string }) => (
 // ─────────────────────────────────────────────
 // Topic Content Renderers
 // ─────────────────────────────────────────────
-const topicComponents: Record<string, React.FC<{ content: any; accent?: string }>> = {
+const topicComponents: Record<string, React.FC<{ content: any; accent?: string; lang?: "hi" | "en" }>> = {
   intro: ({ content, accent }) => (
     <Section title={content.sections.introduction.title} icon={BookOpen} accentColor={accent}>
       <RawHTML html={content.sections.introduction.content} />
@@ -380,6 +384,10 @@ const topicComponents: Record<string, React.FC<{ content: any; accent?: string }
     </Section>
   ),
 
+  vv_checklist: ({ lang }) => <ValidationChecklistTopic lang={lang ?? "hi"} />,
+  vv_troubleshooting: ({ lang }) => <ValidationTroubleshootingTopic lang={lang ?? "hi"} />,
+  vv_deep: ({ lang }) => <ValidationDeepTopic lang={lang ?? "hi"} />,
+
   conclusion: ({ content, accent }) => (
     <Section title={content.sections.conclusion.title} icon={CheckCircle} accentColor={accent}>
       <div className="bg-purple-50/80 p-5 sm:p-6 rounded-xl border border-purple-100 text-purple-950 font-medium mb-6">
@@ -401,14 +409,14 @@ const topicComponents: Record<string, React.FC<{ content: any; accent?: string }
 const getTopicGroups = (c: any, lang: "hi" | "en") => {
   return [
     {
-      groupLabel: lang === "hi" ? "बुनियाद (Foundation)" : "Foundation",
+      groupLabel: lang === "hi" ? "Buniyaad (Foundation)" : "Foundation",
       groupIcon: BookOpen,
       topics: [
         { value: "intro", title: c.tabs.intro, subtitle: "Definitions & Differences", icon: BookOpen, accent: "blue", badge: "Core", badgeVariant: "secondary" as const, colorClass: "text-blue-600", bgClass: "bg-blue-50 hover:bg-blue-100", borderClass: "border-blue-200 hover:border-blue-400" },
       ],
     },
     {
-      groupLabel: lang === "hi" ? "प्रसंस्करण और संचालन (Processing & Operations)" : "Processing & Operations",
+      groupLabel: lang === "hi" ? "Processing aur Operations" : "Processing & Operations",
       groupIcon: Settings,
       topics: [
         { value: "raw_milk", title: c.tabs.raw_milk, subtitle: "Raw milk platform tests", icon: Droplet, accent: "emerald", badge: "Handling", badgeVariant: "secondary" as const, colorClass: "text-emerald-600", bgClass: "bg-emerald-50 hover:bg-emerald-100", borderClass: "border-emerald-200 hover:border-emerald-400" },
@@ -416,7 +424,7 @@ const getTopicGroups = (c: any, lang: "hi" | "en") => {
       ],
     },
     {
-      groupLabel: lang === "hi" ? "गुणवत्ता और एचएसीसीपी (Quality & HACCP)" : "Quality & HACCP",
+      groupLabel: lang === "hi" ? "Quality aur HACCP" : "Quality & HACCP",
       groupIcon: ShieldCheck,
       topics: [
         { value: "haccp", title: c.tabs.haccp, subtitle: "7 HACCP principles & CCPs", icon: ShieldCheck, accent: "red", badge: "HACCP", badgeVariant: "secondary" as const, colorClass: "text-red-600", bgClass: "bg-red-50 hover:bg-red-100", borderClass: "border-red-200 hover:border-red-400" },
@@ -424,7 +432,7 @@ const getTopicGroups = (c: any, lang: "hi" | "en") => {
       ],
     },
     {
-      groupLabel: lang === "hi" ? "भंडारण और दस्तावेज़ीकरण (Storage & Documentation)" : "Storage & Documentation",
+      groupLabel: lang === "hi" ? "Storage aur Documentation" : "Storage & Documentation",
       groupIcon: FolderClock,
       topics: [
         { value: "storage", title: c.tabs.storage, subtitle: "Cold chain & Shelf life", icon: FolderClock, accent: "cyan", badge: "Storage", badgeVariant: "secondary" as const, colorClass: "text-cyan-600", bgClass: "bg-cyan-50 hover:bg-cyan-100", borderClass: "border-cyan-200 hover:border-cyan-400" },
@@ -432,7 +440,16 @@ const getTopicGroups = (c: any, lang: "hi" | "en") => {
       ],
     },
     {
-      groupLabel: lang === "hi" ? "निष्कर्ष (Summary)" : "Summary",
+      groupLabel: lang === "hi" ? "Real Plant Problems aur Practical Validation" : "Real Plant Problems & Practical Validation",
+      groupIcon: ClipboardList,
+      topics: [
+        { value: "vv_checklist", title: lang === "hi" ? "Validation Checklist aur Thresholds" : "Validation Checklist & Thresholds", subtitle: "Daily/weekly/monthly checks, hold limits, worked examples", icon: ClipboardList, accent: "indigo", badge: "New", badgeVariant: "secondary" as const, colorClass: "text-indigo-600", bgClass: "bg-indigo-50 hover:bg-indigo-100", borderClass: "border-indigo-200 hover:border-indigo-400" },
+        { value: "vv_troubleshooting", title: "Troubleshooting — Real Validation Problems", subtitle: "Phosphatase positive, ATP fail, change without revalidation", icon: AlertTriangle, accent: "red", badge: "New", badgeVariant: "secondary" as const, colorClass: "text-red-600", bgClass: "bg-red-50 hover:bg-red-100", borderClass: "border-red-200 hover:border-red-400" },
+        { value: "vv_deep", title: "Validation Deep Science (Long)", subtitle: "Worst-case, D-value, cleaning validation, ALCOA+", icon: Lightbulb, accent: "purple", badge: "New", badgeVariant: "secondary" as const, colorClass: "text-purple-600", bgClass: "bg-purple-50 hover:bg-purple-100", borderClass: "border-purple-200 hover:border-purple-400" },
+      ],
+    },
+    {
+      groupLabel: lang === "hi" ? "Summary (Nishkarsh)" : "Summary",
       groupIcon: CheckCircle,
       topics: [
         { value: "conclusion", title: c.tabs.conclusion, subtitle: "Final wrap-up", icon: CheckCircle, accent: "purple", badge: "Summary", badgeVariant: "secondary" as const, colorClass: "text-purple-600", bgClass: "bg-purple-50 hover:bg-purple-100", borderClass: "border-purple-200 hover:border-purple-400", wide: true },
@@ -584,9 +601,9 @@ export function ValidationVerificationModal({
         {selectedTopicInfo && ActiveComponent ? (
 
           /* ── Topic Detail View ─────────────────── */
-          <div className="flex-1 min-h-0 overflow-y-auto overflow-x-auto bg-slate-50 strict-html-wrap">
+          <div className="flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden bg-slate-50 strict-html-wrap">
             <div className="p-2 sm:p-4 md:p-6 max-w-5xl mx-auto w-full pb-10">
-              <ActiveComponent content={content} accent={selectedTopicInfo.accent} />
+              <ActiveComponent content={content} accent={selectedTopicInfo.accent} lang={lang} />
 {activeTopic === "intro" && <VModelDiagram />}
             </div>
           </div>
@@ -596,12 +613,13 @@ export function ValidationVerificationModal({
           /* ── Topic Grid / Home View ─────────────── */
           <div className="flex-1 min-h-0 overflow-hidden bg-slate-50/50">
             <ScrollArea className="h-full w-full" viewportRef={scrollAreaRef}>
-              <div className="p-3 sm:p-4 md:p-6 space-y-4 sm:space-y-7 max-w-6xl mx-auto pb-10">
+              <div className="p-3 sm:p-4 md:p-6 space-y-4 sm:space-y-7 max-w-6xl mx-auto pb-10 w-full min-w-0 overflow-x-hidden">
+                <ValidationAtAGlance lang={lang} />
                 {TOPIC_GROUPS.map((group) => (
-                  <div key={group.groupLabel}>
+                  <div key={group.groupLabel} className="min-w-0">
 
                     {/* Group header */}
-                    <div className="flex items-center gap-2 mb-3">
+                    <div className="flex items-center gap-2 mb-3 min-w-0 flex-wrap">
                       <div className="flex items-center gap-1.5">
                         <group.groupIcon className="w-4 h-4 text-indigo-500" />
                         <h3 className="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-indigo-600">
@@ -615,7 +633,7 @@ export function ValidationVerificationModal({
                     </div>
 
                     {/* Cards grid */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 min-w-0">
                       {group.topics.map((topic) => (
                         <button
                           key={topic.value}
