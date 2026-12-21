@@ -42,22 +42,23 @@ import {
 import { useLanguage } from "@/context/language-context";
 import { packagingContent } from "@/lib/content/packaging-content";
 import { AsepticCartonLayersDiagram } from "@/components/dairy-diagrams";
+import { PackagingAtAGlance, PackagingChecklistTopic, PackagingTroubleshootingTopic, PackagingDeepScienceTopic } from "./packaging-upgrade-visuals";
 
 // ─────────────────────────────────────────────
 // Language-aware UI label helpers
 // ─────────────────────────────────────────────
 const LABELS = {
   hi: {
-    backToTopics: "विषयों पर वापस (Back)",
+    backToTopics: "Topics par Wapas (Back)",
     topics: "Topics",
     modules: "Packaging",
-    langPill: "QC Hindi",
+    langPill: "Packaging Hinglish Content",
   },
   en: {
     backToTopics: "Back to Topics",
     topics: "Topics",
     modules: "Packaging",
-    langPill: "QC English",
+    langPill: "Packaging English Content",
   },
 };
 
@@ -343,7 +344,10 @@ const TopicCard = ({
 // ═══════════════════════════════════════════════════════════
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const topicComponents: Record<string, React.FC<{ content: any }>> = {
+const topicComponents: Record<string, React.FC<{ content: any; lang?: "hi" | "en" }>> = {
+  checklist: ({ lang }) => <PackagingChecklistTopic lang={lang ?? "hi"} />,
+  troubleshooting: ({ lang }) => <PackagingTroubleshootingTopic lang={lang ?? "hi"} />,
+  deep_science: ({ lang }) => <PackagingDeepScienceTopic lang={lang ?? "hi"} />,
 
   intro: ({ content }) => {
     const c = content?.introduction || {};
@@ -753,6 +757,9 @@ const topics = [
   { value: "sustainability", icon: Leaf, color: "from-green-500 to-emerald-600", bgLight: "bg-green-50 hover:bg-green-100", borderClass: "border-green-200", badge: "Eco", sub: "EPR, LCA, Bio-materials" },
   { value: "active_intelligent", icon: Zap, color: "from-violet-500 to-purple-600", bgLight: "bg-violet-50 hover:bg-violet-100", borderClass: "border-violet-200", badge: "Tech", sub: "O₂ Scavengers, TTI, RFID" },
   { value: "cold_chain", icon: Truck, color: "from-cyan-500 to-blue-600", bgLight: "bg-cyan-50 hover:bg-cyan-100", borderClass: "border-cyan-200", badge: "Logistics", sub: "Temperature Table, Distribution" },
+  { value: "checklist", icon: PackageCheck, color: "from-teal-500 to-emerald-600", bgLight: "bg-teal-50 hover:bg-teal-100", borderClass: "border-teal-200", badge: "New", sub: "QC Checklist, Thresholds, Calculations" },
+  { value: "troubleshooting", icon: AlertTriangle, color: "from-red-500 to-orange-600", bgLight: "bg-red-50 hover:bg-red-100", borderClass: "border-red-200", badge: "New", sub: "Seal Leak, Burst, Delamination" },
+  { value: "deep_science", icon: Beaker, color: "from-indigo-500 to-violet-600", bgLight: "bg-indigo-50 hover:bg-indigo-100", borderClass: "border-indigo-200", badge: "New", sub: "Polymer, Barrier, Migration, Shelf Life" },
 ];
 
 // ═══════════════════════════════════════════════════════════
@@ -810,7 +817,12 @@ export function PackagingMaterialTestingModal({
   if (!content || !content.tabs) return null;
 
   const getTopicTitle = (topicValue: string): string => {
-    return content.tabs[topicValue as keyof typeof content.tabs] || topicValue;
+    const extra: Record<string, { hi: string; en: string }> = {
+      checklist: { hi: "QC Checklist aur Thresholds", en: "QC Checklist and Thresholds" },
+      troubleshooting: { hi: "Troubleshooting", en: "Troubleshooting" },
+      deep_science: { hi: "Packaging Deep Science", en: "Packaging Deep Science" },
+    };
+    return content.tabs[topicValue as keyof typeof content.tabs] || extra[topicValue]?.[lang] || topicValue;
   };
 
   const filteredTopics = searchQuery.trim()
@@ -887,8 +899,8 @@ export function PackagingMaterialTestingModal({
         {activeTopic && selectedTopic && ActiveComponent ? (
           <div className="flex-1 min-h-0 overflow-hidden bg-slate-50">
             <ScrollArea className="h-full w-full max-w-full">
-              <div className="p-2 sm:p-4 md:p-6 max-w-5xl mx-auto w-full pb-10 mt-2 sm:mt-3">
-                <ActiveComponent content={content} />
+              <div className="p-2 sm:p-4 md:p-6 max-w-5xl mx-auto w-full min-w-0 overflow-x-hidden pb-10 mt-2 sm:mt-3">
+                <ActiveComponent content={content} lang={lang} />
 {activeTopic === "materials" && <AsepticCartonLayersDiagram />}
               </div>
             </ScrollArea>
@@ -915,7 +927,7 @@ export function PackagingMaterialTestingModal({
             </div>
 
             <ScrollArea className="flex-1 h-full w-full" id="home-grid-area" viewportRef={scrollAreaRef}>
-              <div className="p-3 sm:p-4 md:p-6 pb-10 max-w-6xl mx-auto space-y-6 sm:space-y-8">
+              <div className="p-3 sm:p-4 md:p-6 pb-10 max-w-6xl mx-auto w-full min-w-0 overflow-x-hidden space-y-6 sm:space-y-8">
 
                 {/* Intro banner */}
                 {!searchQuery && (
@@ -932,7 +944,7 @@ export function PackagingMaterialTestingModal({
                         { label: "Market Share",   value: "92%",  sub: "Flexible Pouches" },
                         { label: "Shelf Life",     value: "12mo", sub: "Aseptic / UHT" },
                         { label: "Tests Covered",  value: "17+",  sub: "BIS / ASTM / ISO" },
-                        { label: "Topics",         value: "8",    sub: "Comprehensive" },
+                        { label: "Topics",         value: String(topics.length),    sub: "Comprehensive" },
                       ].map((stat, i) => (
                         <div key={i} className="bg-white/80 rounded-xl p-3 text-center border border-blue-100">
                           <p className="text-lg sm:text-xl font-black text-blue-700">{stat.value}</p>
@@ -943,6 +955,8 @@ export function PackagingMaterialTestingModal({
                     </div>
                   </div>
                 )}
+
+                {!searchQuery && <PackagingAtAGlance lang={lang} />}
 
                 {/* Topic grid */}
                 {filteredTopics.length > 0 && (
