@@ -35,6 +35,7 @@ import { ionExchangeContent } from "@/lib/content/chromatography/ion-exchange-co
 import { sizeExclusionContent } from "@/lib/content/chromatography/size-exclusion-content";
 import { testingMethodsContent } from "@/lib/content/chromatography/testing-methods-content";
 import { HplcFlowDiagram } from "@/components/dairy-diagrams";
+import { ChromatographyHomeVisuals, chromatographyPracticalContent } from "./chromatography-upgrade-visuals";
 
 // ─────────────────────────────────────────────
 // Language-aware UI label helpers
@@ -44,7 +45,7 @@ const LABELS = {
     backToTopics: "Topics par Wapas",
     topics: "Topics",
     modules: "Methods",
-    langPill: "Chromatography Hindi Content",
+    langPill: "Chromatography Hinglish Content",
     topicsCount: (n: number) => `${n} topics`,
   },
   en: {
@@ -183,7 +184,7 @@ const TopicContent = ({ content, accent }: { content: any, accent: string }) => 
 const getTopicGroups = (topicMap: any, lang: "hi" | "en") => {
   return [
     {
-      groupLabel: lang === "hi" ? "उन्नत क्रोमैटोग्राफी (Advanced Chromatography)" : "Advanced Chromatography",
+      groupLabel: lang === "hi" ? "Advanced Chromatography (Unnat Chromatography)" : "Advanced Chromatography",
       groupIcon: Activity,
       topics: [
         {
@@ -213,7 +214,7 @@ const getTopicGroups = (topicMap: any, lang: "hi" | "en") => {
       ],
     },
     {
-      groupLabel: lang === "hi" ? "मानक और पृथक्करण (Standard & Separation)" : "Standard & Separation",
+      groupLabel: lang === "hi" ? "Standard aur Separation" : "Standard & Separation",
       groupIcon: Layers,
       topics: [
         {
@@ -255,7 +256,7 @@ const getTopicGroups = (topicMap: any, lang: "hi" | "en") => {
       ],
     },
     {
-      groupLabel: lang === "hi" ? "परीक्षण के तरीके (Testing Methods)" : "Testing Methods",
+      groupLabel: lang === "hi" ? "Testing Methods (Parikshan ke Tarike)" : "Testing Methods",
       groupIcon: ListChecks,
       topics: [
         {
@@ -269,6 +270,19 @@ const getTopicGroups = (topicMap: any, lang: "hi" | "en") => {
           colorClass: "text-red-600",
           bgClass: "bg-red-50 hover:bg-red-100",
           borderClass: "border-red-200 hover:border-red-400",
+          wide: true
+        },
+        {
+          value: "practical",
+          title: topicMap.practical?.mainTitle || "Calculations & Troubleshooting",
+          subtitle: "Rs, k, alpha, plates, Rf + checklist",
+          icon: Activity,
+          accent: "teal",
+          badge: "New",
+          badgeVariant: "secondary" as const,
+          colorClass: "text-teal-600",
+          bgClass: "bg-teal-50 hover:bg-teal-100",
+          borderClass: "border-teal-200 hover:border-teal-400",
           wide: true
         },
       ],
@@ -301,6 +315,7 @@ export function ChromatographyModal({
     "ion-exchange": t(ionExchangeContent),
     "size-exclusion": t(sizeExclusionContent),
     "testing-methods": t(testingMethodsContent),
+    "practical": t(chromatographyPracticalContent),
   };
 
   const TOPIC_GROUPS = getTopicGroups(topicMap, lang) as any;
@@ -350,7 +365,7 @@ export function ChromatographyModal({
   const getDialogDescription = () => {
     if (selectedTopicData && selectedTopicData.description) return selectedTopicData.description;
     return lang === "hi" 
-        ? "डेयरी उद्योग में उपयोग किए जाने वाले विभिन्न क्रोमैटोग्राफी विधियों का अन्वेषण करें।"
+        ? "Dairy industry me use hone wali chromatography methods ko detail me samjho."
         : "Explore different chromatography methods used in the dairy industry.";
   };
 
@@ -444,7 +459,8 @@ export function ChromatographyModal({
           /* ── Topic Grid / Home View ─────────────── */
           <div className="flex-1 min-h-0 overflow-hidden bg-slate-50/50">
             <ScrollArea className="h-full w-full" viewportRef={scrollAreaRef}>
-              <div className="p-3 sm:p-4 md:p-6 space-y-4 sm:space-y-7 max-w-6xl mx-auto">
+              <div className="p-3 sm:p-4 md:p-6 space-y-4 sm:space-y-7 max-w-6xl mx-auto min-w-0">
+                <ChromatographyHomeVisuals lang={lang} />
                 {TOPIC_GROUPS.map((group: any) => (
                   <div key={group.groupLabel}>
 
@@ -463,7 +479,7 @@ export function ChromatographyModal({
                     </div>
 
                     {/* Cards grid */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 min-w-0">
                       {group.topics.map((topic: any) => (
                         <button
                           key={topic.value}
@@ -472,7 +488,7 @@ export function ChromatographyModal({
                             relative flex items-start p-3 sm:p-4 rounded-xl border-2 transition-all duration-200
                             text-left shadow-sm hover:shadow-md hover:-translate-y-1
                             ${topic.bgClass} ${topic.borderClass}
-                            group w-full bg-white box-border
+                            group w-full min-w-0 bg-white box-border
                             ${(topic as any).wide ? "sm:col-span-2 lg:col-span-3" : ""}
                           `}
                         >

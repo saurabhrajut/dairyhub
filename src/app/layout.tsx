@@ -1,3 +1,4 @@
+// rollout: Chromatography upgrade visuals calculations checklist troubleshooting both languages
 // rollout: Sarathi language dropdown near typing
 // rollout: Sarathi energetic clear male voice, orb only no screen glow
 // rollout: Sarathi voice react iPhone TTS language selector bottom typing
