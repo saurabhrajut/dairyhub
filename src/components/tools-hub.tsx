@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   Calculator,
   Beaker,
@@ -22,13 +22,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/hooks/use-toast";
 import { SnfFormulaSelector, SnfFormulaComparison, SNF_FORMULA_OPTIONS, formatSnfPercent, useSnfFormula } from "@/components/snf-formula-selector";
 
+import { guardCalcResult, INVALID_CALC_INPUT_MESSAGE } from "@/lib/calc-guard";
 interface ToolsHubProps {
   onOpenModal: (modalId: string) => void;
 }
 
 export function ToolsHub({ onOpenModal }: ToolsHubProps) {
+  const { toast } = useToast();
   // 1. SNF & TS Calculator State
   const [clrInput, setClrInput] = useState<string>("28");
   const [fatInput, setFatInput] = useState<string>("4.5");
@@ -58,8 +61,10 @@ export function ToolsHub({ onOpenModal }: ToolsHubProps) {
     if (!isNaN(clr) && !isNaN(fat)) {
       const snf = SNF_FORMULA_OPTIONS[snfFormula].calc(clr, fat);
       const ts = fat + snf;
-      setSnfResult(parseFloat(formatSnfPercent(snf)));
-      setTsResult(parseFloat(ts.toFixed(2)));
+      setSnfResult(guardCalcResult(parseFloat(formatSnfPercent(snf)), () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
+      setTsResult(guardCalcResult(parseFloat(ts.toFixed(2)), () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
+    } else {
+      toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE });
     }
   };
 
@@ -69,7 +74,9 @@ export function ToolsHub({ onOpenModal }: ToolsHubProps) {
     const temp = parseFloat(obsTemp);
     if (!isNaN(clr) && !isNaN(temp)) {
       const corr = clr + (temp - 20) * 0.2;
-      setCorrectedClr(parseFloat(corr.toFixed(1)));
+      setCorrectedClr(guardCalcResult(parseFloat(corr.toFixed(1)), () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
+    } else {
+      toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE });
     }
   };
 
@@ -79,7 +86,9 @@ export function ToolsHub({ onOpenModal }: ToolsHubProps) {
     const m = parseFloat(milkVol);
     if (!isNaN(v) && !isNaN(m) && m > 0) {
       const acid = (v * 0.009 / m) * 100;
-      setAcidityResult(parseFloat(acid.toFixed(3)));
+      setAcidityResult(guardCalcResult(parseFloat(acid.toFixed(3)), () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
+    } else {
+      toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE });
     }
   };
 
@@ -89,10 +98,47 @@ export function ToolsHub({ onOpenModal }: ToolsHubProps) {
     const waterL = parseFloat(tankWaterLiters);
     if (!isNaN(targetP) && !isNaN(waterL) && waterL > 0) {
       const lyeL = (waterL * targetP) / (70 - targetP);
-      setLyeReqLiters(parseFloat(lyeL.toFixed(1)));
+      setLyeReqLiters(guardCalcResult(parseFloat(lyeL.toFixed(1)), () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
+    } else {
+      toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE });
     }
   };
 
+    // Stale-result guard: input badalte hi purana snfResult clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([clrInput, fatInput, snfFormula]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setSnfResult(null); }
+  }, [clrInput, fatInput, snfFormula]);
+  // Stale-result guard: input badalte hi purana tsResult clear (dobara Calculate karna hoga)
+  const staleGuardRef2 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([clrInput, fatInput, snfFormula]);
+    if (staleGuardRef2.current === null) { staleGuardRef2.current = snapshot; return; }
+    if (staleGuardRef2.current !== snapshot) { staleGuardRef2.current = snapshot; setTsResult(null); }
+  }, [clrInput, fatInput, snfFormula]);
+  // Stale-result guard: input badalte hi purana correctedClr clear (dobara Calculate karna hoga)
+  const staleGuardRef3 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([obsClr, obsTemp]);
+    if (staleGuardRef3.current === null) { staleGuardRef3.current = snapshot; return; }
+    if (staleGuardRef3.current !== snapshot) { staleGuardRef3.current = snapshot; setCorrectedClr(null); }
+  }, [obsClr, obsTemp]);
+  // Stale-result guard: input badalte hi purana acidityResult clear (dobara Calculate karna hoga)
+  const staleGuardRef4 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([naohVol, milkVol]);
+    if (staleGuardRef4.current === null) { staleGuardRef4.current = snapshot; return; }
+    if (staleGuardRef4.current !== snapshot) { staleGuardRef4.current = snapshot; setAcidityResult(null); }
+  }, [naohVol, milkVol]);
+  // Stale-result guard: input badalte hi purana lyeReqLiters clear (dobara Calculate karna hoga)
+  const staleGuardRef5 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([targetLyePercent, tankWaterLiters]);
+    if (staleGuardRef5.current === null) { staleGuardRef5.current = snapshot; return; }
+    if (staleGuardRef5.current !== snapshot) { staleGuardRef5.current = snapshot; setLyeReqLiters(null); }
+  }, [targetLyePercent, tankWaterLiters]);
   return (
     <div className="space-y-6 pb-12 animate-fadeIn">
       {/* FEATURED: NTA / GATE Style 120 Qs Test Series Card */}

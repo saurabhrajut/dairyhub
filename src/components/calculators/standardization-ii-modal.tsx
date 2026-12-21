@@ -1,13 +1,7 @@
 
 "use client"
 
-import {
-  useState,
-  memo,
-  useCallback,
-  useEffect,
-  useMemo
-} from "react";
+import { useState, memo, useCallback, useEffect, useMemo, useRef } from "react";
 import {
   Dialog,
   DialogContent,
@@ -40,6 +34,7 @@ import { Badge } from "@/components/ui/badge";
 
 import dynamic from "next/dynamic";
 
+import { guardCalcResult, INVALID_CALC_INPUT_MESSAGE } from "@/lib/calc-guard";
 const MostAdvancedStandardizationCalc = dynamic(() => import("./most-advanced-standardization-calc").then(m => ({ default: m.MostAdvancedStandardizationCalc })), { 
   ssr: false, 
   loading: () => <div className="flex items-center justify-center p-8"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div></div> 
@@ -483,13 +478,13 @@ function FatSnfClrTsCalc() {
             steps.push(`             ≈ ${newSnf.toFixed(6)} × 0.38`);
             steps.push(`             ≈ ${protein.toFixed(6)}%`);
             
-            setResult({
+            setResult(guardCalcResult({
                 snf: newSnf,
                 clr: newClr,
                 ts: newTs,
                 lactose,
                 protein
-            });
+            }, undefined, null));
         } else {
             steps.push(`\n   ❌ Cannot calculate additional components due to invalid values`);
         }
@@ -518,6 +513,13 @@ function FatSnfClrTsCalc() {
 
     }, [inputs, basis, formula, customConstants]);
     
+      // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([inputs.fat, inputs.clr, inputs.snf, formula, basis, customConstants.fatMultiplier, customConstants.constant]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); setCalculationSteps([]); }
+  }, [inputs.fat, inputs.clr, inputs.snf, formula, basis, customConstants.fatMultiplier, customConstants.constant]);
     return (
         <CalculatorCard 
             title="Fat, SNF, CLR & TS Calculator" 
@@ -1031,7 +1033,7 @@ function MilkBlendingCalc() {
         const finalQtyLiters = totalQtyKg / componentProps.milkDensity;
 
         setCalculationSteps(steps);
-        setResult({
+        setResult(guardCalcResult({
             finalQtyKg: totalQtyKg,
             finalQtyLiters,
             finalFat,
@@ -1039,10 +1041,17 @@ function MilkBlendingCalc() {
             finalSnf,
             finalTs,
             blendedMilks: processedMilks
-        });
+        }, () => { setError(INVALID_CALC_INPUT_MESSAGE); setCalculationSteps([]); }, null));
 
     }, [milks, calculateSnf, snfFormula, customConstants]);
 
+      // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([milks, snfFormula, customConstants.fatMultiplier, customConstants.constant]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); setError(null); setCalculationSteps([]); }
+  }, [milks, snfFormula, customConstants.fatMultiplier, customConstants.constant]);
     return (
         <CalculatorCard 
             title="Multi-Milk Blending Calculator" 
@@ -1291,7 +1300,7 @@ function FatSnfAdjustmentCalc() {
         }
         const formula = snfFormulas[snfFormula as keyof typeof snfFormulas] || snfFormulas.isi;
         return formula.inverse(snf, fat);
-    }, [baseBasis, inputs.baseFat, inputs.baseSnf, snfFormula, customConstants]);
+    }, [baseBasis, inputs.baseFat, inputs.baseSnf, snfFormula, customConstants, inputs.baseClr]);
 
     const targetSnf = useMemo(() => {
         if (targetBasis === 'snf') {
@@ -1316,7 +1325,7 @@ function FatSnfAdjustmentCalc() {
         }
         const formula = snfFormulas[snfFormula as keyof typeof snfFormulas] || snfFormulas.isi;
         return formula.inverse(snf, fat);
-    }, [targetBasis, inputs.targetFat, inputs.targetSnf, snfFormula, customConstants]);
+    }, [targetBasis, inputs.targetFat, inputs.targetSnf, snfFormula, customConstants, inputs.targetClr]);
     
     const adjustmentCompSnf = useMemo(() => {
         if (adjustmentComponent === 'water') return 0;
@@ -1482,7 +1491,7 @@ function FatSnfAdjustmentCalc() {
         steps.push(`   Fat: ${finalFat.toFixed(4)}%, SNF: ${finalSnf.toFixed(4)}%`);
 
         setCalculationSteps(steps);
-        setResult({
+        setResult(guardCalcResult({
             mainCompName: mainComp.name,
             mainCompQty: mainCompNeeded,
             mainCompQtyLiters: mainCompNeeded / componentProps.milkDensity,
@@ -1497,10 +1506,17 @@ function FatSnfAdjustmentCalc() {
             targetSnf: St_percent,
             fatError: Math.abs(finalFat - Ft_percent),
             snfError: Math.abs(finalSnf - St_percent)
-        });
+        }, () => { setError(INVALID_CALC_INPUT_MESSAGE); setCalculationSteps([]); }, null));
 
-    }, [inputs, adjustmentComponent, baseUnit, baseSnf, baseClrCalculated, baseBasis, adjustmentCompSnf, calculateSnf]);
+    }, [inputs, adjustmentComponent, baseUnit, baseSnf, baseClrCalculated, baseBasis, adjustmentCompSnf, calculateSnf, targetSnf]);
 
+      // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([adjustmentComponent, baseBasis, baseUnit, inputs.baseQty, inputs.baseFat, inputs.targetFat, inputs.richMilkFat, inputs.richMilkClr, inputs.skimMilkFat, inputs.skimMilkClr, inputs.creamFat, inputs.creamClr, inputs.baseClr, inputs.baseSnf, baseSnf, targetSnf, adjustmentCompSnf, baseClrCalculated]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); setError(null); setCalculationSteps([]); }
+  }, [adjustmentComponent, baseBasis, baseUnit, inputs.baseQty, inputs.baseFat, inputs.targetFat, inputs.richMilkFat, inputs.richMilkClr, inputs.skimMilkFat, inputs.skimMilkClr, inputs.creamFat, inputs.creamClr, inputs.baseClr, inputs.baseSnf, baseSnf, targetSnf, adjustmentCompSnf, baseClrCalculated]);
     return (
         <CalculatorCard 
             title="Fat & SNF Adjustment Calculator" 
@@ -1968,7 +1984,7 @@ function TwoMilkBlendingToTargetCalc() {
         }
         const formula = snfFormulas[snfFormula as keyof typeof snfFormulas] || snfFormulas.isi;
         return !isNaN(fat) && !isNaN(snf) ? formula.inverse(snf, fat) : 0;
-    }, [m1Basis, inputs.f1, inputs.s1, snfFormula, customConstants]);
+    }, [m1Basis, inputs.f1, inputs.s1, snfFormula, customConstants, inputs.c1]);
 
     const m2Snf = useMemo(() => {
         if (m2Basis === 'snf') return parseFloat(inputs.s2) || 0;
@@ -1988,7 +2004,7 @@ function TwoMilkBlendingToTargetCalc() {
         }
         const formula = snfFormulas[snfFormula as keyof typeof snfFormulas] || snfFormulas.isi;
         return !isNaN(fat) && !isNaN(snf) ? formula.inverse(snf, fat) : 0;
-    }, [m2Basis, inputs.f2, inputs.s2, snfFormula, customConstants]);
+    }, [m2Basis, inputs.f2, inputs.s2, snfFormula, customConstants, inputs.c2]);
 
     const targetSnf = useMemo(() => {
         if (targetBasis === 'snf') return parseFloat(inputs.sTarget) || 0;
@@ -2008,7 +2024,7 @@ function TwoMilkBlendingToTargetCalc() {
         }
         const formula = snfFormulas[snfFormula as keyof typeof snfFormulas] || snfFormulas.isi;
         return !isNaN(fat) && !isNaN(snf) ? formula.inverse(snf, fat) : 0;
-    }, [targetBasis, inputs.fTarget, inputs.sTarget, snfFormula, customConstants]);
+    }, [targetBasis, inputs.fTarget, inputs.sTarget, snfFormula, customConstants, inputs.cTarget]);
 
     const getMilkDensity = (clr?: number) => (clr && clr > 0 ? 1 + clr / 1000 : 1.03);
 
@@ -2129,17 +2145,24 @@ function TwoMilkBlendingToTargetCalc() {
         const d2 = getMilkDensity(C2);
 
         setCalculationSteps(steps);
-        setResult({
+        setResult(guardCalcResult({
             q1, q2,
             q1Liters: q1 / d1,
             q2Liters: q2 / d2,
             totalQtyKg: QT,
             finalFat, finalClr, finalSnf, targetSnf, clrDifference,
             adjustment
-        });
+        }, () => { setError(INVALID_CALC_INPUT_MESSAGE); setCalculationSteps([]); }, null));
 
-    }, [inputs, totalQtyUnit, calculateSnf, snfFormula, m1Basis, m2Basis, targetBasis, m1ClrCalculated, m2ClrCalculated, targetClrCalculated, targetSnf]);
+    }, [inputs, totalQtyUnit, calculateSnf, snfFormula, m1Basis, m2Basis, targetBasis, m1ClrCalculated, m2ClrCalculated, targetClrCalculated, targetSnf, m1Snf, m2Snf]);
 
+      // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([inputs.f1, inputs.f2, inputs.fTarget, inputs.qTotal, inputs.s1, inputs.s2, inputs.sTarget, m1Basis, m2Basis, targetBasis, totalQtyUnit, m1ClrCalculated, m2ClrCalculated, targetClrCalculated, m1Snf, m2Snf, targetSnf]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); setError(null); setCalculationSteps([]); }
+  }, [inputs.f1, inputs.f2, inputs.fTarget, inputs.qTotal, inputs.s1, inputs.s2, inputs.sTarget, m1Basis, m2Basis, targetBasis, totalQtyUnit, m1ClrCalculated, m2ClrCalculated, targetClrCalculated, m1Snf, m2Snf, targetSnf]);
     return (
         <CalculatorCard 
             title="Advanced Two-Milk Blending to Target" 
@@ -2598,7 +2621,7 @@ function TwoComponentStandardizationCalc() {
         }
         const formula = snfFormulas[snfFormula as keyof typeof snfFormulas] || snfFormulas.isi;
         return !isNaN(fat) && !isNaN(snf) ? formula.inverse(snf, fat) : 0;
-    }, [initialBasis, inputs.Fi, inputs.Si, snfFormula, customConstants]);
+    }, [initialBasis, inputs.Fi, inputs.Si, snfFormula, customConstants, inputs.CLRi]);
 
     const targetSnf = useMemo(() => {
         if (targetBasis === 'snf') return parseFloat(inputs.St) || 0;
@@ -2618,7 +2641,7 @@ function TwoComponentStandardizationCalc() {
         }
         const formula = snfFormulas[snfFormula as keyof typeof snfFormulas] || snfFormulas.isi;
         return !isNaN(fat) && !isNaN(snf) ? formula.inverse(snf, fat) : 0;
-    }, [targetBasis, inputs.Ft, inputs.St, snfFormula, customConstants]);
+    }, [targetBasis, inputs.Ft, inputs.St, snfFormula, customConstants, inputs.CLRt]);
 
     const creamSnf = useMemo(() => {
         if (adjBasis === 'snf') return parseFloat(inputs.Sc) || 0;
@@ -2638,7 +2661,7 @@ function TwoComponentStandardizationCalc() {
         }
         const formula = snfFormulas[snfFormula as keyof typeof snfFormulas] || snfFormulas.isi;
         return !isNaN(fat) && !isNaN(snf) ? formula.inverse(snf, fat) : 0;
-    }, [adjBasis, inputs.Fc, inputs.Sc, snfFormula, customConstants]);
+    }, [adjBasis, inputs.Fc, inputs.Sc, snfFormula, customConstants, inputs.CLRc]);
 
     const richMilkSnf = useMemo(() => {
         if (adjBasis === 'snf') return parseFloat(inputs.Sr) || 0;
@@ -2658,7 +2681,7 @@ function TwoComponentStandardizationCalc() {
         }
         const formula = snfFormulas[snfFormula as keyof typeof snfFormulas] || snfFormulas.isi;
         return !isNaN(fat) && !isNaN(snf) ? formula.inverse(snf, fat) : 0;
-    }, [adjBasis, inputs.Fr, inputs.Sr, snfFormula, customConstants]);
+    }, [adjBasis, inputs.Fr, inputs.Sr, snfFormula, customConstants, inputs.CLRr]);
 
     const skimMilkSnf = useMemo(() => {
         if (adjBasis === 'snf') return parseFloat(inputs.Ss) || 0;
@@ -2678,7 +2701,7 @@ function TwoComponentStandardizationCalc() {
         }
         const formula = snfFormulas[snfFormula as keyof typeof snfFormulas] || snfFormulas.isi;
         return !isNaN(fat) && !isNaN(snf) ? formula.inverse(snf, fat) : 0;
-    }, [adjBasis, inputs.Fs, inputs.Ss, snfFormula, customConstants]);
+    }, [adjBasis, inputs.Fs, inputs.Ss, snfFormula, customConstants, inputs.CLRs]);
 
     const calculate = useCallback(() => {
         setResults(null);
@@ -2861,7 +2884,7 @@ function TwoComponentStandardizationCalc() {
         steps.push(`   CLR: ${finalClr.toFixed(4)}`);
 
         setCalculationSteps(steps);
-        setResults({
+        setResults(guardCalcResult({
             x: X, y: Y, z: Z,
             Vf, VfLiters: Vf / componentProps.milkDensity,
             finalFatPercent, finalSnfPercent, finalClr,
@@ -2870,10 +2893,17 @@ function TwoComponentStandardizationCalc() {
             fatError: Math.abs(finalFatPercent - parseFloat(inputs.Ft)),
             clrError: Math.abs(finalClr - CLRt),
             snfError: Math.abs(finalSnfPercent - (SNFt * 100))
-        });
+        }, () => { setError(INVALID_CALC_INPUT_MESSAGE); setCalculationSteps([]); }, null));
 
     }, [inputs, correctionType, milkUnit, calculateSnf, snfFormula, initialBasis, initialSnf, initialClrCalculated, targetBasis, targetSnf, targetClrCalculated, creamSnf, creamClrCalculated, richMilkSnf, richMilkClrCalculated, skimMilkSnf, skimMilkClrCalculated, adjBasis, customConstants]);
 
+      // Stale-result guard: input badalte hi purana results clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([correctionType, milkUnit, snfFormula, customConstants.fatMultiplier, customConstants.constant, inputs.V0, inputs.Fi, inputs.Ft, inputs.smpSnf, inputs.smpFat, inputs.Fr, inputs.Fs, inputs.Fc, initialClrCalculated, targetClrCalculated, initialSnf, targetSnf, richMilkSnf, richMilkClrCalculated, skimMilkSnf, skimMilkClrCalculated, creamSnf, creamClrCalculated]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResults(null); setError(null); setCalculationSteps([]); }
+  }, [correctionType, milkUnit, snfFormula, customConstants.fatMultiplier, customConstants.constant, inputs.V0, inputs.Fi, inputs.Ft, inputs.smpSnf, inputs.smpFat, inputs.Fr, inputs.Fs, inputs.Fc, initialClrCalculated, targetClrCalculated, initialSnf, targetSnf, richMilkSnf, richMilkClrCalculated, skimMilkSnf, skimMilkClrCalculated, creamSnf, creamClrCalculated]);
     return (
         <CalculatorCard 
             title="Automated Milk Standardization" 
@@ -3420,7 +3450,7 @@ function FatBlendingCalc() {
         steps.push(`✅ **VERIFICATION**\nTotal: ${(qtyHigh + qtyLow).toFixed(4)} kg`);
 
         setCalculationSteps(steps);
-        setResult({
+        setResult(guardCalcResult({
             qtyHigh,
             qtyLow,
             qtyHighLiters,
@@ -3432,10 +3462,17 @@ function FatBlendingCalc() {
             highFatValue: h,
             lowFatValue: l,
             targetFatValue: t
-        });
+        }, () => { setError(INVALID_CALC_INPUT_MESSAGE); setCalculationSteps([]); }, null));
 
     }, [highFat, lowFat, targetFat, batchSize, batchUnit]);
     
+      // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([highFat, lowFat, targetFat, batchSize, batchUnit]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); setError(null); setCalculationSteps([]); }
+  }, [highFat, lowFat, targetFat, batchSize, batchUnit]);
     return (
         <div className="p-4 max-w-4xl mx-auto"> 
             {/* Using a simple div wrapper instead of CalculatorCard for demo context, replace with your Card */}
@@ -3817,7 +3854,7 @@ function ReconstitutedMilkCalc() {
         steps.push(`   TS: ${finalTS.toFixed(2)}%, Fat: ${finalFat.toFixed(2)}%, SNF: ${finalSNF.toFixed(2)}%`);
 
         setCalculationSteps(steps);
-        setResult({
+        setResult(guardCalcResult({
             powderNeeded,
             waterNeeded,
             totalQtyKg: qty,
@@ -3826,10 +3863,17 @@ function ReconstitutedMilkCalc() {
             finalFat,
             finalSNF,
             reconstitutionRatio
-        });
+        }, () => { setError(INVALID_CALC_INPUT_MESSAGE); setCalculationSteps([]); }, null));
 
     }, [inputs, batchUnit]);
 
+      // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([inputs.batchQty, inputs.targetTS, inputs.powderTS, inputs.targetFat, inputs.powderFat, batchUnit]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); setError(null); setCalculationSteps([]); }
+  }, [inputs.batchQty, inputs.targetTS, inputs.powderTS, inputs.targetFat, inputs.powderFat, batchUnit]);
     return (
         <CalculatorCard 
             title="Reconstituted Milk Calculator" 
@@ -4171,7 +4215,7 @@ function RecombinedMilkCalc() {
         }
         const formula = snfFormulas[inputs.formula as keyof typeof snfFormulas] || snfFormulas.isi;
         return !isNaN(fat) && !isNaN(snf) ? formula.inverse(snf, fat) : 0;
-    }, [targetBasis, inputs.targetFat, inputs.targetSnf, inputs.formula, inputs.customFatMultiplier, inputs.customConstant]);
+    }, [targetBasis, inputs.targetFat, inputs.targetSnf, inputs.formula, inputs.customFatMultiplier, inputs.customConstant, inputs.targetClr]);
 
     const calculate = useCallback(() => {
         setResult(null);
@@ -4248,7 +4292,7 @@ function RecombinedMilkCalc() {
         steps.push(`   Fat: ${finalFat.toFixed(2)}%, SNF: ${finalSnf.toFixed(2)}%, CLR: ${finalClr.toFixed(2)}`);
 
         setCalculationSteps(steps);
-        setResult({
+        setResult(guardCalcResult({
             smpNeeded: P,
             butterOilNeeded: B,
             waterNeeded: W,
@@ -4259,10 +4303,17 @@ function RecombinedMilkCalc() {
             finalTS,
             finalClr,
             targetSnf
-        });
+        }, () => { setError(INVALID_CALC_INPUT_MESSAGE); setCalculationSteps([]); }, null));
 
     }, [inputs, batchUnit, targetSnf, targetClrCalculated]);
 
+      // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([inputs.batchQty, inputs.targetFat, inputs.smpFat, inputs.smpSNF, inputs.fatSourceFat, inputs.formula, inputs.customFatMultiplier, inputs.customConstant, batchUnit, targetSnf, targetClrCalculated]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); setError(null); setCalculationSteps([]); }
+  }, [inputs.batchQty, inputs.targetFat, inputs.smpFat, inputs.smpSNF, inputs.fatSourceFat, inputs.formula, inputs.customFatMultiplier, inputs.customConstant, batchUnit, targetSnf, targetClrCalculated]);
     return (
         <CalculatorCard 
             title="Recombined Milk Calculator" 
@@ -4651,15 +4702,22 @@ function ClrCorrectionCalc() {
         steps.push(`   CLR = ${olrNum} + (${correction.toFixed(2)}) = ${clr.toFixed(2)}`);
 
         setCalculationSteps(steps);
-        setResult({
+        setResult(guardCalcResult({
             clr,
             olr: olrNum,
             temp: tempNum,
             correction,
             standardTemp
-        });
+        }, () => { setError(INVALID_CALC_INPUT_MESSAGE); setCalculationSteps([]); }, null));
     }, [olr, temp, standardTempSelect]);
 
+      // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([olr, temp, standardTempSelect]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); setError(null); setCalculationSteps([]); }
+  }, [olr, temp, standardTempSelect]);
     return (
         <CalculatorCard 
             title="CLR Temperature Correction Calculator" 
@@ -5005,7 +5063,7 @@ function KgFatSnfCalc() {
         steps.push(`     ✓ Water: ${waterKg.toFixed(6)} kg (${waterPercent.toFixed(4)}%)`);
 
         setCalculationSteps(steps);
-        setResult({
+        setResult(guardCalcResult({
             milkQtyKg: milkWeight,
             milkQtyLiters: milkLiters,
             fatKg,
@@ -5014,9 +5072,16 @@ function KgFatSnfCalc() {
             waterKg,
             fatPercent: fatVal,
             snfPercent: snfVal
-        });
+        }, () => { setError(INVALID_CALC_INPUT_MESSAGE); setCalculationSteps([]); }, null));
     }, [inputs, unit]);
 
+      // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([inputs.qty, inputs.fat, inputs.snf, unit]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); setError(null); setCalculationSteps([]); }
+  }, [inputs.qty, inputs.fat, inputs.snf, unit]);
     return (
         <CalculatorCard 
             title="Kg Fat & SNF Calculator" 
@@ -5274,7 +5339,7 @@ function ClrIncreaseCalc() {
         }
         const formula = snfFormulas[snfFormula as keyof typeof snfFormulas] || snfFormulas.isi;
         return !isNaN(fat) && !isNaN(snf) ? formula.inverse(snf, fat) : 0;
-    }, [initialBasis, inputs.fat, inputs.initialSnf, snfFormula, customConstants]);
+    }, [initialBasis, inputs.fat, inputs.initialSnf, snfFormula, customConstants, inputs.initialClr]);
 
     const targetSnf = useMemo(() => {
         if (targetBasis === 'snf') return parseFloat(inputs.targetSnf) || 0;
@@ -5294,7 +5359,7 @@ function ClrIncreaseCalc() {
         }
         const formula = snfFormulas[snfFormula as keyof typeof snfFormulas] || snfFormulas.isi;
         return !isNaN(fat) && !isNaN(snf) ? formula.inverse(snf, fat) : 0;
-    }, [targetBasis, inputs.fat, inputs.targetSnf, snfFormula, customConstants]);
+    }, [targetBasis, inputs.fat, inputs.targetSnf, snfFormula, customConstants, inputs.targetClr]);
 
     const calculate = useCallback(() => {
         setResult(null);
@@ -5366,7 +5431,7 @@ function ClrIncreaseCalc() {
         steps.push(`   Final Volume: ${finalVolume.toFixed(4)} kg`);
 
         setCalculationSteps(steps);
-        setResult({
+        setResult(guardCalcResult({
             smpNeeded,
             snfToAdd: snfKgToAdd,
             initialVolumeLiters: volumeInLiters,
@@ -5374,9 +5439,16 @@ function ClrIncreaseCalc() {
             finalVolume,
             clrIncrease,
             snfIncrease
-        });
+        }, () => { setError(INVALID_CALC_INPUT_MESSAGE); setCalculationSteps([]); }, null));
     }, [inputs, volumeUnit, initialBasis, initialSnf, initialClrCalculated, targetBasis, targetSnf, targetClrCalculated, snfFormula]);
 
+      // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([inputs.initialVolume, inputs.fat, inputs.smpSnf, volumeUnit, initialClrCalculated, targetClrCalculated, initialSnf, targetSnf]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); setError(null); setCalculationSteps([]); }
+  }, [inputs.initialVolume, inputs.fat, inputs.smpSnf, volumeUnit, initialClrCalculated, targetClrCalculated, initialSnf, targetSnf]);
     return (
         <CalculatorCard 
             title="CLR Increase Calculator (SMP Addition)" 
@@ -5894,7 +5966,7 @@ function ClrBlendingCalc() {
         steps.push(`   Blended SNF: ${blendedSnf.toFixed(4)}%`);
 
         setCalculationSteps(steps);
-        setResult({
+        setResult(guardCalcResult({
             qtyHigh,
             qtyLow,
             qtyHighLiters: qtyHigh / componentProps.milkDensity,
@@ -5903,9 +5975,16 @@ function ClrBlendingCalc() {
             partsHigh,
             partsLow,
             totalParts
-        });
+        }, () => { setError(INVALID_CALC_INPUT_MESSAGE); setCalculationSteps([]); }, null));
     }, [inputs, batchUnit, resolvedHighClr, resolvedHighSnf, resolvedLowClr, resolvedLowSnf, resolvedTargetClr, resolvedTargetSnf]);
 
+      // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([inputs.batchSize, inputs.highFat, inputs.lowFat, inputs.targetFat, batchUnit, resolvedHighClr, resolvedLowClr, resolvedTargetClr, resolvedHighSnf, resolvedLowSnf, resolvedTargetSnf]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); setError(null); setCalculationSteps([]); }
+  }, [inputs.batchSize, inputs.highFat, inputs.lowFat, inputs.targetFat, batchUnit, resolvedHighClr, resolvedLowClr, resolvedTargetClr, resolvedHighSnf, resolvedLowSnf, resolvedTargetSnf]);
     return (
         <CalculatorCard 
             title="CLR Blending (Pearson Square)" 

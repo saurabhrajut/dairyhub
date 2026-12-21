@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 import {
   Dialog,
@@ -33,6 +33,7 @@ import { LabCalcGuides, type LabGuideKey } from "./lab-calc-guides";
 import { LearningCheck } from "@/components/learning-check";
 import { useToast } from "@/hooks/use-toast";
 
+import { guardCalcResult, INVALID_CALC_INPUT_MESSAGE } from "@/lib/calc-guard";
 import { QRCodeSVG } from "qrcode.react"; // Ensure you run: npm install qrcode.react
 
 // ===== MISSING DATA & TYPES DEFINITIONS =====
@@ -356,8 +357,8 @@ function AcidityCheckCalc() {
 
         setIsCalculating(true);
         
-        setTimeout(() => {
-            const acidity = (9 * V * N) / W;
+        const __staleToken1 = ++staleCalcTokenRef.current; setTimeout(() => {
+            if (staleCalcTokenRef.current !== __staleToken1) return; const acidity = (9 * V * N) / W;
             const acidityPrecise = parseFloat(acidity.toFixed(4));
             
             const step1 = V * N;
@@ -384,7 +385,7 @@ function AcidityCheckCalc() {
                 }
             }
             
-            setResult({
+            setResult(guardCalcResult({
                 acidity: acidityPrecise,
                 quality,
                 qualityColor,
@@ -395,13 +396,21 @@ function AcidityCheckCalc() {
                     step3: step3.toFixed(4)
                 },
                 inputs: { W, V, N }
-            });
+            }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
             setIsCalculating(false);
         }, 500);
     };
     
     const colors = productColors[productType];
     
+      const staleCalcTokenRef = useRef(0);
+  // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([productType, inputs.sampleWeight, inputs.titreValue, inputs.naohNormality]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); staleCalcTokenRef.current += 1; setIsCalculating(false); }
+  }, [productType, inputs.sampleWeight, inputs.titreValue, inputs.naohNormality]);
     return (
         <div className="space-y-6">
             <div className={`p-4 rounded-lg border-2 ${colors.border} ${colors.bg} transition-all duration-300`}>
@@ -623,8 +632,8 @@ function AcidityMaintenanceCalc() {
 
         setIsCalculating(true);
         
-        setTimeout(() => {
-            const acidityToNeutralizePercent = initial - target;
+        const __staleToken1 = ++staleCalcTokenRef.current; setTimeout(() => {
+            if (staleCalcTokenRef.current !== __staleToken1) return; const acidityToNeutralizePercent = initial - target;
             const totalLacticAcidGrams = (acidityToNeutralizePercent / 100) * qtyInKg * 1000;
             
             const MM_LACTIC_ACID = 90.08;
@@ -640,7 +649,7 @@ function AcidityMaintenanceCalc() {
             const molesNaHCO3 = molesLacticAcid;
             const gramsNaHCO3 = molesNaHCO3 * MM_NAHCO3;
 
-            setResults({
+            setResults(guardCalcResult({
                 naoh: gramsNaOH.toFixed(3),
                 na2co3: gramsNa2CO3.toFixed(3),
                 nahco3: gramsNaHCO3.toFixed(3),
@@ -650,11 +659,19 @@ function AcidityMaintenanceCalc() {
                     lacticAcidGrams: totalLacticAcidGrams.toFixed(4),
                     molesLactic: molesLacticAcid.toFixed(6)
                 }
-            });
+            }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
             setIsCalculating(false);
         }, 500);
     };
 
+      const staleCalcTokenRef = useRef(0);
+  // Stale-result guard: input badalte hi purana results clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([inputs.milkQty, inputs.initialAcidity, inputs.targetAcidity, milkUnit]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResults(null); staleCalcTokenRef.current += 1; setIsCalculating(false); }
+  }, [inputs.milkQty, inputs.initialAcidity, inputs.targetAcidity, milkUnit]);
     return (
         <div className="space-y-6">
             <div className="bg-gradient-to-r from-green-50 to-emerald-50 p-4 rounded-lg border-2 border-green-300">
@@ -880,8 +897,8 @@ function IncreaseAcidityCalc() {
 
         setIsCalculating(true);
         
-        setTimeout(() => {
-            const acidityToIncreasePercent = target - initial;
+        const __staleToken1 = ++staleCalcTokenRef.current; setTimeout(() => {
+            if (staleCalcTokenRef.current !== __staleToken1) return; const acidityToIncreasePercent = target - initial;
             const gramsLacticAcidEquivalent = (acidityToIncreasePercent / 100) * qtyInKg * 1000;
             
             const MM_LACTIC = 90.08;
@@ -892,7 +909,7 @@ function IncreaseAcidityCalc() {
             const EQ_WT_CITRIC = MM_CITRIC / N_FACTOR_CITRIC;
             const gramsCitricAcid = gramsLacticAcidEquivalent * (EQ_WT_CITRIC / EQ_WT_LACTIC);
 
-            setResults({
+            setResults(guardCalcResult({
                 lactic: gramsLacticAcidEquivalent.toFixed(3),
                 citric: gramsCitricAcid.toFixed(3),
                 calculations: {
@@ -900,11 +917,19 @@ function IncreaseAcidityCalc() {
                     acidityIncrease: acidityToIncreasePercent.toFixed(4),
                     eqWtRatio: (EQ_WT_CITRIC / EQ_WT_LACTIC).toFixed(4)
                 }
-            });
+            }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
             setIsCalculating(false);
         }, 500);
     };
 
+      const staleCalcTokenRef = useRef(0);
+  // Stale-result guard: input badalte hi purana results clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([inputs.milkQty, inputs.initialAcidity, inputs.targetAcidity, milkUnit]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResults(null); staleCalcTokenRef.current += 1; setIsCalculating(false); }
+  }, [inputs.milkQty, inputs.initialAcidity, inputs.targetAcidity, milkUnit]);
     return (
         <div className="space-y-6">
             <div className="bg-gradient-to-r from-purple-50 to-pink-50 p-4 rounded-lg border-2 border-purple-300">
@@ -1200,8 +1225,8 @@ function PeroxideValueCalc() {
 
         setIsCalculating(true);
         
-        setTimeout(() => {
-            const pv = ((S - B) * N * 1000) / W;
+        const __staleToken1 = ++staleCalcTokenRef.current; setTimeout(() => {
+            if (staleCalcTokenRef.current !== __staleToken1) return; const pv = ((S - B) * N * 1000) / W;
             const pvPrecise = parseFloat(pv.toFixed(3));
             
             // Quality assessment based on FSSAI standards
@@ -1228,7 +1253,7 @@ function PeroxideValueCalc() {
             const step3 = step2 * 1000;
             const step4 = step3 / W;
             
-            setResult({
+            setResult(guardCalcResult({
                 pv: pvPrecise,
                 quality,
                 qualityColor,
@@ -1240,11 +1265,19 @@ function PeroxideValueCalc() {
                     step4: step4.toFixed(3)
                 },
                 inputs: { W, S, B, N }
-            });
+            }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
             setIsCalculating(false);
         }, 500);
     };
 
+      const staleCalcTokenRef = useRef(0);
+  // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([inputs.sampleWeight, inputs.sampleTitre, inputs.blankTitre, inputs.normality]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); staleCalcTokenRef.current += 1; setIsCalculating(false); }
+  }, [inputs.sampleWeight, inputs.sampleTitre, inputs.blankTitre, inputs.normality]);
     return (
         <CalculatorCard 
             title="🧪 Peroxide Value (PV) Calculator" 
@@ -1467,10 +1500,10 @@ function SaltPercentCalc() {
 
         setIsCalculating(true);
         
-        setTimeout(() => {
+        const __staleToken1 = ++staleCalcTokenRef.current; setTimeout(() => {
             // Equivalent weight of NaCl = 58.45 / 1 = 58.45 ≈ 58.5
             // But commonly used factor is 5.845 for percentage calculation
-            const saltPercent = (5.845 * V * N) / W;
+            if (staleCalcTokenRef.current !== __staleToken1) return; const saltPercent = (5.845 * V * N) / W;
             const saltPrecise = parseFloat(saltPercent.toFixed(3));
             
             let quality = '';
@@ -1496,7 +1529,7 @@ function SaltPercentCalc() {
             const step2 = step1 * 5.845;
             const step3 = step2 / W;
             
-            setResult({
+            setResult(guardCalcResult({
                 saltPercent: saltPrecise,
                 quality,
                 qualityColor,
@@ -1507,11 +1540,19 @@ function SaltPercentCalc() {
                     step3: step3.toFixed(3)
                 },
                 inputs: { W, V, N }
-            });
+            }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
             setIsCalculating(false);
         }, 500);
     };
 
+      const staleCalcTokenRef = useRef(0);
+  // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([inputs.sampleWeight, inputs.titrantVolume, inputs.normality]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); staleCalcTokenRef.current += 1; setIsCalculating(false); }
+  }, [inputs.sampleWeight, inputs.titrantVolume, inputs.normality]);
     return (
         <CalculatorCard 
             title="🧂 Salt Percentage Calculator" 
@@ -1721,10 +1762,10 @@ function FfaPercentCalc() {
 
         setIsCalculating(true);
         
-        setTimeout(() => {
+        const __staleToken1 = ++staleCalcTokenRef.current; setTimeout(() => {
             // FFA % as Oleic Acid = (28.2 × V × N) / W
             // Where 28.2 = Molecular weight of Oleic acid / 10 = 282 / 10
-            const ffaPercent = (28.2 * V * N) / W;
+            if (staleCalcTokenRef.current !== __staleToken1) return; const ffaPercent = (28.2 * V * N) / W;
             const acidValue = ffaPercent * 1.99; // Conversion factor
             const ffaPrecise = parseFloat(ffaPercent.toFixed(3));
             const avPrecise = parseFloat(acidValue.toFixed(3));
@@ -1753,7 +1794,7 @@ function FfaPercentCalc() {
             const step3 = step2 / W;
             const step4 = step3 * 1.99;
             
-            setResult({
+            setResult(guardCalcResult({
                 ffa: ffaPrecise,
                 acidValue: avPrecise,
                 quality,
@@ -1766,11 +1807,19 @@ function FfaPercentCalc() {
                     step4: step4.toFixed(3)
                 },
                 inputs: { W, V, N }
-            });
+            }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
             setIsCalculating(false);
         }, 500);
     };
 
+      const staleCalcTokenRef = useRef(0);
+  // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([inputs.sampleWeight, inputs.titrantVolume, inputs.normality]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); staleCalcTokenRef.current += 1; setIsCalculating(false); }
+  }, [inputs.sampleWeight, inputs.titrantVolume, inputs.normality]);
     return (
         <CalculatorCard 
             title="🧴 Free Fatty Acid (FFA) % Calculator" 
@@ -2016,8 +2065,8 @@ function OilPercentCalc() {
 
         setIsCalculating(true);
         
-        setTimeout(() => {
-            const fatPercent = (w6 * 100) / w3;
+        const __staleToken1 = ++staleCalcTokenRef.current; setTimeout(() => {
+            if (staleCalcTokenRef.current !== __staleToken1) return; const fatPercent = (w6 * 100) / w3;
             const fatPrecise = parseFloat(fatPercent.toFixed(3));
             
             let quality = '';
@@ -2039,7 +2088,7 @@ function OilPercentCalc() {
                 qualityIcon = <AlertCircle className="inline mr-2" size={20} />;
             }
             
-            setResult({
+            setResult(guardCalcResult({
                 fatPercent: fatPrecise,
                 sampleWeight: w3.toFixed(3),
                 oilWeight: w6.toFixed(3),
@@ -2047,11 +2096,19 @@ function OilPercentCalc() {
                 qualityColor,
                 qualityIcon,
                 inputs: { numW1, numW2, numW4, numW5, w3, w6 }
-            });
+            }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
             setIsCalculating(false);
         }, 500);
     };
 
+      const staleCalcTokenRef = useRef(0);
+  // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([inputs.w1, inputs.w2, inputs.w4, inputs.w5]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); staleCalcTokenRef.current += 1; setIsCalculating(false); }
+  }, [inputs.w1, inputs.w2, inputs.w4, inputs.w5]);
     return (
         <CalculatorCard 
             title="🫗 Oil/Fat % Calculator (Soxhlet Method)" 
@@ -2460,8 +2517,8 @@ function RMCalcByVolume() {
 
         setIsCalculating(true);
         
-        setTimeout(() => {
-            const rmValue = (r - b) * 1.1;
+        const __staleToken1 = ++staleCalcTokenRef.current; setTimeout(() => {
+            if (staleCalcTokenRef.current !== __staleToken1) return; const rmValue = (r - b) * 1.1;
             const rmPrecise = parseFloat(rmValue.toFixed(2));
             
             // Quality assessment based on standards
@@ -2495,7 +2552,7 @@ function RMCalcByVolume() {
             const step1 = r - b;
             const step2 = step1 * 1.1;
             
-            setResult({
+            setResult(guardCalcResult({
                 rmValue: rmPrecise,
                 quality,
                 qualityColor,
@@ -2506,11 +2563,19 @@ function RMCalcByVolume() {
                     step2: step2.toFixed(2)
                 },
                 inputs: { r, b }
-            });
+            }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
             setIsCalculating(false);
         }, 500);
     };
 
+      const staleCalcTokenRef = useRef(0);
+  // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([inputs.reading, inputs.blank]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); staleCalcTokenRef.current += 1; setIsCalculating(false); }
+  }, [inputs.reading, inputs.blank]);
     return (
         <div className="space-y-6">
             <div className="bg-gradient-to-r from-orange-50 to-red-50 p-4 rounded-lg border-2 border-orange-300">
@@ -2704,8 +2769,8 @@ function RMCalcByWeight() {
 
         setIsCalculating(true);
         
-        setTimeout(() => {
-            const rmValue = ((r - b) * 5.5) / w;
+        const __staleToken1 = ++staleCalcTokenRef.current; setTimeout(() => {
+            if (staleCalcTokenRef.current !== __staleToken1) return; const rmValue = ((r - b) * 5.5) / w;
             const rmPrecise = parseFloat(rmValue.toFixed(2));
             
             let quality = '';
@@ -2739,7 +2804,7 @@ function RMCalcByWeight() {
             const step2 = step1 * 5.5;
             const step3 = step2 / w;
             
-            setResult({
+            setResult(guardCalcResult({
                 rmValue: rmPrecise,
                 quality,
                 qualityColor,
@@ -2751,11 +2816,19 @@ function RMCalcByWeight() {
                     step3: step3.toFixed(2)
                 },
                 inputs: { r, b, w }
-            });
+            }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
             setIsCalculating(false);
         }, 500);
     };
 
+      const staleCalcTokenRef = useRef(0);
+  // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([inputs.reading, inputs.blank, inputs.weight]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); staleCalcTokenRef.current += 1; setIsCalculating(false); }
+  }, [inputs.reading, inputs.blank, inputs.weight]);
     return (
         <div className="space-y-6">
             <div className="bg-gradient-to-r from-amber-50 to-orange-50 p-4 rounded-lg border-2 border-amber-300">
@@ -2956,8 +3029,8 @@ function PVCalc() {
 
         setIsCalculating(true);
         
-        setTimeout(() => {
-            const pvValue = r - b;
+        const __staleToken1 = ++staleCalcTokenRef.current; setTimeout(() => {
+            if (staleCalcTokenRef.current !== __staleToken1) return; const pvValue = r - b;
             const pvPrecise = parseFloat(pvValue.toFixed(2));
             
             // Quality assessment based on standards
@@ -2988,18 +3061,26 @@ function PVCalc() {
                 productType = 'Unusual reading';
             }
             
-            setResult({
+            setResult(guardCalcResult({
                 pvValue: pvPrecise,
                 quality,
                 qualityColor,
                 qualityIcon,
                 productType,
                 inputs: { r, b }
-            });
+            }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
             setIsCalculating(false);
         }, 500);
     };
 
+      const staleCalcTokenRef = useRef(0);
+  // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([inputs.reading, inputs.blank]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); staleCalcTokenRef.current += 1; setIsCalculating(false); }
+  }, [inputs.reading, inputs.blank]);
     return (
         <div className="space-y-6">
             <div className="bg-gradient-to-r from-rose-50 to-pink-50 p-4 rounded-lg border-2 border-rose-300">
@@ -3998,9 +4079,9 @@ function CreamDilutionCalc() {
 
         setIsCalculating(true);
         
-        setTimeout(() => {
+        const __staleToken1 = ++staleCalcTokenRef.current; setTimeout(() => {
             // Dilution formula: W = Q × (F₁/F₂ - 1)
-            const waterToAdd = initialQty * (initialFat / targetFat - 1);
+            if (staleCalcTokenRef.current !== __staleToken1) return; const waterToAdd = initialQty * (initialFat / targetFat - 1);
             const finalVolume = initialQty + waterToAdd;
             
             // Quality assessment
@@ -4033,7 +4114,7 @@ function CreamDilutionCalc() {
             
             const ratio = initialFat / targetFat;
             
-            setResult({
+            setResult(guardCalcResult({
                 waterToAdd: waterToAdd.toFixed(2),
                 finalVolume: finalVolume.toFixed(2),
                 creamType,
@@ -4042,11 +4123,19 @@ function CreamDilutionCalc() {
                 qualityIcon,
                 ratio: ratio.toFixed(4),
                 inputs: { initialQty, initialFat, targetFat }
-            });
+            }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
             setIsCalculating(false);
         }, 500);
     };
 
+      const staleCalcTokenRef = useRef(0);
+  // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([inputs.initialQty, inputs.initialFat, inputs.targetFat]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); staleCalcTokenRef.current += 1; setIsCalculating(false); }
+  }, [inputs.initialQty, inputs.initialFat, inputs.targetFat]);
     return (
         <div className="space-y-6">
             <div className="bg-gradient-to-r from-sky-50 to-blue-50 p-5 rounded-lg border-2 border-sky-300">
@@ -4294,10 +4383,10 @@ function CreamFatCalc() {
 
         setIsCalculating(true);
         
-        setTimeout(() => {
+        const __staleToken1 = ++staleCalcTokenRef.current; setTimeout(() => {
             // Gerber method formula: Fat% = (R × 11.25) / W
             // Where 11.25 is the calibration factor for milk butyrometer
-            const fatPercent = (r * 11.25) / w;
+            if (staleCalcTokenRef.current !== __staleToken1) return; const fatPercent = (r * 11.25) / w;
             const fatPrecise = parseFloat(fatPercent.toFixed(2));
             
             // Quality assessment
@@ -4336,7 +4425,7 @@ function CreamFatCalc() {
             const step1 = r * 11.25;
             const step2 = step1 / w;
             
-            setResult({
+            setResult(guardCalcResult({
                 fatPercent: fatPrecise,
                 creamType,
                 quality,
@@ -4347,11 +4436,19 @@ function CreamFatCalc() {
                     step2: step2.toFixed(2)
                 },
                 inputs: { r, w }
-            });
+            }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
             setIsCalculating(false);
         }, 500);
     };
 
+      const staleCalcTokenRef = useRef(0);
+  // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([inputs.reading, inputs.weight]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); staleCalcTokenRef.current += 1; setIsCalculating(false); }
+  }, [inputs.reading, inputs.weight]);
     return (
         <div className="space-y-6">
             <div className="bg-gradient-to-r from-yellow-50 to-orange-50 p-5 rounded-lg border-2 border-yellow-300">
@@ -4584,8 +4681,8 @@ function ActualCreamSnfCalc() {
 
         setIsCalculating(true);
         
-        setTimeout(() => {
-            const snfPercent = totalSolids - fatPercent;
+        const __staleToken1 = ++staleCalcTokenRef.current; setTimeout(() => {
+            if (staleCalcTokenRef.current !== __staleToken1) return; const snfPercent = totalSolids - fatPercent;
             const snfPrecise = parseFloat(snfPercent.toFixed(2));
             
             // Quality assessment
@@ -4607,17 +4704,25 @@ function ActualCreamSnfCalc() {
                 qualityIcon = <AlertCircle className="inline mr-2" size={20} />;
             }
             
-            setResult({
+            setResult(guardCalcResult({
                 snfPercent: snfPrecise,
                 quality,
                 qualityColor,
                 qualityIcon,
                 inputs: { totalSolids, fatPercent }
-            });
+            }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
             setIsCalculating(false);
         }, 500);
     };
 
+      const staleCalcTokenRef = useRef(0);
+  // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([inputs.ts, inputs.fat]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); staleCalcTokenRef.current += 1; setIsCalculating(false); }
+  }, [inputs.ts, inputs.fat]);
     return (
         <div className="space-y-6">
             <div className="bg-gradient-to-r from-purple-50 to-pink-50 p-5 rounded-lg border-2 border-purple-300">
@@ -4835,9 +4940,9 @@ function MineralAnalysisCalc() {
 
         setIsCalculating(true);
         
-        setTimeout(() => {
+        const __staleToken1 = ++staleCalcTokenRef.current; setTimeout(() => {
             // Calibration factor
-            const factor = stdC / stdR;
+            if (staleCalcTokenRef.current !== __staleToken1) return; const factor = stdC / stdR;
             
             // Concentration in diluted sample
             const dilutedConcentration = sampleR * factor;
@@ -4899,7 +5004,7 @@ function MineralAnalysisCalc() {
             // Convert to mg/100g for comparison with FSSAI standards
             const mgPer100g = finalPrecise / 10;
             
-            setResult({
+            setResult(guardCalcResult({
                 finalConcentration: finalPrecise,
                 mgPer100g: mgPer100g.toFixed(2),
                 quality,
@@ -4909,7 +5014,7 @@ function MineralAnalysisCalc() {
                 factor: factor.toFixed(4),
                 dilutedConc: dilutedConcentration.toFixed(4),
                 inputs: { stdC, stdR, sampleR, dilution }
-            });
+            }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
             setIsCalculating(false);
         }, 500);
     };
@@ -4926,6 +5031,14 @@ function MineralAnalysisCalc() {
         icon: 'text-violet-600'
     };
 
+      const staleCalcTokenRef = useRef(0);
+  // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([mineral, inputs.stdConc, inputs.stdReading, inputs.sampleReading, inputs.dilutionFactor]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); staleCalcTokenRef.current += 1; setIsCalculating(false); }
+  }, [mineral, inputs.stdConc, inputs.stdReading, inputs.sampleReading, inputs.dilutionFactor]);
     return (
         <CalculatorCard 
             title="🔬 Mineral Analysis Calculator (Flame Photometry)" 
@@ -5410,9 +5523,9 @@ function KjeldahlProteinCalc() {
 
         setIsCalculating(true);
         
-        setTimeout(() => {
+        const __staleToken1 = ++staleCalcTokenRef.current; setTimeout(() => {
             // Kjeldahl formula: %N = ((Vs - Vb) × N × 14.007) / W
-            const nitrogenPercent = ((Vs - Vb) * N * 1.4007) / W;
+            if (staleCalcTokenRef.current !== __staleToken1) return; const nitrogenPercent = ((Vs - Vb) * N * 1.4007) / W;
             // Protein = Nitrogen × 6.38 (factor for milk proteins)
             const proteinPercent = nitrogenPercent * 6.38;
             
@@ -5449,7 +5562,7 @@ function KjeldahlProteinCalc() {
             const titreDiff = Vs - Vb;
             const nIntermediate = titreDiff * N * 1.4007;
             
-            setResult({
+            setResult(guardCalcResult({
                 nitrogen: nPrecise,
                 protein: pPrecise,
                 quality,
@@ -5460,11 +5573,19 @@ function KjeldahlProteinCalc() {
                     nIntermediate: nIntermediate.toFixed(4)
                 },
                 inputs: { W, Vs, Vb, N }
-            });
+            }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
             setIsCalculating(false);
         }, 500);
     };
 
+      const staleCalcTokenRef = useRef(0);
+  // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([inputs.sampleWeight, inputs.sampleTitre, inputs.blankTitre, inputs.acidNormality]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); staleCalcTokenRef.current += 1; setIsCalculating(false); }
+  }, [inputs.sampleWeight, inputs.sampleTitre, inputs.blankTitre, inputs.acidNormality]);
     return (
         <div className="space-y-6">
             <div className="bg-gradient-to-r from-violet-50 to-purple-50 p-5 rounded-lg border-2 border-violet-300">
@@ -5750,8 +5871,8 @@ function FormolTitrationCalc() {
 
         setIsCalculating(true);
         
-        setTimeout(() => {
-            const proteinPercent = (v2 - v1) * f;
+        const __staleToken1 = ++staleCalcTokenRef.current; setTimeout(() => {
+            if (staleCalcTokenRef.current !== __staleToken1) return; const proteinPercent = (v2 - v1) * f;
             const pPrecise = parseFloat(proteinPercent.toFixed(2));
             
             let quality = '';
@@ -5778,18 +5899,26 @@ function FormolTitrationCalc() {
             
             const titreDiff = v2 - v1;
             
-            setResult({
+            setResult(guardCalcResult({
                 protein: pPrecise,
                 quality,
                 qualityColor,
                 qualityIcon,
                 titreDiff: titreDiff.toFixed(3),
                 inputs: { v1, v2, f }
-            });
+            }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
             setIsCalculating(false);
         }, 500);
     };
 
+      const staleCalcTokenRef = useRef(0);
+  // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([inputs.initialTitre, inputs.finalTitre, inputs.factor]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); staleCalcTokenRef.current += 1; setIsCalculating(false); }
+  }, [inputs.initialTitre, inputs.finalTitre, inputs.factor]);
     return (
         <div className="space-y-6">
             <div className="bg-gradient-to-r from-blue-50 to-cyan-50 p-5 rounded-lg border-2 border-blue-300">
@@ -6017,8 +6146,8 @@ function CaseinTitrationCalc() {
 
         setIsCalculating(true);
         
-        setTimeout(() => {
-            const nitrogenPercent = ((Vs - Vb) * N * 1.4007) / W;
+        const __staleToken1 = ++staleCalcTokenRef.current; setTimeout(() => {
+            if (staleCalcTokenRef.current !== __staleToken1) return; const nitrogenPercent = ((Vs - Vb) * N * 1.4007) / W;
             const caseinPercent = nitrogenPercent * 6.38;
             const cPrecise = parseFloat(caseinPercent.toFixed(2));
             
@@ -6051,7 +6180,7 @@ function CaseinTitrationCalc() {
             const titreDiff = Vs - Vb;
             const nIntermediate = titreDiff * N * 1.4007;
             
-            setResult({
+            setResult(guardCalcResult({
                 casein: cPrecise,
                 nitrogen: parseFloat(nitrogenPercent.toFixed(4)),
                 quality,
@@ -6062,11 +6191,19 @@ function CaseinTitrationCalc() {
                     nIntermediate: nIntermediate.toFixed(4)
                 },
                 inputs: { W, Vs, Vb, N }
-            });
+            }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
             setIsCalculating(false);
         }, 500);
     };
 
+      const staleCalcTokenRef = useRef(0);
+  // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([inputs.sampleWeight, inputs.sampleTitre, inputs.blankTitre, inputs.acidNormality]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); staleCalcTokenRef.current += 1; setIsCalculating(false); }
+  }, [inputs.sampleWeight, inputs.sampleTitre, inputs.blankTitre, inputs.acidNormality]);
     return (
         <div className="space-y-6">
             <div className="bg-gradient-to-r from-green-50 to-emerald-50 p-5 rounded-lg border-2 border-green-300">
@@ -6313,9 +6450,9 @@ function CaseinFromProteinCalc() {
 
         setIsCalculating(true);
         
-        setTimeout(() => {
+        const __staleToken1 = ++staleCalcTokenRef.current; setTimeout(() => {
             // Casein is approximately 78-82% of total protein, using factor 0.8
-            const caseinPercent = p * 0.8;
+            if (staleCalcTokenRef.current !== __staleToken1) return; const caseinPercent = p * 0.8;
             const cPrecise = parseFloat(caseinPercent.toFixed(2));
             
             let quality = '';
@@ -6338,18 +6475,26 @@ function CaseinFromProteinCalc() {
             
             const wheyProtein = p * 0.2;
             
-            setResult({
+            setResult(guardCalcResult({
                 casein: cPrecise,
                 whey: parseFloat(wheyProtein.toFixed(2)),
                 quality,
                 qualityColor,
                 qualityIcon,
                 inputs: { p }
-            });
+            }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
             setIsCalculating(false);
         }, 500);
     };
 
+      const staleCalcTokenRef = useRef(0);
+  // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([protein]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); staleCalcTokenRef.current += 1; setIsCalculating(false); }
+  }, [protein]);
     return (
         <div className="space-y-6">
             <div className="bg-gradient-to-r from-orange-50 to-amber-50 p-5 rounded-lg border-2 border-orange-300">
@@ -6559,9 +6704,9 @@ function ProteinFromCaseinCalc() {
 
         setIsCalculating(true);
         
-        setTimeout(() => {
+        const __staleToken1 = ++staleCalcTokenRef.current; setTimeout(() => {
             // Protein = Casein / 0.8 (or Casein × 1.25)
-            const proteinPercent = c / 0.8;
+            if (staleCalcTokenRef.current !== __staleToken1) return; const proteinPercent = c / 0.8;
             const pPrecise = parseFloat(proteinPercent.toFixed(2));
             
             let quality = '';
@@ -6584,18 +6729,26 @@ function ProteinFromCaseinCalc() {
             
             const wheyProtein = pPrecise * 0.2;
             
-            setResult({
+            setResult(guardCalcResult({
                 protein: pPrecise,
                 whey: parseFloat(wheyProtein.toFixed(2)),
                 quality,
                 qualityColor,
                 qualityIcon,
                 inputs: { c }
-            });
+            }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
             setIsCalculating(false);
         }, 500);
     };
 
+      const staleCalcTokenRef = useRef(0);
+  // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([casein]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); staleCalcTokenRef.current += 1; setIsCalculating(false); }
+  }, [casein]);
     return (
         <div className="space-y-6">
             <div className="bg-gradient-to-r from-pink-50 to-rose-50 p-5 rounded-lg border-2 border-pink-300">
@@ -6893,8 +7046,8 @@ function MoistureTsCalc() {
 
         setIsCalculating(true);
         
-        setTimeout(() => {
-            const sampleWeight = numW2 - numW1;
+        const __staleToken1 = ++staleCalcTokenRef.current; setTimeout(() => {
+            if (staleCalcTokenRef.current !== __staleToken1) return; const sampleWeight = numW2 - numW1;
             const moistureWeight = numW2 - numW3;
             const moisture = (moistureWeight / sampleWeight) * 100;
             const ts = 100 - moisture;
@@ -6930,7 +7083,7 @@ function MoistureTsCalc() {
                 productType = 'Below Standard';
             }
             
-            setResult({
+            setResult(guardCalcResult({
                 moisture: moisturePrecise,
                 ts: tsPrecise,
                 quality,
@@ -6942,11 +7095,19 @@ function MoistureTsCalc() {
                     moistureWeight: moistureWeight.toFixed(4)
                 },
                 inputs: { numW1, numW2, numW3 }
-            });
+            }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
             setIsCalculating(false);
         }, 500);
     };
 
+      const staleCalcTokenRef = useRef(0);
+  // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([inputs.w1, inputs.w2, inputs.w3]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); staleCalcTokenRef.current += 1; setIsCalculating(false); }
+  }, [inputs.w1, inputs.w2, inputs.w3]);
     return (
         <div className="space-y-6">
             <div className="bg-gradient-to-r from-blue-50 to-cyan-50 p-5 rounded-lg border-2 border-blue-300">
@@ -7235,8 +7396,8 @@ function AshCalc() {
 
         setIsCalculating(true);
         
-        setTimeout(() => {
-            const sampleWeight = numW2 - numW1;
+        const __staleToken1 = ++staleCalcTokenRef.current; setTimeout(() => {
+            if (staleCalcTokenRef.current !== __staleToken1) return; const sampleWeight = numW2 - numW1;
             const ashWeight = numW3 - numW1;
             const ashPercent = (ashWeight / sampleWeight) * 100;
             const ashPrecise = parseFloat(ashPercent.toFixed(3));
@@ -7274,7 +7435,7 @@ function AshCalc() {
                 productType = 'Verify Procedure';
             }
             
-            setResult({
+            setResult(guardCalcResult({
                 ash: ashPrecise,
                 quality,
                 qualityColor,
@@ -7285,11 +7446,19 @@ function AshCalc() {
                     ashWeight: ashWeight.toFixed(4)
                 },
                 inputs: { numW1, numW2, numW3 }
-            });
+            }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
             setIsCalculating(false);
         }, 500);
     };
 
+      const staleCalcTokenRef = useRef(0);
+  // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([inputs.w1, inputs.w2, inputs.w3]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); staleCalcTokenRef.current += 1; setIsCalculating(false); }
+  }, [inputs.w1, inputs.w2, inputs.w3]);
     return (
         <div className="space-y-6">
             <div className="bg-gradient-to-r from-orange-50 to-amber-50 p-5 rounded-lg border-2 border-orange-300">
@@ -7556,8 +7725,8 @@ function FatOnDryBasisCalc() {
 
         setIsCalculating(true);
         
-        setTimeout(() => {
-            const totalSolids = 100 - moisture;
+        const __staleToken1 = ++staleCalcTokenRef.current; setTimeout(() => {
+            if (staleCalcTokenRef.current !== __staleToken1) return; const totalSolids = 100 - moisture;
             const fatOnDryBasis = (fat / totalSolids) * 100;
             const fatPrecise = parseFloat(fatOnDryBasis.toFixed(2));
             
@@ -7593,7 +7762,7 @@ function FatOnDryBasisCalc() {
                 productType = 'Concentrated Fat Product';
             }
             
-            setResult({
+            setResult(guardCalcResult({
                 fatOnDryBasis: fatPrecise,
                 totalSolids: parseFloat(totalSolids.toFixed(2)),
                 quality,
@@ -7601,11 +7770,19 @@ function FatOnDryBasisCalc() {
                 qualityIcon,
                 productType,
                 inputs: { fat, moisture }
-            });
+            }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
             setIsCalculating(false);
         }, 500);
     };
 
+      const staleCalcTokenRef = useRef(0);
+  // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([inputs.fatPercent, inputs.moisturePercent]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); staleCalcTokenRef.current += 1; setIsCalculating(false); }
+  }, [inputs.fatPercent, inputs.moisturePercent]);
     return (
         <div className="space-y-6">
             <div className="bg-gradient-to-r from-purple-50 to-pink-50 p-5 rounded-lg border-2 border-purple-300">
@@ -7812,6 +7989,7 @@ function FatOnDryBasisCalc() {
 }
 
 function FormulasTab() {
+    const { toast } = useToast();
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedCategory, setSelectedCategory] = useState<string>("all");
     const [expandedFormula, setExpandedFormula] = useState<string | null>(null);
@@ -7846,7 +8024,9 @@ function FormulasTab() {
         const pv = parseFloat(totoxPv);
         const av = parseFloat(totoxAv);
         if (!isNaN(pv) && !isNaN(av)) {
-            setTotoxResult(parseFloat((2 * pv + av).toFixed(2)));
+            setTotoxResult(guardCalcResult(parseFloat((2 * pv + av).toFixed(2)), () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
+        } else {
+            toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE });
         }
     };
 
@@ -7854,7 +8034,9 @@ function FormulasTab() {
         const cn = parseFloat(caseinN);
         const tn = parseFloat(totalN);
         if (!isNaN(cn) && !isNaN(tn) && tn > 0) {
-            setCaseinRatioResult(parseFloat(((cn / tn) * 100).toFixed(2)));
+            setCaseinRatioResult(guardCalcResult(parseFloat(((cn / tn) * 100).toFixed(2)), () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
+        } else {
+            toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE });
         }
     };
 
@@ -7863,7 +8045,9 @@ function FormulasTab() {
         const initF = parseFloat(homoInitFat);
         if (!isNaN(topF) && !isNaN(initF) && initF > 0) {
             const index = (1 - (topF - initF) / topF) * 100;
-            setHomoIndexResult(parseFloat(index.toFixed(2)));
+            setHomoIndexResult(guardCalcResult(parseFloat(index.toFixed(2)), () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
+        } else {
+            toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE });
         }
     };
 
@@ -7872,7 +8056,9 @@ function FormulasTab() {
         const ref = parseFloat(fpdRef);
         if (!isNaN(obs) && !isNaN(ref) && ref !== 0) {
             const water = ((ref - obs) / ref) * 100;
-            setAddedWaterResult(parseFloat(water.toFixed(2)));
+            setAddedWaterResult(guardCalcResult(parseFloat(water.toFixed(2)), () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
+        } else {
+            toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE });
         }
     };
 
@@ -7882,10 +8068,47 @@ function FormulasTab() {
         const v = parseFloat(cipSampleVol);
         if (!isNaN(p) && !isNaN(m) && !isNaN(v) && v > 0) {
             const activeNaOH = ((p - m) * 0.1 * 4.0) / v;
-            setActiveCausticResult(parseFloat(activeNaOH.toFixed(2)));
+            setActiveCausticResult(guardCalcResult(parseFloat(activeNaOH.toFixed(2)), () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
+        } else {
+            toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE });
         }
     };
 
+      // Stale-result guard: input badalte hi purana totoxResult clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([totoxPv, totoxAv]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setTotoxResult(null); }
+  }, [totoxPv, totoxAv]);
+  // Stale-result guard: input badalte hi purana caseinRatioResult clear (dobara Calculate karna hoga)
+  const staleGuardRef2 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([caseinN, totalN]);
+    if (staleGuardRef2.current === null) { staleGuardRef2.current = snapshot; return; }
+    if (staleGuardRef2.current !== snapshot) { staleGuardRef2.current = snapshot; setCaseinRatioResult(null); }
+  }, [caseinN, totalN]);
+  // Stale-result guard: input badalte hi purana homoIndexResult clear (dobara Calculate karna hoga)
+  const staleGuardRef3 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([homoTopFat, homoInitFat]);
+    if (staleGuardRef3.current === null) { staleGuardRef3.current = snapshot; return; }
+    if (staleGuardRef3.current !== snapshot) { staleGuardRef3.current = snapshot; setHomoIndexResult(null); }
+  }, [homoTopFat, homoInitFat]);
+  // Stale-result guard: input badalte hi purana addedWaterResult clear (dobara Calculate karna hoga)
+  const staleGuardRef4 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([fpdObs, fpdRef]);
+    if (staleGuardRef4.current === null) { staleGuardRef4.current = snapshot; return; }
+    if (staleGuardRef4.current !== snapshot) { staleGuardRef4.current = snapshot; setAddedWaterResult(null); }
+  }, [fpdObs, fpdRef]);
+  // Stale-result guard: input badalte hi purana activeCausticResult clear (dobara Calculate karna hoga)
+  const staleGuardRef5 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([cipPhenol, cipMethyl, cipSampleVol]);
+    if (staleGuardRef5.current === null) { staleGuardRef5.current = snapshot; return; }
+    if (staleGuardRef5.current !== snapshot) { staleGuardRef5.current = snapshot; setActiveCausticResult(null); }
+  }, [cipPhenol, cipMethyl, cipSampleVol]);
     return (
         <div className="space-y-6 animate-fadeIn pb-8">
             {/* Header Banner */}
@@ -8424,6 +8647,9 @@ function SolutionStrengthCalc() {
         setInputs(prev => ({...prev, [field]: value}));
         if (field !== 'targetStrength' && field !== 'currentVolume' && field !== 'volumeUnit') {
             setCurrentStrength(null);
+        } else {
+            // stale-result guard: adjustment inputs badalte hi purana adjustment clear
+            setCurrentStrength((prev: any) => (prev ? { ...prev, adjustment: undefined } : prev));
         }
     };
 
@@ -8443,8 +8669,8 @@ function SolutionStrengthCalc() {
 
         setIsCalculating(true);
         
-        setTimeout(() => {
-            const sampleVolumeInMl = inputs.sampleUnit === 'gm' ? sampleQty / currentCalc.density : sampleQty;
+        const __staleToken1 = ++staleCalcTokenRef.current; setTimeout(() => {
+            if (staleCalcTokenRef.current !== __staleToken1) return; const sampleVolumeInMl = inputs.sampleUnit === 'gm' ? sampleQty / currentCalc.density : sampleQty;
             
             let strength: number;
             if (currentCalc.unit === '%') {
@@ -8488,7 +8714,7 @@ function SolutionStrengthCalc() {
                 recommendation = 'Risk of equipment corrosion and waste';
             }
             
-            setCurrentStrength({
+            setCurrentStrength(guardCalcResult({
                 value: strengthPrecise,
                 quality,
                 qualityColor,
@@ -8505,7 +8731,7 @@ function SolutionStrengthCalc() {
                     normality,
                     sampleVolumeInMl
                 }
-            });
+            }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
             setIsCalculating(false);
             
             toast({ 
@@ -8540,8 +8766,8 @@ function SolutionStrengthCalc() {
 
         setIsCalculating(true);
         
-        setTimeout(() => {
-            let adjustmentData: any = {};
+        const __staleToken2 = ++staleCalcTokenRef.current; setTimeout(() => {
+            if (staleCalcTokenRef.current !== __staleToken2) return; let adjustmentData: any = {};
             
             if (currentStrength.value > target) { // Dilution
                 const finalVolume = (currentStrength.value * volumeInLiters) / target;
@@ -8600,6 +8826,14 @@ function SolutionStrengthCalc() {
         }, 300);
     };
 
+      const staleCalcTokenRef = useRef(0);
+  // Stale-result guard: input badalte hi purana currentStrength clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([activeCalc, inputs.sampleQuantity, inputs.titreValue, inputs.titrantNormality, inputs.sampleUnit]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setCurrentStrength(null); staleCalcTokenRef.current += 1; setIsCalculating(false); }
+  }, [activeCalc, inputs.sampleQuantity, inputs.titreValue, inputs.titrantNormality, inputs.sampleUnit]);
     return (
         <CalculatorCard 
             title="🧼 CIP Solution Strength Calculator" 

@@ -48,6 +48,7 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
+import { guardCalcResult, INVALID_CALC_INPUT_MESSAGE } from "@/lib/calc-guard";
 export interface BatchIngredientRow {
   id: string;
   name: string;
@@ -357,6 +358,7 @@ export function MostAdvancedStandardizationCalc() {
   // Handle cell edits in spreadsheet
   const handleUpdateCell = useCallback(
     (id: string, field: keyof BatchIngredientRow, value: any) => {
+      setOptimizerResult(null); // stale-result guard: cell badalte hi purana optimizer result clear
       setRows((prev) =>
         prev.map((r) => {
           if (r.id !== id) return r;
@@ -382,6 +384,7 @@ export function MostAdvancedStandardizationCalc() {
 
   // Toggle Lock status of a row (Locked = Fixed Input, Unlocked = Auto-Solve stream)
   const handleToggleLock = useCallback((id: string) => {
+    setOptimizerResult(null);
     setRows((prev) =>
       prev.map((r) => {
         if (r.id !== id) return r;
@@ -407,6 +410,7 @@ export function MostAdvancedStandardizationCalc() {
       isLocked: false,
       isBase: false
     };
+    setOptimizerResult(null);
     setRows((prev) => [...prev, newRow]);
     toast({
       title: "Row Added ➕",
@@ -429,6 +433,7 @@ export function MostAdvancedStandardizationCalc() {
         isLocked: false,
         isBase: false
       };
+      setOptimizerResult(null);
       setRows((prev) => [...prev, newRow]);
       toast({
         title: `${presetName} Added 🥛`,
@@ -449,6 +454,7 @@ export function MostAdvancedStandardizationCalc() {
         });
         return;
       }
+      setOptimizerResult(null);
       setRows((prev) => prev.filter((r) => r.id !== id));
     },
     [rows.length, toast]
@@ -1041,7 +1047,7 @@ export function MostAdvancedStandardizationCalc() {
     setRows(updatedRows);
 
     // Save Optimizer Result into State for Persistent, High-Accuracy Display!
-    setOptimizerResult({
+    setOptimizerResult(guardCalcResult({
       timestamp: Date.now(),
       status: sol.isExact ? "exact" : Math.abs(sol.fatDiff) <= 0.02 ? "partial" : "optimal",
       title: sol.isExact ? "Batch Perfectly Balanced! 🎯" : "Optimal Allocation Applied ⚡",
@@ -1054,7 +1060,7 @@ export function MostAdvancedStandardizationCalc() {
       snfDiff: sol.snfDiff,
       isExact: sol.isExact,
       allocations: allocatedStreamsList
-    });
+    }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
 
     // Toast feedback
     if (sol.isExact) {
@@ -1111,7 +1117,7 @@ export function MostAdvancedStandardizationCalc() {
       resultSnf: finalSnfPct,
       creamRevenue
     };
-  }, [batchSummary, currentTarget, creamSeparationFat, creamSeparationSnf, costCream]);
+  }, [batchSummary, currentTarget, creamSeparationFat, creamSeparationSnf, costCream, targetFat]);
 
   // ─────────────────────────────────────────────
   // 📋 EXPORT ENGINES (EXCEL, CSV, PRINT, WHATSAPP)
@@ -1269,6 +1275,7 @@ Generated via DairyHub Advanced Standardization Engine`;
                       onFocus={(e) => e.target.select()}
                       onChange={(e) => {
                         const val = e.target.value;
+                        setOptimizerResult(null);
                         setTargetFat(val === "" ? 0 : Math.max(0, parseFloat(val) || 0));
                       }}
                       className="h-7 text-xs font-mono font-black text-amber-400 bg-slate-950 border-slate-700 focus:border-amber-500 text-right px-2"
@@ -1285,6 +1292,7 @@ Generated via DairyHub Advanced Standardization Engine`;
                       onFocus={(e) => e.target.select()}
                       onChange={(e) => {
                         const val = e.target.value;
+                        setOptimizerResult(null);
                         setTargetSnf(val === "" ? 0 : Math.max(0, parseFloat(val) || 0));
                       }}
                       className="h-7 text-xs font-mono font-black text-sky-400 bg-slate-950 border-slate-700 focus:border-sky-500 text-right px-2"
@@ -1306,6 +1314,7 @@ Generated via DairyHub Advanced Standardization Engine`;
                       key={item.label}
                       type="button"
                       onClick={() => {
+                        setOptimizerResult(null);
                         setTargetFat(item.f);
                         setTargetSnf(item.s);
                       }}
@@ -1344,6 +1353,7 @@ Generated via DairyHub Advanced Standardization Engine`;
                       onFocus={(e) => e.target.select()}
                       onChange={(e) => {
                         const val = e.target.value;
+                        setOptimizerResult(null);
                         setFormulaFatFactor(val === "" ? 0 : parseFloat(val) || 0);
                       }}
                       className="h-7 text-xs font-mono font-bold text-white bg-slate-950 border-slate-700 focus:border-sky-500 text-right px-2"
@@ -1359,6 +1369,7 @@ Generated via DairyHub Advanced Standardization Engine`;
                       onFocus={(e) => e.target.select()}
                       onChange={(e) => {
                         const val = e.target.value;
+                        setOptimizerResult(null);
                         setFormulaConstant(val === "" ? 0 : parseFloat(val) || 0);
                       }}
                       className="h-7 text-xs font-mono font-bold text-white bg-slate-950 border-slate-700 focus:border-sky-500 text-right px-2"
@@ -1380,6 +1391,7 @@ Generated via DairyHub Advanced Standardization Engine`;
                       key={item.label}
                       type="button"
                       onClick={() => {
+                        setOptimizerResult(null);
                         setFormulaFatFactor(item.a);
                         setFormulaConstant(item.b);
                       }}

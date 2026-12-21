@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo, useRef } from "react";
+import React, { useState, useMemo, useRef, useEffect } from "react";
 import {
   Calculator,
   Beaker,
@@ -577,6 +577,13 @@ export function AdvancedStandardizationCalc() {
     }
   };
 
+    // Stale-result guard: input badalte hi purana showResults clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([selectedPresetId, targetBatchVolume, targetUnit, batchDensity, targetFat, targetSnf, targetSugar, targetAdditives, selectedSnfFormulaKey, customFatMultiplier, customConstant, primaryBaseType, correctionCombo, fatAdjuster, snfAdjuster, fatAdjName, snfAdjName, baseMilkFat, baseMilkSnf, baseMilkClr, baseMilkDensity, calcSnfMode, creamFat, creamSnf, richMilkFat, richMilkSnf, richMilkClr, richMilkDensity, smpSnf, smpFat, skimMilkFat, skimMilkSnf, skimMilkClr, skimMilkDensity, sugarTs, additiveTs, waterChoice, milkCostPerL, creamCostPerKg, richMilkCostPerL, smpCostPerKg, skimMilkCostPerL, sugarCostPerKg, additiveCostPerKg, cultureCost, overheadCostPerUnit, customCost1Label, customCost1Val, customCost2Label, customCost2Val]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setShowResults(false); }
+  }, [selectedPresetId, targetBatchVolume, targetUnit, batchDensity, targetFat, targetSnf, targetSugar, targetAdditives, selectedSnfFormulaKey, customFatMultiplier, customConstant, primaryBaseType, correctionCombo, fatAdjuster, snfAdjuster, fatAdjName, snfAdjName, baseMilkFat, baseMilkSnf, baseMilkClr, baseMilkDensity, calcSnfMode, creamFat, creamSnf, richMilkFat, richMilkSnf, richMilkClr, richMilkDensity, smpSnf, smpFat, skimMilkFat, skimMilkSnf, skimMilkClr, skimMilkDensity, sugarTs, additiveTs, waterChoice, milkCostPerL, creamCostPerKg, richMilkCostPerL, smpCostPerKg, skimMilkCostPerL, sugarCostPerKg, additiveCostPerKg, cultureCost, overheadCostPerUnit, customCost1Label, customCost1Val, customCost2Label, customCost2Val]);
   return (
     <CalculatorCard 
       title="Multi-Solids Batch (Sweet Curd/Lassi/Paneer/Ice Cream)"
@@ -923,6 +930,14 @@ export function AdvancedStandardizationCalc() {
         {/* PROMINENT CALCULATE BUTTON (MATCHING FAT & SNF CALCULATOR) */}
         <Button 
           onClick={() => {
+            const vol = parseFloat(targetBatchVolume);
+            const sugTs = parseFloat(sugarTs);
+            const addTs = parseFloat(additiveTs);
+            if (!Number.isFinite(vol) || vol <= 0 || !Number.isFinite(sugTs) || sugTs <= 0 || !Number.isFinite(addTs) || addTs <= 0) {
+              setShowResults(false);
+              toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: "Batch volume, Sugar TS% aur Additives TS% me sahi positive values daalo, phir Calculate karo. (Please enter valid positive values and calculate again.)" });
+              return;
+            }
             setShowResults(true);
             setTimeout(() => {
               const resultElem = document.getElementById("multi-solids-results");

@@ -7,7 +7,8 @@ import {
   memo,
   useCallback,
   useMemo,
-  useEffect
+  useEffect,
+  useRef
 } from "react";
 import dynamic from "next/dynamic";
 import {
@@ -63,6 +64,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
 
+import { guardCalcResult, INVALID_CALC_INPUT_MESSAGE } from "@/lib/calc-guard";
 // ==================== ENHANCED INTERFACES ===========================
 
 interface ValidationResult {
@@ -856,7 +858,7 @@ function PaneerYieldCalc() {
     if (moisture > 0.60) warnings.push(`पनीर में नमी ${(moisture*100).toFixed(0)}% FSSAI की अधिकतम सीमा (60%) से अधिक है।`);
     if (paneerFDM < 50)  warnings.push(`Fat in Dry Matter (FDM) ${paneerFDM.toFixed(1)}% है, जो FSSAI के न्यूनतम 50% से कम है। दूध में फैट बढ़ाएं।`);
 
-    setTheoResult({
+    setTheoResult(guardCalcResult({
       milkKg, totalFatKg, totalSnfKg, totalCaseinKg,
       recovFatKg, recovCaseinKg, totalSolids,
       paneerKg, yieldPct, wheyKg, wheyFatKg, wheyCaseinKg,
@@ -866,7 +868,7 @@ function PaneerYieldCalc() {
       milkCost, paneerRevenue, wheyRevenue, totalRevenue, grossProfit, gpm, costPerKgPaneer,
       warnings,
       qty, batches,
-    });
+    }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
 
     toast({
       title: "🧮 गणना पूरी हुई (Calculated)",
@@ -921,13 +923,13 @@ function PaneerYieldCalc() {
       warnings.push(`आप आदर्श क्षमता से ${(100 - yieldEfficiency).toFixed(1)}% पीछे हैं। लगभग ${lostPaneerKg.toFixed(1)} kg पनीर प्रोसेसिंग के नुकसान (Loss) में बह गया है।`);
     }
 
-    setActualResult({
+    setActualResult(guardCalcResult({
       milkKg, paneerKg, actualYieldPct,
       litrePerKgPaneer, idealYieldKg, idealYieldPct,
       yieldEfficiency, lostPaneerKg,
       warnings,
       qty,
-    });
+    }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
 
     toast({
       title: `बैच विश्लेषण पूरा हुआ`,
@@ -937,6 +939,20 @@ function PaneerYieldCalc() {
 
   const fmt = (n: number) => n.toLocaleString('en-IN', { maximumFractionDigits: 0 });
 
+    // Stale-result guard: input badalte hi purana theoResult clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([theo.milkQty, theo.fat, theo.snf, theo.density, theo.caseinInSnf, theo.fatRec, theo.caseinRec, theo.moisture, theo.batches, theo.milkPrice, theo.paneerPrice, theo.wheyPrice]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setTheoResult(null); }
+  }, [theo.milkQty, theo.fat, theo.snf, theo.density, theo.caseinInSnf, theo.fatRec, theo.caseinRec, theo.moisture, theo.batches, theo.milkPrice, theo.paneerPrice, theo.wheyPrice]);
+  // Stale-result guard: input badalte hi purana actualResult clear (dobara Calculate karna hoga)
+  const staleGuardRef2 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([actual.milkUsed, actual.paneerObtained, actual.milkFat, actual.milkSnf, actual.density, actual.moisture]);
+    if (staleGuardRef2.current === null) { staleGuardRef2.current = snapshot; return; }
+    if (staleGuardRef2.current !== snapshot) { staleGuardRef2.current = snapshot; setActualResult(null); }
+  }, [actual.milkUsed, actual.paneerObtained, actual.milkFat, actual.milkSnf, actual.density, actual.moisture]);
   return (
     <Card className="border-2 border-emerald-200 shadow-lg bg-emerald-50/10">
       <CardHeader className="bg-gradient-to-r from-emerald-50 to-teal-50 rounded-t-lg border-b border-emerald-100">
@@ -1385,7 +1401,7 @@ function CIPChemicalCalc() {
     if (parseFloat(inputs.causticConc) > 3) warnings.push("NaOH > 3% — check equipment material compatibility (rubber seals).");
     if (parseFloat(inputs.rinseCount) < 2) warnings.push("Less than 2 rinses — residual chemical risk. Recommend minimum 3 rinses.");
 
-    setResult({
+    setResult(guardCalcResult({
       causticStockVol, acidStockVol,
       waterForCaustic, waterForAcid,
       causticMassKg, acidMassKg,
@@ -1393,7 +1409,7 @@ function CIPChemicalCalc() {
       totalCycleChemCost, monthlyCost,
       rinseWater, totalWaterPerCycle,
       normality, monthlyCycles, warnings,
-    });
+    }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
 
     toast({ title: "CIP Calculated", description: `Cycle cost: ₹${totalCycleChemCost.toFixed(2)} | Monthly: ₹${monthlyCost.toFixed(0)}` });
   }, [inputs, toast]);
@@ -1409,6 +1425,13 @@ function CIPChemicalCalc() {
     </div>
   );
 
+    // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([inputs.systemVolume, inputs.causticConc, inputs.acidConc, inputs.causticStock, inputs.acidStock, inputs.causticDensity, inputs.acidDensity, inputs.causticCostPerKg, inputs.acidCostPerKg, inputs.waterCostPerL, inputs.rinseVolume, inputs.rinseCount, inputs.cyclesPerDay, inputs.workingDays, inputs.causticTemp, inputs.acidTemp]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); }
+  }, [inputs.systemVolume, inputs.causticConc, inputs.acidConc, inputs.causticStock, inputs.acidStock, inputs.causticDensity, inputs.acidDensity, inputs.causticCostPerKg, inputs.acidCostPerKg, inputs.waterCostPerL, inputs.rinseVolume, inputs.rinseCount, inputs.cyclesPerDay, inputs.workingDays, inputs.causticTemp, inputs.acidTemp]);
   return (
     <div className="space-y-4 w-full">
       <Alert className="bg-orange-50 border-orange-200">
@@ -1652,13 +1675,13 @@ function EvaporatorCalc() {
     if (n === 1) warnings.push("Single-effect evaporator — steam economy is low (~0.9). Consider multi-effect to reduce costs.");
     if (concRatio > 10) warnings.push(`High concentration ratio (${concRatio.toFixed(1)}×) — viscosity rise may affect heat transfer in later stages.`);
 
-    setResult({
+    setResult(guardCalcResult({
       C, W, concRatio, steamRequired, steamEconomy,
       thermalEnergyKW, Ts_sat, Lv_steam, Lv_evap,
       Q_sensible, Q_evap, Q_total,
       steamCostPerH, elecCostPerH, totalCostPerH,
       costPerKgConc, costPerKgWater, warnings,
-    });
+    }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
 
     toast({ title: "Evaporator Calculated", description: `Evaporate ${W.toFixed(0)} kg/h water | Concentrate: ${C.toFixed(0)} kg/h` });
   }, [inputs, toast]);
@@ -1674,6 +1697,13 @@ function EvaporatorCalc() {
     </div>
   );
 
+    // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([inputs.feedQty, inputs.feedTS, inputs.targetTS, inputs.feedTemp, inputs.boilingTemp, inputs.numEffects, inputs.steamPressure, inputs.steamCostPerKg, inputs.electricCost, inputs.pumpLoad]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); }
+  }, [inputs.feedQty, inputs.feedTS, inputs.targetTS, inputs.feedTemp, inputs.boilingTemp, inputs.numEffects, inputs.steamPressure, inputs.steamCostPerKg, inputs.electricCost, inputs.pumpLoad]);
   return (
     <div className="space-y-4 w-full">
       <Alert className="bg-amber-50 border-amber-200">
@@ -1900,14 +1930,14 @@ function SprayDryerCalc() {
     if (outletRH_approx > 15) warnings.push(`Outlet RH ≈ ${outletRH_approx.toFixed(0)}% — above 15%, powder stickiness risk in cyclone. Check outlet temp.`);
     if (TSf < 0.40) warnings.push("Feed TS < 40% — evaporation load is high. Pre-concentrate to ≥45% for better dryer efficiency.");
 
-    setResult({
+    setResult(guardCalcResult({
       solidsIn, feedWater, powderYield, waterEvaporated, yieldPct,
       Q_heat, Q_evap, thermalEfficiency,
       fuelRate, fuelCostPerH, elecCostPerH, totalCostPerH,
       evapRate, w_in, w_out, outletRH_approx,
       costPerKgPowder: totalCostPerH / powderYield,
       warnings,
-    });
+    }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
 
     toast({ title: "Spray Dryer Calculated", description: `Powder: ${powderYield.toFixed(0)} kg/h | Efficiency: ${thermalEfficiency.toFixed(1)}%` });
   }, [inputs, toast]);
@@ -1923,6 +1953,13 @@ function SprayDryerCalc() {
     </div>
   );
 
+    // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([inputs.feedRate, inputs.feedTS, inputs.targetMoisture, inputs.inletTemp, inputs.outletTemp, inputs.ambientTemp, inputs.ambientRH, inputs.airFlowRate, inputs.fuelCostPerKg, inputs.fuelCalorific, inputs.electricCost, inputs.atomiserLoad, inputs.fanLoad]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); }
+  }, [inputs.feedRate, inputs.feedTS, inputs.targetMoisture, inputs.inletTemp, inputs.outletTemp, inputs.ambientTemp, inputs.ambientRH, inputs.airFlowRate, inputs.fuelCostPerKg, inputs.fuelCalorific, inputs.electricCost, inputs.atomiserLoad, inputs.fanLoad]);
   return (
     <div className="space-y-4 w-full">
       <Alert className="bg-sky-50 border-sky-200">
@@ -2120,10 +2157,10 @@ export function PasteurizationCalc() {
     if (velocity < 0.1) warnings.push("Very low flow velocity — risk of plug flow issues and temperature stratification.");
     const Re = D > 0 ? (1030 * velocity * D) / 0.0015 : 0; if (Re > 0 && Re < 2100) warnings.push(`Laminar flow (Re ${Re.toFixed(0)}): fastest particle residence is about half the mean - increase flow or tube length.`);
 
-    setResult({
+    setResult(guardCalcResult({
       mode: "htst", pathogen, D_process, t_min, logRed, killedPct, PE,
       compliant, velocity, holdingTubeLength, area, warnings,
-    });
+    }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
     toast({ title: "HTST Calculated", description: `Log reduction: ${logRed.toFixed(2)} | ${pathogen.name}` });
   }, [htst, pathogenData, toast]);
 
@@ -2156,10 +2193,17 @@ export function PasteurizationCalc() {
       t6log: 6 * Dref * Math.pow(10, (Tref - T) / z),
     }));
 
-    setResult({ mode: "dvalue", D_Tp, logRed, Nfinal, killedPct, t_6log, t_12log, equivTemps, N0, warnings: [] });
+    setResult(guardCalcResult({ mode: "dvalue", D_Tp, logRed, Nfinal, killedPct, t_6log, t_12log, equivTemps, N0, warnings: [] }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
     toast({ title: "D-Value Calculated", description: `At ${Tp}°C: D=${D_Tp.toFixed(4)} min | ${logRed.toFixed(2)} log reduction` });
   }, [dval, toast]);
 
+    // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([htst.targetTemp, htst.holdingTime, htst.flowRate, htst.holdingTubeID, htst.pathogen, dval.dValue, dval.zValue, dval.refTemp, dval.processTemp, dval.processTime, dval.initialLoad]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); }
+  }, [htst.targetTemp, htst.holdingTime, htst.flowRate, htst.holdingTubeID, htst.pathogen, dval.dValue, dval.zValue, dval.refTemp, dval.processTemp, dval.processTime, dval.initialLoad]);
   return (
     <div className="space-y-4 w-full">
       <Alert className="bg-rose-50 border-rose-200">
@@ -2507,7 +2551,7 @@ export function GheeRecoveryCalc() {
     if (Eff < 0.96)        warnings.push(`एफ़िशिएंसी ${(Eff*100).toFixed(1)}% इंडस्ट्री स्टैंडर्ड (98%) से कम है। (Efficiency below industry standard.)`);
     if (Fat * 100 < 30)    warnings.push(`इनपुट फैट ${(Fat*100).toFixed(1)}% बहुत कम है — क्रीम/बटर की क्वालिटी जाँचें। (Input fat very low.)`);
 
-    setTheoResult({
+    setTheoResult(guardCalcResult({
       totalFatKg, totalMoistKg, totalSnfKg,
       recoveredFatKg, gheeYieldKg, yieldPct,
       fatLossKg, fatLossPct, moistureEvapKg, residueKg,
@@ -2518,7 +2562,7 @@ export function GheeRecoveryCalc() {
       monthlyGheeKg, monthlyRevenue, monthlyFuel, monthlyNet,
       milkLPerKgGhee,
       warnings, Q, batches, days, Eff, purity,
-    });
+    }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
 
     toast({
       title: "🧮 गणना पूरी (Calculated)",
@@ -2583,14 +2627,14 @@ export function GheeRecoveryCalc() {
     if (actualFatLossPct > 3) warnings.push(`फैट लॉस ${actualFatLossPct.toFixed(1)}% — क्लैरिफायर और सेटलिंग प्रक्रिया जाँचें। (Fat loss ${actualFatLossPct.toFixed(1)}% — check clarifier.)`);
     if (gheeKg > idealGheeKg * 1.05) warnings.push(`वास्तविक घी > आदर्श — क्या इनपुट फैट% सही है? शायद नमी अधिक है। (Actual > ideal — check if moisture is high in ghee.)`);
 
-    setActualResult({
+    setActualResult(guardCalcResult({
       idealGheeKg, idealYieldPct,
       actualYieldPct, recoveryEffPct, impliedFatRecPct,
       actualFatLossKg, actualFatLossPct,
       totalFatKg, residueKg, moistureKg,
       grade, gradeColor, gradeEmoji,
       warnings, Q, gheeKg,
-    });
+    }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
 
     toast({
       title: "📋 ट्रैकर गणना पूरी",
@@ -2601,6 +2645,20 @@ export function GheeRecoveryCalc() {
   // ══════════════════════════════════════════════════════════
   // RENDER
   // ══════════════════════════════════════════════════════════
+    // Stale-result guard: input badalte hi purana theoResult clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([theo.quantity, theo.fatPercent, theo.moisture, theo.snf, theo.fatRecovery, theo.fuelRate, theo.gheeFatPurity, theo.batches, theo.operDays, theo.gheePrice, theo.residuePrice, theo.fuelPrice]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setTheoResult(null); }
+  }, [theo.quantity, theo.fatPercent, theo.moisture, theo.snf, theo.fatRecovery, theo.fuelRate, theo.gheeFatPurity, theo.batches, theo.operDays, theo.gheePrice, theo.residuePrice, theo.fuelPrice]);
+  // Stale-result guard: input badalte hi purana actualResult clear (dobara Calculate karna hoga)
+  const staleGuardRef2 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([actual.butterUsed, actual.gheeObtained, actual.inputFat, actual.inputMoisture, actual.inputSnf]);
+    if (staleGuardRef2.current === null) { staleGuardRef2.current = snapshot; return; }
+    if (staleGuardRef2.current !== snapshot) { staleGuardRef2.current = snapshot; setActualResult(null); }
+  }, [actual.butterUsed, actual.gheeObtained, actual.inputFat, actual.inputMoisture, actual.inputSnf]);
   return (
     <div className="space-y-4 w-full">
       {/* Header */}
@@ -3254,7 +3312,7 @@ export function CheeseYieldCalc() {
     if (yieldPct < 8)     warnings.push(`यील्ड ${yieldPct.toFixed(1)}% कम लग रही है - कृपया दूध की संरचना जांचें। (Yield seems low.)`);
     if (wheyFatKg > (M * F * 0.15)) warnings.push(`व्हे (whey) में वसा की कमी अधिक है - कर्ड की कटाई की सटीकता सुधारें। (High fat loss to whey.)`);
 
-    setTheoResult({
+    setTheoResult(guardCalcResult({
       cheeseKg, yieldPct, wheyKg,
       recoveredFat, recoveredCas, otherSolids, totalSolids,
       cheeseWaterKg, cheeseFatKg, cheeseFatDM, cheeseSaltKg,
@@ -3263,7 +3321,7 @@ export function CheeseYieldCalc() {
       milkCost, cheeseRevenue, wheyRevenue, totalRevenue, grossProfit, gpm,
       monthlyCheeseKg, monthlyRevenue, monthlyCost, monthlyProfit,
       warnings, M, bat, days
-    });
+    }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
 
     toast({
       title: "🧮 गणना पूरी (Calculated)",
@@ -3322,12 +3380,12 @@ export function CheeseYieldCalc() {
     if (recoveryEffPct < 94) warnings.push(`रिकवरी ${recoveryEffPct.toFixed(1)}% काफी कम है। कटिंग, पकाने या कर्ड हैंडलिंग में होने वाले नुकसान की जांच करें।`);
     if (deviationPct > 5) warnings.push(`वास्तविक यील्ड आदर्श यील्ड से 5% से अधिक है। चीज में अतिरिक्त नमी या गलत फैट% की जांच करें।`);
 
-    setActualResult({
+    setActualResult(guardCalcResult({
       idealCheeseKg, idealYieldPct,
       actualYieldPct, recoveryEffPct, deviationKg, deviationPct,
       grade, gradeColor, gradeEmoji,
       warnings, M, cheeseObtained
-    });
+    }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
 
     toast({
       title: "📋 ट्रैकर गणना पूरी",
@@ -3335,6 +3393,20 @@ export function CheeseYieldCalc() {
     });
   }, [actual, toast]);
 
+    // Stale-result guard: input badalte hi purana theoResult clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([theo.milkQty, theo.fat, theo.protein, theo.targetMoisture, theo.caseinRatio, theo.fatRetention, theo.caseinRetention, theo.saltPct, theo.solidsFactor, theo.batches, theo.operDays, theo.milkPrice, theo.cheesePrice, theo.wheyPrice]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setTheoResult(null); }
+  }, [theo.milkQty, theo.fat, theo.protein, theo.targetMoisture, theo.caseinRatio, theo.fatRetention, theo.caseinRetention, theo.saltPct, theo.solidsFactor, theo.batches, theo.operDays, theo.milkPrice, theo.cheesePrice, theo.wheyPrice]);
+  // Stale-result guard: input badalte hi purana actualResult clear (dobara Calculate karna hoga)
+  const staleGuardRef2 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([actual.milkQty, actual.fat, actual.protein, actual.targetMoisture, actual.cheeseObtained]);
+    if (staleGuardRef2.current === null) { staleGuardRef2.current = snapshot; return; }
+    if (staleGuardRef2.current !== snapshot) { staleGuardRef2.current = snapshot; setActualResult(null); }
+  }, [actual.milkQty, actual.fat, actual.protein, actual.targetMoisture, actual.cheeseObtained]);
   return (
     <div className="space-y-4 w-full">
       {/* Header */}
@@ -3947,14 +4019,14 @@ export function ChillingLoadCalc() {
     if (useMultiStage) warnings.push(`Multi-stage saves ~25–35% vs direct chilling. PHE needs well water ≤ 20°C.`);
     if (tankL > 0.04)  warnings.push(`Tank insulation loss > 4% — check PUF insulation integrity.`);
 
-    setResult({
+    setResult(guardCalcResult({
       stages, totalBaseHeat, heatLoadHr, requiredLoadKcal,
       TR, kW_thermal, kW_electric, kVA,
       dailyUnits, dailyCost, monthlyCost,
       recommendedTR: TR, // safety margin already included
       seasonFactor: sf.factor,
       tankGain, Mass, warnings,
-    });
+    }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
 
     // Auto switch to results tab
     setActiveTab("results");
@@ -3966,6 +4038,13 @@ export function ChillingLoadCalc() {
   }, [inp, useMultiStage, volValidation, timeValidation, t1Validation, t2Validation, smValidation, toast]);
 
   // ── RENDER ───────────────────────────────────────────────
+    // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([useMultiStage, inp.volume, inp.density, inp.cp, inp.startTemp, inp.endTemp, inp.time, inp.safetyMargin, inp.season, inp.refrigerant, inp.electricityRate, inp.operatingHours, inp.tankInsulLoss, inp.pheEndTemp, volValidation, timeValidation, t1Validation, t2Validation, smValidation]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); }
+  }, [useMultiStage, inp.volume, inp.density, inp.cp, inp.startTemp, inp.endTemp, inp.time, inp.safetyMargin, inp.season, inp.refrigerant, inp.electricityRate, inp.operatingHours, inp.tankInsulLoss, inp.pheEndTemp, volValidation, timeValidation, t1Validation, t2Validation, smValidation]);
   return (
     <Card className="border-blue-200 bg-blue-50/20">
       <CardHeader className="pb-3 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-t-lg border-b border-blue-100">
@@ -4490,7 +4569,7 @@ export function BoilerCostCalc() {
     if (P_bar > 15)   warnings.push(`High pressure (${P_bar} bar). Ensure IBR certification & safety valves are calibrated.`);
     if (fuelType === "diesel" || fuelType === "furnace") warnings.push(`${BOILER_FUEL_PRESETS[fuelType].label} is expensive. Consider switching to PNG or biomass for cost reduction.`);
 
-    setResult({
+    setResult(guardCalcResult({
       H_steam, H_fw, H_evap, heatAvailable,
       steamFuelRatio, fuelPerKgSteam,
       fuelCostPerKg, auxCostPerKgSt, totalCostPerKg,
@@ -4500,7 +4579,7 @@ export function BoilerCostCalc() {
       flueGasLoss, co2PerKgSteam, dailyCO2, monthlyCO2,
       savingPerKg, monthlySaving,
       warnings,
-    });
+    }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
 
     setActiveTab("results");
     toast({
@@ -4512,6 +4591,13 @@ export function BoilerCostCalc() {
   const fuelPreset = BOILER_FUEL_PRESETS[fuelType];
 
   // ── RENDER ────────────────────────────────────────────────
+    // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([fuelType, inp.fuelPrice, inp.gcv, inp.efficiency, inp.feedWaterTemp, inp.steamPressure, inp.steamCapacity, inp.operatingHours, inp.operatingDays, inp.electricityRate, inp.auxiliaryLoad, gcvVal, effVal, presVal, fwVal]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); }
+  }, [fuelType, inp.fuelPrice, inp.gcv, inp.efficiency, inp.feedWaterTemp, inp.steamPressure, inp.steamCapacity, inp.operatingHours, inp.operatingDays, inp.electricityRate, inp.auxiliaryLoad, gcvVal, effVal, presVal, fwVal]);
   return (
     <Card className="border-red-200 bg-red-50/20">
       <CardHeader className="pb-3 bg-gradient-to-r from-red-50 to-orange-50 rounded-t-lg border-b border-red-100">
@@ -4988,7 +5074,7 @@ function TankVolumeCalc() {
   const L_num   = parseFloat(inp.length)        || 0;
   const D_num   = parseFloat(inp.dishHeight)    || 0;
   const maxH    = inp.type === "horizontal" ? parseFloat(inp.diameter) : L_num + D_num;
-  const hVal    = useMemo(() => validateNumber(inp.height, 0.1, maxH + 0.001, "Liquid Level"), [inp.height, maxH]);
+  const hVal    = useMemo(() => validateNumber(inp.height, 0.1, maxH + 0.001, "Liquid Level"), [inp.height, maxH, inp.type, inp.diameter, inp.length, inp.dishHeight]);
 
   // Apply preset
   const applyPreset = (name: keyof typeof TANK_PRESETS) => {
@@ -5062,13 +5148,13 @@ function TankVolumeCalc() {
     // Dipstick: cm per 100L (useful for field gauging)
     const cmPer100L = inp.type !== "horizontal" ? 100000 / (Math.PI * R * R) : (volLiters > 0 ? (H / volLiters) * 100 : 0); // marginal dipstick (vertical)
 
-    setResult({
+    setResult(guardCalcResult({
       volLiters, totalCapL, percentFull, emptyVol,
       volCylL:  volCylCm3  / 1000,
       volEndsL: volEndsCm3 / 1000,
       cmPer100L,
       H, R, L, D,
-    });
+    }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
 
     toast({
       title: "✅ Calculated",
@@ -5079,6 +5165,13 @@ function TankVolumeCalc() {
   const isHorizontal = inp.type === "horizontal";
 
   // ── RENDER ────────────────────────────────────────────
+    // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([inp.diameter, inp.length, inp.height, inp.dishHeight, inp.type, inp.endType]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); }
+  }, [inp.diameter, inp.length, inp.height, inp.dishHeight, inp.type, inp.endType]);
   return (
     <Card className="border-slate-300 bg-slate-50/30">
       <CardHeader className="pb-3 bg-gradient-to-r from-slate-50 to-blue-50 rounded-t-lg border-b border-slate-200">
@@ -5506,7 +5599,7 @@ function PackagingFilmCalc() {
     if (parseFloat(inp.wastage) > 4) warnings.push(`Wastage ${inp.wastage}% is high. Check sealing jaw alignment and film tension.`);
     if (pouchesPerReel < 500) warnings.push(`Only ${pouchesPerReel} pouches/reel — frequent reel changes. Consider heavier reels.`);
 
-    setResult({
+    setResult(guardCalcResult({
       weightPerPouchG, areaPerPouchCm2,
       netKg, grossKg, totalMeters, grossMeters,
       calcRollLenM, pouchesPerReel,
@@ -5515,7 +5608,7 @@ function PackagingFilmCalc() {
       monthlyPouches, monthlyGrossKg, monthlyReels, monthlyCost,
       printAreaCm2, printAreaTotalM2,
       warnings, pouches,
-    });
+    }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
 
     toast({
       title: "✅ Calculated",
@@ -5526,6 +5619,13 @@ function PackagingFilmCalc() {
   const mat = FILM_MATERIAL_DB[material];
 
   // ── RENDER ────────────────────────────────────────────
+    // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([material, inp.pouches, inp.width, inp.repeat, inp.thickness, inp.gusset, inp.layers, inp.wastage, inp.rollWeight, inp.pricePerKg, inp.batchDays, inp.dailyPouches, inp.rollLength]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); }
+  }, [material, inp.pouches, inp.width, inp.repeat, inp.thickness, inp.gusset, inp.layers, inp.wastage, inp.rollWeight, inp.pricePerKg, inp.batchDays, inp.dailyPouches, inp.rollLength]);
   return (
     <Card className="border-purple-200 bg-purple-50/20">
       <CardHeader className="pb-3 bg-gradient-to-r from-purple-50 to-violet-50 rounded-t-lg border-b border-purple-100">
@@ -5986,11 +6086,11 @@ function PipelineLossCalc() {
     const milkRate = 35; // ₹/L typical
     const milkLossCost = totalSystemVol * milkRate;
 
-    setResult({
+    setResult(guardCalcResult({
       segResults, totalPipeVol, fittingVol, fittingDetails,
       totalSystemVol, preRinseVol, causticVol, acidVol,
       finalRinseVol, totalCIPVol, maxCipFlow, milkLossCost,
-    });
+    }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
 
     setActiveTab("results");
     toast({
@@ -6000,6 +6100,13 @@ function PipelineLossCalc() {
   }, [segments, fittings, toast]);
 
   // ── RENDER ────────────────────────────────────────────
+    // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([segments, fittings]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); }
+  }, [segments, fittings]);
   return (
     <Card className="border-orange-200 bg-orange-50/20">
       <CardHeader className="pb-3 bg-gradient-to-r from-orange-50 to-amber-50 rounded-t-lg border-b border-orange-100">
@@ -6438,14 +6545,14 @@ function CultureDosingCalc() {
 
       const cultureInfo = CULTURE_DB.dvs[dvsInp.culture as keyof typeof CULTURE_DB.dvs];
 
-      setResult({
+      setResult(guardCalcResult({
         method: "dvs",
         totalUnits, pouchesExact, pouchesCeil,
         costBatch, costCeil, costPerL,
         dailyCost, monthlyCost, monthlyPouches,
         cultureInfo,
         Vol, batches, days,
-      });
+      }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
 
     } else {
       const Vol       = parseFloat(bulkInp.batchSize)   || 0;
@@ -6471,19 +6578,26 @@ function CultureDosingCalc() {
 
       const cultureInfo = CULTURE_DB.bulk[bulkInp.culture as keyof typeof CULTURE_DB.bulk];
 
-      setResult({
+      setResult(guardCalcResult({
         method: "bulk",
         starterL, costBatch, costPerL,
         dailyCost, monthlyCost, monthlyL,
         tankSizeL, cultureInfo,
         Vol, batches, days,
-      });
+      }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
     }
 
     toast({ title: "✅ Calculated", description: "Culture dosing complete." });
   }, [method, dvsInp, bulkInp, toast]);
 
   // ── RENDER ────────────────────────────────────────────
+    // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([method, dvsInp.batchSize, dvsInp.dvsRate, dvsInp.pouchU, dvsInp.price, dvsInp.batches, dvsInp.workingDays, dvsInp.culture, bulkInp.batchSize, bulkInp.bulkRate, bulkInp.costPerL, bulkInp.batches, bulkInp.workingDays, bulkInp.culture]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); }
+  }, [method, dvsInp.batchSize, dvsInp.dvsRate, dvsInp.pouchU, dvsInp.price, dvsInp.batches, dvsInp.workingDays, dvsInp.culture, bulkInp.batchSize, bulkInp.bulkRate, bulkInp.costPerL, bulkInp.batches, bulkInp.workingDays, bulkInp.culture]);
   return (
     <Card className="border-pink-200 bg-pink-50/20">
       <CardHeader className="pb-3 bg-gradient-to-r from-pink-50 to-rose-50 rounded-t-lg border-b border-pink-100">
@@ -7012,14 +7126,14 @@ function EtpLoadCalc() {
     if (PE > 500)      warnings.push(`Population equivalent ${PE.toFixed(0)} PE is high. Ensure ETP capacity matches.`);
     if (wmr && wmr > 3) warnings.push(`Water:Milk ratio ${wmr.toFixed(1)} > 2.5 benchmark. Review CIP water usage & floor washing.`);
 
-    setResult({
+    setResult(guardCalcResult({
       streamResults, totalCOD_kg, totalBOD_kg, totalTSS_kg,
       codMgL, bodMgL, tssMgL,
       codCompliant, bodCompliant, tssCompliant,
       PE, dayCostCOD, annualCost,
       biogasM3, biogasValue, minDilution,
       wmr, warnings, flowM3, opDays,
-    });
+    }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
 
     setActiveTab("results");
     toast({
@@ -7029,6 +7143,13 @@ function EtpLoadCalc() {
   }, [streams, treatCostCOD, effluentFlow, operatingDays, toast]);
 
   // ── RENDER ─────────────────────────────────────────────
+    // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([streams, treatCostCOD, effluentFlow, operatingDays]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); }
+  }, [streams, treatCostCOD, effluentFlow, operatingDays]);
   return (
     <Card className="border-stone-300 bg-stone-50/30">
       <CardHeader className="pb-3 bg-gradient-to-r from-stone-50 to-red-50 rounded-t-lg border-b border-stone-200">
@@ -7542,21 +7663,28 @@ function StorageCalc() {
     // SKU planning — how many products can fit
     const skuRows        = Math.floor(Math.sqrt(cratesFloor));
 
-    setResult({
+    setResult(guardCalcResult({
       cratesFloor, effectiveStack, totalCrates,
       totalCapL, totalWeightT, floorLoadKgM2,
       refrigTR, usagePercent, aisleFt,
       roomAreaSqFt, bestRotated, cratesAreaBased,
       skuRows, autoStack,
-    });
+    }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
 
     toast({
       title: "✅ Calculated",
       description: `${totalCrates.toLocaleString("en-IN")} crates · ${totalCapL.toLocaleString("en-IN")} L · ${totalWeightT.toFixed(1)} T`,
     });
-  }, [inp, crateType, effectiveStack, unit, crate, toast]);
+  }, [inp, crateType, effectiveStack, unit, crate, toast, useAutoStack]);
 
   // ── RENDER ────────────────────────────────────────────
+    // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([unit, crateType, inp.len, inp.width, inp.efficiency, inp.heightFt, inp.stack, useAutoStack]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); }
+  }, [unit, crateType, inp.len, inp.width, inp.efficiency, inp.heightFt, inp.stack, useAutoStack]);
   return (
     <Card className="border-cyan-200 bg-cyan-50/20">
       <CardHeader className="pb-3 bg-gradient-to-r from-cyan-50 to-blue-50 rounded-t-lg border-b border-cyan-100">
@@ -8085,11 +8213,11 @@ function PaneerCoagulantCalc() {
     if (conc > 2.5)          warnings.push(`Solution concentration > 2.5% — too concentrated. Uneven coagulation if not mixed well.`);
     if (totalSolutionL > milk * 0.15) warnings.push(`Solution volume (${totalSolutionL.toFixed(1)} L) is >15% of milk — may dilute milk fat.`);
 
-    setResult({
+    setResult(guardCalcResult({
       rawAmount, rawUnit, totalSolutionL, waterToAddL,
       coagCost, costPerL, paneerKg, wheyL, yieldFact,
       costPerKgPaneer, warnings,
-    });
+    }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
     setActiveTab("results");
     toast({
       title: "✅ Calculated",
@@ -8098,6 +8226,13 @@ function PaneerCoagulantCalc() {
   }, [inp, coagType, coag, toast]);
 
   // ── RENDER ────────────────────────────────────────────
+    // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([coagType, inp.milk, inp.rate, inp.conc, inp.price, inp.milkFat]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); }
+  }, [coagType, inp.milk, inp.rate, inp.conc, inp.price, inp.milkFat]);
   return (
     <Card className="border-green-200 bg-green-50/20">
       <CardHeader className="pb-3 bg-gradient-to-r from-green-50 to-lime-50 rounded-t-lg border-b border-green-100">
@@ -8582,7 +8717,7 @@ function IbtCalc() {
     if (lossP > 15)    warnings.push(`Heat loss ${lossP}% is high. Check tank insulation (PUF 75mm recommended).`);
     if (compTR_rec > 50) warnings.push(`${compTR_rec.toFixed(1)} TR — consider screw compressor for reliability.`);
 
-    setResult({
+    setResult(guardCalcResult({
       mass, Q_milk, Q_total,
       iceReqKg, iceVolL,
       compTR_build, compTR_rec, compKW_thermal, compKW_electric, compKVA,
@@ -8592,7 +8727,7 @@ function IbtCalc() {
       buildKwh, dailyCost, annualCost,
       savingsKwPc, warnings,
       lossP, buildHrs, meltHrs,
-    });
+    }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
 
     setActiveTab("results");
     toast({
@@ -8602,6 +8737,13 @@ function IbtCalc() {
   }, [inp, toast]);
 
   // ── RENDER ────────────────────────────────────────────
+    // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([inp.milkVol, inp.milkDensity, inp.milkCp, inp.startT, inp.endT, inp.processHours, inp.buildHours, inp.losses, inp.tankVol, inp.electricRate, inp.operDays, inp.refrigerant, inp.iceThickness]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); }
+  }, [inp.milkVol, inp.milkDensity, inp.milkCp, inp.startT, inp.endT, inp.processHours, inp.buildHours, inp.losses, inp.tankVol, inp.electricRate, inp.operDays, inp.refrigerant, inp.iceThickness]);
   return (
     <Card className="border-blue-200 bg-blue-50/20">
       <CardHeader className="pb-3 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-t-lg border-b border-blue-100">
@@ -9175,14 +9317,14 @@ function WmrCalc() {
     if (subExcess["misc"] > 0.02) warnings.push(`Misc/leakage WMR ${subWMR["misc"].toFixed(3)} L/L — conduct leak survey (pipes, valves, taps).`);
     if (wmr > 3.0) warnings.push(`Overall WMR ${wmr.toFixed(2)} is critical. Set 6-month target: ≤ 2.5 → ≤ 2.0.`);
 
-    setResult({
+    setResult(guardCalcResult({
       wmr, grade, totalWater, deptTotals, deptWMR,
       benchmarkTotal, benchmarkWMR,
       subWMR, subExcess, subVals,
       excessWMR, excessDailyL, excessDailyCost,
       excessAnnualL, excessAnnualCost,
       topExcess, warnings, M, days, wCost,
-    });
+    }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
 
     setActiveTab("results");
     toast({
@@ -9192,6 +9334,13 @@ function WmrCalc() {
   }, [milk, vals, waterCost, operDays, toast]);
 
   // ── RENDER ────────────────────────────────────────────
+    // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([milk, vals, waterCost, operDays]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); }
+  }, [milk, vals, waterCost, operDays]);
   return (
     <Card className="border-teal-200 bg-teal-50/20">
       <CardHeader className="pb-3 bg-gradient-to-r from-teal-50 to-cyan-50 rounded-t-lg border-b border-teal-100">
@@ -9665,7 +9814,7 @@ function DispatchCalc() {
     const coldCost = coldChain ? coldCKm * km * tripsNeeded : 0;
     const totalCost = fuelCost + transportCost + coldCost;
 
-    setResult({
+    setResult(guardCalcResult({
       itemResults,
       totalCrates,
       totalProductKg,
@@ -9681,7 +9830,7 @@ function DispatchCalc() {
       transportCost,
       coldCost,
       totalCost,
-    });
+    }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
 
     toast({
       title: "🚛 लॉजिस्टिक्स योजना तैयार (Logistics Planned)",
@@ -9689,6 +9838,13 @@ function DispatchCalc() {
     });
   }, [items, routeKm, fuelRate, fuelPrice, coldChain, coldCostKm, toast]);
 
+    // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([items, routeKm, fuelRate, fuelPrice, coldChain, coldCostKm]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); }
+  }, [items, routeKm, fuelRate, fuelPrice, coldChain, coldCostKm]);
   return (
     <div className="space-y-4 w-full">
       {/* Header */}
@@ -10025,7 +10181,7 @@ function CreamSeparationCalc() {
     const skimRev = skim * bat * skimPrice;
     const totalRev = creamRev + skimRev;
     const grossProfit = totalRev - milkCost;
-    const gpm = milkCost > 0 ? (grossProfit / totalRevenue) * 100 : 0;
+    const gpm = totalRev > 0 ? (grossProfit / totalRev) * 100 : 0;
 
     // Projections
     const monthlyCream = cream * bat * days;
@@ -10038,13 +10194,13 @@ function CreamSeparationCalc() {
     if (Fs > 0.001) warnings.push(`स्किम मिल्क में फैट प्रतिशत (${theo.skimFat}%) अधिक है। सेपरेटर डिस्क की सफाई या गति की जांच करें। (Skim milk fat is high. Check separator cleanliness or RPM.)`);
     if (Fc > 0.50) warnings.push(`क्रीम फैट ${theo.creamFat}% बहुत अधिक है। इतनी गाढ़ी क्रीम सेपरेशन लाइन में जाम का कारण बन सकती है। (Cream fat % is high, risk of choking the separator.)`);
 
-    setTheoResult({
+    setTheoResult(guardCalcResult({
       cream, skim, creamYieldPct, skimYieldPct,
       fatInCream, fatInSkim, fatLossKg, fatRecoveryPct,
       milkCost, creamRev, skimRev, totalRev, grossProfit, gpm,
       monthlyCream, monthlySkim, monthlyRev, monthlyCost, monthlyProfit,
       warnings, M, bat, days
-    });
+    }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
 
     toast({
       title: "🧮 गणना पूरी (Calculated)",
@@ -10094,12 +10250,12 @@ function CreamSeparationCalc() {
     if (creamRecoveryPct < 97) warnings.push(`क्रीम रिकवरी ${creamRecoveryPct.toFixed(1)}% कम है। सेपरेटर में फैट बायपास या असंतुलन की जांच करें। (Cream recovery is low. Check separator bypass.)`);
     if (massLossPct > 1.5) warnings.push(`दूध का कुल नुकसान ${massLossPct.toFixed(1)}% अधिक है। पाइपलाइन लीकेज या स्पिलेज की जांच करें। (Mass loss is high. Check for leaks or spillages.)`);
 
-    setActualResult({
+    setActualResult(guardCalcResult({
       idealCream, idealSkim,
       creamRecoveryPct, massLossKg, massLossPct,
       grade, gradeColor, gradeEmoji,
       warnings, M, creamObt, skimObt
-    });
+    }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
 
     toast({
       title: "📋 ट्रैकर गणना पूरी (Tracker Calculated)",
@@ -10107,6 +10263,20 @@ function CreamSeparationCalc() {
     });
   }, [actual, toast]);
 
+    // Stale-result guard: input badalte hi purana theoResult clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([theo.milkQty, theo.milkFat, theo.creamFat, theo.skimFat, theo.processLoss, theo.batches, theo.operDays, theo.milkPrice, theo.creamPrice, theo.skimPrice]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setTheoResult(null); }
+  }, [theo.milkQty, theo.milkFat, theo.creamFat, theo.skimFat, theo.processLoss, theo.batches, theo.operDays, theo.milkPrice, theo.creamPrice, theo.skimPrice]);
+  // Stale-result guard: input badalte hi purana actualResult clear (dobara Calculate karna hoga)
+  const staleGuardRef2 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([actual.milkQty, actual.milkFat, actual.creamFat, actual.skimFat, actual.creamObtained, actual.skimObtained]);
+    if (staleGuardRef2.current === null) { staleGuardRef2.current = snapshot; return; }
+    if (staleGuardRef2.current !== snapshot) { staleGuardRef2.current = snapshot; setActualResult(null); }
+  }, [actual.milkQty, actual.milkFat, actual.creamFat, actual.skimFat, actual.creamObtained, actual.skimObtained]);
   return (
     <div className="space-y-4 w-full">
       {/* Header */}
@@ -10616,7 +10786,7 @@ function ButterYieldCalc() {
     if (!tempOK) warnings.push(`मंथन तापमान (${churnTemp}°C) अनुकूल सीमा (7–14°C) से बाहर है। (Churning temp is outside optimal 7-14°C range.)`);
     if (buttermilkFatPct > 0.7) warnings.push(`मट्ठा (Buttermilk) में वसा (${buttermilkFatPct.toFixed(2)}%) अधिक है। (Buttermilk fat % is high.)`);
 
-    setTheoResult({
+    setTheoResult(guardCalcResult({
       totalFatKg, recoveredFatKg, fatLostKg,
       butterKg, yieldPct, butterMoistKg, butterSaltKg, butterSNFKg,
       buttermilkKg, buttermilkFatPct, buttermilkSNFKg,
@@ -10625,7 +10795,7 @@ function ButterYieldCalc() {
       creamCost, butterRevenue, bmlkRevenue, totalRevenue, grossProfit, gpm,
       monthlyButter, monthlyRevenue, monthlyCost, monthlyProfit,
       warnings, C, bat, days
-    });
+    }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
 
     toast({
       title: "🧮 गणना पूरी (Calculated)",
@@ -10679,12 +10849,12 @@ function ButterYieldCalc() {
     if (butterRecoveryPct < 97) warnings.push(`मक्खन रिकवरी ${butterRecoveryPct.toFixed(1)}% कम है। मंथन (churning) दक्षता की जांच करें। (Butter recovery is low. Check churning efficiency.)`);
     if (massLossPct > 1.5) warnings.push(`बैच में कुल द्रव्यमान हानि ${massLossPct.toFixed(1)}% अधिक है। (Mass loss is high.)`);
 
-    setActualResult({
+    setActualResult(guardCalcResult({
       idealButter, idealButtermilk,
       butterRecoveryPct, massLossKg, massLossPct,
       grade, gradeColor, gradeEmoji,
       warnings, C, butterObt, bmlkObt
-    });
+    }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
 
     toast({
       title: "📋 ट्रैकर गणना पूरी (Tracker Calculated)",
@@ -10692,6 +10862,20 @@ function ButterYieldCalc() {
     });
   }, [actual, theo.fatLoss, theo.butterMoisture, toast]);
 
+    // Stale-result guard: input badalte hi purana theoResult clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([theo.creamQty, theo.creamFat, theo.butterFat, theo.fatLoss, theo.butterMoisture, theo.butterSalt, theo.churnTemp, theo.creamMoisture, theo.creamSNF, theo.creamPrice, theo.butterPrice, theo.buttermilkPrice, theo.batches, theo.operDays]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setTheoResult(null); }
+  }, [theo.creamQty, theo.creamFat, theo.butterFat, theo.fatLoss, theo.butterMoisture, theo.butterSalt, theo.churnTemp, theo.creamMoisture, theo.creamSNF, theo.creamPrice, theo.butterPrice, theo.buttermilkPrice, theo.batches, theo.operDays]);
+  // Stale-result guard: input badalte hi purana actualResult clear (dobara Calculate karna hoga)
+  const staleGuardRef2 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([theo.fatLoss, theo.butterMoisture, actual.creamQty, actual.creamFat, actual.butterFat, actual.butterObtained, actual.buttermilkObt]);
+    if (staleGuardRef2.current === null) { staleGuardRef2.current = snapshot; return; }
+    if (staleGuardRef2.current !== snapshot) { staleGuardRef2.current = snapshot; setActualResult(null); }
+  }, [theo.fatLoss, theo.butterMoisture, actual.creamQty, actual.creamFat, actual.butterFat, actual.butterObtained, actual.buttermilkObt]);
   return (
     <div className="space-y-4 w-full">
       {/* Header */}
@@ -11222,7 +11406,7 @@ function KhoaYieldCalc() {
     if (khoaTS > 0 && (khoaFatPct / khoaTS) * 100 < 30) warnings.push(`FSSAI मानक के अनुसार खोया (सूखे पदार्थ पर) में कम से कम 30% वसा होनी चाहिए। (Fat on dry matter must be min 30% per FSSAI.)`);
     if (processTimeHr > 4) warnings.push(`मंथन समय (${processTimeHr.toFixed(1)} घंटे) बहुत अधिक है। स्क्रैपड सरफेस हीट एक्सचेंजर (SSHE) का उपयोग करने पर विचार करें। (Process time is long. Consider SSHE.)`);
 
-    setTheoResult({
+    setTheoResult(guardCalcResult({
       milkTS, khoaKg, yieldPct, waterEvapKg, evapRatio,
       khoaFatPct, khoaSNFPct, khoaMoisturePct,
       steamKg, steamCost, processTimeHr, evapRateKgHr,
@@ -11230,7 +11414,7 @@ function KhoaYieldCalc() {
       milkCost, khoaRevenue, grossProfit, gpm,
       monthlyKhoa, monthlyRevenue, monthlyCost, monthlyProfit,
       warnings, M, bat, days
-    });
+    }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
 
     toast({
       title: "🧮 गणना पूरी (Calculated)",
@@ -11281,12 +11465,12 @@ function KhoaYieldCalc() {
     const warnings: string[] = [];
     if (khoaRecoveryPct < 96) warnings.push(`खोया रिकवरी ${khoaRecoveryPct.toFixed(1)}% कम है। बर्तन की सतह पर चिपके रहने के कारण हुए नुकसान की जांच करें। (Khoa recovery is low. Check for pan-sticking losses.)`);
 
-    setActualResult({
+    setActualResult(guardCalcResult({
       idealKhoa,
       khoaRecoveryPct, massLossKg, massLossPct,
       grade, gradeColor, gradeEmoji,
       warnings, M, khoaObt
-    });
+    }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
 
     toast({
       title: "📋 ट्रैकर गणना पूरी (Tracker Calculated)",
@@ -11294,6 +11478,20 @@ function KhoaYieldCalc() {
     });
   }, [actual, theo.processLoss, toast]);
 
+    // Stale-result guard: input badalte hi purana theoResult clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([theo.milkQty, theo.milkFat, theo.milkSNF, theo.khoaTS, theo.steamKgPerKgWater, theo.timeHrPer100kg, theo.processLoss, theo.steamPrice, theo.milkPrice, theo.khoaPrice, theo.batches, theo.operDays]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setTheoResult(null); }
+  }, [theo.milkQty, theo.milkFat, theo.milkSNF, theo.khoaTS, theo.steamKgPerKgWater, theo.timeHrPer100kg, theo.processLoss, theo.steamPrice, theo.milkPrice, theo.khoaPrice, theo.batches, theo.operDays]);
+  // Stale-result guard: input badalte hi purana actualResult clear (dobara Calculate karna hoga)
+  const staleGuardRef2 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([theo.processLoss, actual.milkQty, actual.milkFat, actual.milkSNF, actual.khoaTS, actual.khoaObtained]);
+    if (staleGuardRef2.current === null) { staleGuardRef2.current = snapshot; return; }
+    if (staleGuardRef2.current !== snapshot) { staleGuardRef2.current = snapshot; setActualResult(null); }
+  }, [theo.processLoss, actual.milkQty, actual.milkFat, actual.milkSNF, actual.khoaTS, actual.khoaObtained]);
   return (
     <div className="space-y-4 w-full">
       {/* Header */}
@@ -11792,14 +11990,14 @@ function ShrikhandYieldCalc() {
     if (sugarDryPct > fssaiSugarMax) warnings.push(`चीनी की मात्रा (${sugarInProdPct.toFixed(1)}%) अनुशंसित सीमा से अधिक है, उत्पाद अधिक मीठा हो सकता है। (Sugar is high, exceeds 42%.)`);
     if (Tc < 0.32) warnings.push(`चक्का में कुल ठोस (${(Tc*100).toFixed(0)}%) कम है। पानी निकालने (straining) का समय बढ़ाएं। (Chakka TS is low. Increase whey drainage.)`);
 
-    setTheoResult({
+    setTheoResult(guardCalcResult({
       shrikhandKg, yieldPct, finalTSPct, finalMoisturePct,
       sugarInProdPct, fatInProdPct, protInProdPct,
       packsTotal, packCostTotal,
       chakkaCost, sugarCost, packCostAll, totalInputCost, shrikhandTotal, revenue, grossProfit, gpm,
       monthlyShrikhand, monthlyRevenue, monthlyCost, monthlyProfit,
       warnings, chakka, bat, days
-    });
+    }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
 
     toast({
       title: "🧮 गणना पूरी (Calculated)",
@@ -11842,12 +12040,12 @@ function ShrikhandYieldCalc() {
     const warnings: string[] = [];
     if (shrikhandRecoveryPct < 96) warnings.push(`श्रीखंड रिकवरी ${shrikhandRecoveryPct.toFixed(1)}% कम है। बर्तन की दीवार पर चिपके रहने से हुए नुकसान की जांच करें। (Shrikhand recovery is low. Check for process wastage.)`);
 
-    setActualResult({
+    setActualResult(guardCalcResult({
       idealShrikhand,
       shrikhandRecoveryPct, massLossKg, massLossPct,
       grade, gradeColor, gradeEmoji,
       warnings, chakka, shrikhandObt
-    });
+    }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
 
     toast({
       title: "📋 ट्रैकर गणना पूरी (Tracker Calculated)",
@@ -11855,6 +12053,20 @@ function ShrikhandYieldCalc() {
     });
   }, [actual, theo.extraIngredient, toast]);
 
+    // Stale-result guard: input badalte hi purana theoResult clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([theo.chakkaQty, theo.chakkaTS, theo.chakkaFat, theo.sugarAdded, theo.chakkaProtein, theo.sugarPurity, theo.extraIngredient, theo.chakkaPrice, theo.sugarPrice, theo.shrikhandPrice, theo.packSize, theo.packCostPerPack, theo.batches, theo.operDays]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setTheoResult(null); }
+  }, [theo.chakkaQty, theo.chakkaTS, theo.chakkaFat, theo.sugarAdded, theo.chakkaProtein, theo.sugarPurity, theo.extraIngredient, theo.chakkaPrice, theo.sugarPrice, theo.shrikhandPrice, theo.packSize, theo.packCostPerPack, theo.batches, theo.operDays]);
+  // Stale-result guard: input badalte hi purana actualResult clear (dobara Calculate karna hoga)
+  const staleGuardRef2 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([theo.extraIngredient, actual.chakkaQty, actual.sugarAdded, actual.shrikhandObtained]);
+    if (staleGuardRef2.current === null) { staleGuardRef2.current = snapshot; return; }
+    if (staleGuardRef2.current !== snapshot) { staleGuardRef2.current = snapshot; setActualResult(null); }
+  }, [theo.extraIngredient, actual.chakkaQty, actual.sugarAdded, actual.shrikhandObtained]);
   return (
     <div className="space-y-4 w-full">
       {/* Header */}
@@ -12376,7 +12588,7 @@ function PedhaBurfiYieldCalc() {
     if (sugarInProdPct > 35) warnings.push(`चीनी की मात्रा (${sugarInProdPct.toFixed(1)}%) अधिक है, मिठाई बहुत मीठी हो सकती है। (Sugar content is high.)`);
     if (fatInProdPct < 15) warnings.push(`वसा प्रतिशत (${fatInProdPct.toFixed(1)}%) कम है, बेहतर स्वाद के लिए उच्च फैट वाले खोया का प्रयोग करें। (Fat % is low for premium mouthfeel.)`);
 
-    setTheoResult({
+    setTheoResult(guardCalcResult({
       totalMix, moistureKg, yieldKg, yieldVsMixPct, yieldVsKhoaPct,
       khoaTS_kg, sugarTS_kg, addTS_kg, totalTS_kg,
       finalTSPct, finalMoistPct, sugarInProdPct, fatInProdPct,
@@ -12386,7 +12598,7 @@ function PedhaBurfiYieldCalc() {
       revenue, grossProfit, gpm, costPerKg, revenuePerKgKhoa,
       monthlyYield, monthlyRev, monthlyCost, monthlyProfit,
       warnings, khoa, bat, days
-    });
+    }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
 
     toast({
       title: "🧮 गणना पूरी (Calculated)",
@@ -12432,12 +12644,12 @@ function PedhaBurfiYieldCalc() {
     const warnings: string[] = [];
     if (sweetRecoveryPct < 96) warnings.push(`मिठाई रिकवरी ${sweetRecoveryPct.toFixed(1)}% कम है। कड़ाही में चिपकने या हैंडलिंग नुकसान की जांच करें। (Sweet recovery is low.)`);
 
-    setActualResult({
+    setActualResult(guardCalcResult({
       idealYield,
       sweetRecoveryPct, massLossKg, massLossPct,
       grade, gradeColor, gradeEmoji,
       warnings, khoa, sweetObt
-    });
+    }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
 
     toast({
       title: "📋 ट्रैकर गणना पूरी (Tracker Calculated)",
@@ -12445,6 +12657,20 @@ function PedhaBurfiYieldCalc() {
     });
   }, [actual, theo.additiveQty, theo.moistureLoss, toast]);
 
+    // Stale-result guard: input badalte hi purana theoResult clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([theo.khoaQty, theo.khoaTS, theo.khoaFat, theo.sugarAdded, theo.additiveQty, theo.additiveTS, theo.moistureLoss, theo.khoaPrice, theo.sugarPrice, theo.sweetPrice, theo.packSize, theo.packCost, theo.batches, theo.operDays]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setTheoResult(null); }
+  }, [theo.khoaQty, theo.khoaTS, theo.khoaFat, theo.sugarAdded, theo.additiveQty, theo.additiveTS, theo.moistureLoss, theo.khoaPrice, theo.sugarPrice, theo.sweetPrice, theo.packSize, theo.packCost, theo.batches, theo.operDays]);
+  // Stale-result guard: input badalte hi purana actualResult clear (dobara Calculate karna hoga)
+  const staleGuardRef2 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([theo.additiveQty, theo.moistureLoss, actual.khoaQty, actual.sugarAdded, actual.sweetObtained]);
+    if (staleGuardRef2.current === null) { staleGuardRef2.current = snapshot; return; }
+    if (staleGuardRef2.current !== snapshot) { staleGuardRef2.current = snapshot; setActualResult(null); }
+  }, [theo.additiveQty, theo.moistureLoss, actual.khoaQty, actual.sugarAdded, actual.sweetObtained]);
   return (
     <div className="space-y-4 w-full">
       {/* Header */}
@@ -13075,15 +13301,29 @@ function MixCompositionCalc() {
     steps.push(`   Total Cost / Total Weight`);
     steps.push(`   ${totalCost.toFixed(2)} / ${totalWeight.toFixed(2)} = **₹${costPerKg.toFixed(2)} / kg**`);
 
-    setVerificationData(steps);
-    setResult({
+    setVerificationData(guardCalcResult(steps, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), []));
+    setResult(guardCalcResult({
       totalWeight, fatP, msnfP, sugarP, stabP, tsP, waterP, totalCost, costPerKg
-    });
+    }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
 
     toast({ title: "Calculated!", description: "Go to 'Verify Math' tab to see details." });
 
   }, [ingredients, toast]);
 
+    // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([ingredients]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); }
+  }, [ingredients]);
+  // Stale-result guard: input badalte hi purana verificationData clear (dobara Calculate karna hoga)
+  const staleGuardRef2 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([ingredients]);
+    if (staleGuardRef2.current === null) { staleGuardRef2.current = snapshot; return; }
+    if (staleGuardRef2.current !== snapshot) { staleGuardRef2.current = snapshot; setVerificationData([]); }
+  }, [ingredients]);
   return (
     <div className="w-full max-w-full space-y-4 p-1 overflow-x-hidden">
       <Alert className="bg-purple-50 border-purple-200">
@@ -13921,12 +14161,12 @@ function BatchScalingCalc() {
     }
 
     setVerificationSteps(steps);
-    setSolverResult([
+    setSolverResult(guardCalcResult([
       { name: rawMaterials.base.name,      amount: Math.max(0, baseQty),      percent: (Math.max(0, baseQty)      / size) * 100 },
       { name: rawMaterials.fatSource.name, amount: Math.max(0, fatSourceQty), percent: (Math.max(0, fatSourceQty) / size) * 100 },
       { name: rawMaterials.smp.name,       amount: Math.max(0, smpQty),       percent: (Math.max(0, smpQty)       / size) * 100 },
       ...fixedList.map(({ name, qty }) => ({ name, amount: qty, percent: (qty / size) * 100 })),
-    ]);
+    ], () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
 
     toast({ title: "Calculated!", description: "Result updated below." });
   }, [batchSize, coreTarget, optionalTargets, rawMaterials, extraSources, productType, toast]);
@@ -13961,6 +14201,13 @@ function BatchScalingCalc() {
   ];
 
   // ── Render ────────────────────────────────────────────────────────────────
+    // Stale-result guard: input badalte hi purana solverResult clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([productType, batchSize, coreTarget.fat, coreTarget.snf, coreTarget.sugar, coreTarget.stabilizer, optionalTargets, rawMaterials.base.fat, rawMaterials.base.snf, rawMaterials.fatSource.fat, rawMaterials.fatSource.snf, rawMaterials.smp.fat, rawMaterials.smp.snf, rawMaterials.base.name, rawMaterials.fatSource.name, rawMaterials.smp.name, extraSources]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setSolverResult(null); }
+  }, [productType, batchSize, coreTarget.fat, coreTarget.snf, coreTarget.sugar, coreTarget.stabilizer, optionalTargets, rawMaterials.base.fat, rawMaterials.base.snf, rawMaterials.fatSource.fat, rawMaterials.fatSource.snf, rawMaterials.smp.fat, rawMaterials.smp.snf, rawMaterials.base.name, rawMaterials.fatSource.name, rawMaterials.smp.name, extraSources]);
   return (
     <div className="w-full max-w-full space-y-4 p-1 sm:p-2 overflow-x-hidden">
       <Alert className="bg-indigo-50 border-indigo-200">
@@ -14390,7 +14637,7 @@ function OverrunCalc() {
     const overrun = ((mixW - icW) / icW) * 100;
     const airIncorporated = mixW > 0 ? 1000 * (mixW - icW) / mixW : 0; // mL air per L mix
 
-    setResult({ overrun, airIncorporated });
+    setResult(guardCalcResult({ overrun, airIncorporated }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
 
     let quality = "Standard";
     if (overrun < 25) quality = "Super Premium (Dense)";
@@ -14403,6 +14650,13 @@ function OverrunCalc() {
     });
   }, [mixWeight, iceCreamWeight, validatePositive, toast]);
 
+    // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([mixWeight, iceCreamWeight]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); }
+  }, [mixWeight, iceCreamWeight]);
   return (
     <div className="space-y-6">
       <Alert className="bg-green-50 border-green-200">
@@ -14551,10 +14805,10 @@ function FreezingPointCalc() {
     const freezingPointDepression = molality * KF_WATER;
     const finalFreezingPoint = 0 - freezingPointDepression;
 
-    setResult({
+    setResult(guardCalcResult({
       freezingPoint: finalFreezingPoint,
       depression: freezingPointDepression,
-    });
+    }, () => toast({ variant: "destructive", title: "❌ Invalid Input / Galat Input", description: INVALID_CALC_INPUT_MESSAGE }), null));
 
     toast({
       title: "Calculation Complete",
@@ -14562,6 +14816,13 @@ function FreezingPointCalc() {
     });
   }, [water, sucrose, dextrose, salt, validatePositive, toast]);
 
+    // Stale-result guard: input badalte hi purana result clear (dobara Calculate karna hoga)
+  const staleGuardRef1 = useRef<string | null>(null);
+  useEffect(() => {
+    const snapshot = JSON.stringify([water, sucrose, dextrose, salt]);
+    if (staleGuardRef1.current === null) { staleGuardRef1.current = snapshot; return; }
+    if (staleGuardRef1.current !== snapshot) { staleGuardRef1.current = snapshot; setResult(null); }
+  }, [water, sucrose, dextrose, salt]);
   return (
     <div className="space-y-6">
       <Alert className="bg-cyan-50 border-cyan-200">
@@ -14766,8 +15027,8 @@ function PlantEfficiencyCalc() {
     downtime:   10,
   });
 
-  const handleInputChange  = useCallback((field: keyof typeof inputs, value: string) => setInputs(p => ({ ...p, [field]: value })), []);
-  const handleWeightChange = useCallback((field: keyof typeof weights, value: number[]) => setWeights(p => ({ ...p, [field]: value[0] })), []);
+  const handleInputChange  = useCallback((field: keyof typeof inputs, value: string) => setInputs(p => ({ ...p, [field]: value })), [inputs]);
+  const handleWeightChange = useCallback((field: keyof typeof weights, value: number[]) => setWeights(p => ({ ...p, [field]: value[0] })), [weights]);
 
   // Apply preset
   const applyPreset = (name: keyof typeof SHIFT_PRESETS) => {
