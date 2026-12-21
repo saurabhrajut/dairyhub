@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { PdcaCycleDiagram } from "@/components/dairy-diagrams";
+import { AuditsAtAGlance, AuditsChecklistTopic, AuditsTroubleshootingTopic, AuditsDeepTopic } from "./audits-upgrade-visuals";
 import {
   Dialog,
   DialogContent,
@@ -52,7 +53,7 @@ const LABELS = {
     backToTopics: "Topics par Wapas",
     topics: "Topics",
     modules: "Audit Modules",
-    langPill: "Audits Hindi Content",
+    langPill: "Audits Hinglish Content",
     topicsCount: (n: number) => `${n} topics`,
   },
   en: {
@@ -368,6 +369,9 @@ const topicComponents: Record<string, React.FC<{ content: any; accent?: string; 
       </SubSection>
     </Section>
   ),
+  audit_checklist: ({ lang }) => <AuditsChecklistTopic lang={lang ?? "hi"} />,
+  audit_troubleshooting: ({ lang }) => <AuditsTroubleshootingTopic lang={lang ?? "hi"} />,
+  audit_deep: ({ lang }) => <AuditsDeepTopic lang={lang ?? "hi"} />,
   supplier: ({ content, accent }) => (
     <Section title={content.sections.supplier_management_section.title} icon={Truck} accentColor={accent}>
       <RawHTML html={content.sections.supplier_management_section.content} />
@@ -387,7 +391,7 @@ const topicComponents: Record<string, React.FC<{ content: any; accent?: string; 
 const getTopicGroups = (c: any, lang: "hi" | "en") => {
   return [
     {
-      groupLabel: lang === "hi" ? "बुनियाद और फ्रेमवर्क (Foundation & Frameworks)" : "Foundation & Frameworks",
+      groupLabel: lang === "hi" ? "Foundation aur Frameworks" : "Foundation & Frameworks",
       groupIcon: BookOpen,
       topics: [
         { value: "intro", title: c.tabs.intro, subtitle: "Executive summary & audit basics", icon: BookOpen, accent: "blue", badge: "Foundation", badgeVariant: "secondary" as const, colorClass: "text-blue-600", bgClass: "bg-blue-50 hover:bg-blue-100", borderClass: "border-blue-200 hover:border-blue-400" },
@@ -395,7 +399,7 @@ const getTopicGroups = (c: any, lang: "hi" | "en") => {
       ],
     },
     {
-      groupLabel: lang === "hi" ? "ऑडिट के प्रकार और निष्पादन (Audit Types & Execution)" : "Audit Types & Execution",
+      groupLabel: lang === "hi" ? "Audit ke Prakar aur Execution" : "Audit Types & Execution",
       groupIcon: Search,
       topics: [
         { value: "internal", title: c.tabs.internal, subtitle: "Self-assessment & monitoring", icon: Search, accent: "amber", badge: "Internal", badgeVariant: "secondary" as const, colorClass: "text-amber-600", bgClass: "bg-amber-50 hover:bg-amber-100", borderClass: "border-amber-200 hover:border-amber-400" },
@@ -404,7 +408,7 @@ const getTopicGroups = (c: any, lang: "hi" | "en") => {
       ],
     },
     {
-      groupLabel: lang === "hi" ? "परीक्षण और सूक्ष्म जीव विज्ञान (Testing & Microbiology)" : "Testing & Microbiology",
+      groupLabel: lang === "hi" ? "Testing aur Microbiology" : "Testing & Microbiology",
       groupIcon: Microscope,
       topics: [
         { value: "microbiology", title: c.tabs.microbiology, subtitle: "Pathogens, indicators & fermentation", icon: Microscope, accent: "rose", badge: "Microbiology", badgeVariant: "secondary" as const, colorClass: "text-rose-600", bgClass: "bg-rose-50 hover:bg-rose-100", borderClass: "border-rose-200 hover:border-rose-400" },
@@ -413,7 +417,7 @@ const getTopicGroups = (c: any, lang: "hi" | "en") => {
       ],
     },
     {
-      groupLabel: lang === "hi" ? "आपूर्ति श्रृंखला और प्रौद्योगिकी (Supply Chain & Technology)" : "Supply Chain & Technology",
+      groupLabel: lang === "hi" ? "Supply Chain aur Technology" : "Supply Chain & Technology",
       groupIcon: Cpu,
       topics: [
         { value: "supplier", title: c.tabs.supplier, subtitle: "Qualification & specifications", icon: Truck, accent: "indigo", badge: "Supplier", badgeVariant: "secondary" as const, colorClass: "text-indigo-600", bgClass: "bg-indigo-50 hover:bg-indigo-100", borderClass: "border-indigo-200 hover:border-indigo-400" },
@@ -421,7 +425,16 @@ const getTopicGroups = (c: any, lang: "hi" | "en") => {
       ],
     },
     {
-      groupLabel: lang === "hi" ? "संस्कृति और निष्कर्ष (Culture & Summary)" : "Culture & Summary",
+      groupLabel: lang === "hi" ? "Real Plant Problems aur Practical Audit" : "Real Plant Problems & Practical Audit",
+      groupIcon: ClipboardList,
+      topics: [
+        { value: "audit_checklist", title: lang === "hi" ? "Audit-Ready Checklist aur Thresholds" : "Audit-Ready Checklist & Thresholds", subtitle: "Daily/weekly/monthly checks, hold limits, worked examples", icon: ClipboardList, accent: "indigo", badge: "New", badgeVariant: "secondary" as const, colorClass: "text-indigo-600", bgClass: "bg-indigo-50 hover:bg-indigo-100", borderClass: "border-indigo-200 hover:border-indigo-400" },
+        { value: "audit_troubleshooting", title: lang === "hi" ? "Troubleshooting — Real Audit Findings" : "Troubleshooting — Real Audit Findings", subtitle: "Back-filled records, failed mock recall, repeat NC & CAPA", icon: AlertTriangle, accent: "red", badge: "New", badgeVariant: "secondary" as const, colorClass: "text-red-600", bgClass: "bg-red-50 hover:bg-red-100", borderClass: "border-red-200 hover:border-red-400" },
+        { value: "audit_deep", title: lang === "hi" ? "Audit Deep Science (Long)" : "Audit Deep Science (Long)", subtitle: "Sampling, ALCOA+, root cause, risk & food safety culture", icon: Lightbulb, accent: "purple", badge: "New", badgeVariant: "secondary" as const, colorClass: "text-purple-600", bgClass: "bg-purple-50 hover:bg-purple-100", borderClass: "border-purple-200 hover:border-purple-400" },
+      ],
+    },
+    {
+      groupLabel: lang === "hi" ? "Culture aur Summary" : "Culture & Summary",
       groupIcon: Award,
       topics: [
         { value: "challenges", title: c.tabs.challenges, subtitle: "Common pitfalls, best practices & food safety culture", icon: AlertTriangle, accent: "red", badge: "Strategy", badgeVariant: "destructive" as const, colorClass: "text-red-600", bgClass: "bg-red-50 hover:bg-red-100", borderClass: "border-red-200 hover:border-red-400" },
@@ -515,7 +528,7 @@ export function AuditsModal({
                 <LayoutGrid className="w-3 h-3 shrink-0" /> {totalTopics} {lbl.topics}
               </span>
               <span className="inline-flex items-center gap-1 bg-white/10 text-white text-[10px] sm:text-xs px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border border-white/20">
-                <ClipboardList className="w-3 h-3 shrink-0" /> 4 {lbl.modules}
+                <ClipboardList className="w-3 h-3 shrink-0" /> {TOPIC_GROUPS.length} {lbl.modules}
               </span>
               <span className="inline-flex items-center gap-1 bg-indigo-500/30 text-indigo-200 text-[10px] sm:text-xs px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border border-indigo-500/40">
                 <ShieldCheck className="w-3 h-3 shrink-0" /> {lbl.langPill}
@@ -550,8 +563,8 @@ export function AuditsModal({
         {selectedTopicInfo && ActiveComponent ? (
 
           /* ── Topic Detail View ─────────────────── */
-          <div className="flex-1 min-h-0 overflow-y-auto overflow-x-auto bg-slate-50">
-            <div className="p-2 sm:p-4 md:p-6 max-w-5xl mx-auto w-full">
+          <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden bg-slate-50">
+            <div className="p-2 sm:p-4 md:p-6 max-w-5xl mx-auto w-full min-w-0">
               <ActiveComponent
                 content={content}
                 accent={selectedTopicInfo.accent}
@@ -566,12 +579,13 @@ export function AuditsModal({
           /* ── Topic Grid / Home View ─────────────── */
           <div className="flex-1 min-h-0 overflow-hidden bg-slate-50/50">
             <ScrollArea className="h-full w-full" viewportRef={scrollAreaRef}>
-              <div className="p-2 sm:p-4 md:p-6 space-y-4 sm:space-y-7 max-w-6xl mx-auto">
+              <div className="p-2 sm:p-4 md:p-6 space-y-4 sm:space-y-7 max-w-6xl mx-auto w-full min-w-0">
+                <AuditsAtAGlance lang={lang} />
                 {TOPIC_GROUPS.map((group) => (
                   <div key={group.groupLabel}>
 
                     {/* Group header */}
-                    <div className="flex items-center gap-2 mb-3">
+                    <div className="flex items-center gap-2 mb-3 min-w-0 flex-wrap">
                       <div className="flex items-center gap-1.5">
                         <group.groupIcon className="w-4 h-4 text-indigo-400" />
                         <h3 className="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-indigo-500">
@@ -585,7 +599,7 @@ export function AuditsModal({
                     </div>
 
                     {/* Cards grid */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4 min-w-0">
                       {group.topics.map((topic) => (
                         <button
                           key={topic.value}
@@ -594,7 +608,7 @@ export function AuditsModal({
                             relative flex items-start p-3 sm:p-4 rounded-xl border-2 transition-all duration-200
                             text-left shadow-sm hover:shadow-md hover:-translate-y-1
                             ${topic.bgClass} ${topic.borderClass}
-                            group w-full bg-white
+                            group w-full min-w-0 bg-white
                             ${(topic as any).wide ? "sm:col-span-2 lg:col-span-3" : ""}
                           `}
                         >
