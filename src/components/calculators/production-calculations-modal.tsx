@@ -34,6 +34,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { PaneerIcon, IceCreamIcon } from "@/components/icons";
+import { ProductionUpgradeVisuals } from "./production-upgrade-visuals";
 const ShiftReportCalc = dynamic(() => import("./shift-report-calc"), { ssr: false, loading: () => <div className="flex items-center justify-center p-8"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div></div> });
 const MassBalanceCalc = dynamic(() => import("./mass-balance-calc"), { ssr: false, loading: () => <div className="flex items-center justify-center p-8"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div></div> });
 const PlantCostCalc = dynamic(() => import("./plant-cost-calc"), { ssr: false, loading: () => <div className="flex items-center justify-center p-8"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div></div> });
@@ -365,13 +366,13 @@ function YieldsCalc() {
   const [activeCalc, setActiveCalc] = useState('cream-sep');
 
   const calculators = {
-    'cream-sep': { title: "Cream Separation (क्रीम सेपरेशन)", component: <CreamSeparationCalc /> },
-    'butter': { title: "Butter Yield (मक्खन यील्ड)", component: <ButterYieldCalc /> },
-    'khoa': { title: "Khoa Yield (खोया यील्ड)", component: <KhoaYieldCalc /> },
-    'shrikhand': { title: "Shrikhand Yield (श्रीखंड यील्ड)", component: <ShrikhandYieldCalc /> },
-    'pedha': { title: "Pedha/Burfi Yield (पेड़ा/बर्फी यील्ड)", component: <PedhaBurfiYieldCalc /> },
-    'cheese': { title: "Cheese Yield (चीज़ यील्ड)", component: <CheeseYieldCalc /> },
-    'ghee': { title: "Ghee Recovery (घी रिकवरी)", component: <GheeRecoveryCalc /> },
+    'cream-sep': { title: "Cream Separation", component: <CreamSeparationCalc /> },
+    'butter': { title: "Butter Yield", component: <ButterYieldCalc /> },
+    'khoa': { title: "Khoa Yield", component: <KhoaYieldCalc /> },
+    'shrikhand': { title: "Shrikhand Yield", component: <ShrikhandYieldCalc /> },
+    'pedha': { title: "Pedha/Burfi Yield", component: <PedhaBurfiYieldCalc /> },
+    'cheese': { title: "Cheese Yield", component: <CheeseYieldCalc /> },
+    'ghee': { title: "Ghee Recovery", component: <GheeRecoveryCalc /> },
   };
 
   const renderCalculator = () => {
@@ -381,11 +382,11 @@ function YieldsCalc() {
   return (
     <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden p-3 sm:p-5">
       <div className="border-b border-slate-100 pb-3 mb-4 bg-slate-50/50 -mx-3 -mt-3 p-3 sm:-mx-5 sm:-mt-5 sm:p-5">
-        <h2 className="text-xs sm:text-sm font-bold text-slate-700 uppercase tracking-wider">Product Yield Calculators (उत्पाद यील्ड कैलकुलेटर)</h2>
+        <h2 className="text-xs sm:text-sm font-bold text-slate-700 uppercase tracking-wider">Product Yield Calculators</h2>
       </div>
       <div>
         <div className="mb-4">
-          <Label className="text-xs font-semibold mb-2 block">कैलकुलेटर चुनें (Select Yield Calculator)</Label>
+          <Label className="text-xs font-semibold mb-2 block">Select Yield Calculator</Label>
           <Select value={activeCalc} onValueChange={setActiveCalc}>
             <SelectTrigger className="w-full h-10 bg-white">
               <SelectValue />
@@ -409,17 +410,17 @@ function ProductionProcessCalc() {
   const [activeCalc, setActiveCalc] = useState('pasteurization');
 
   const calculators = {
-    'pasteurization': { title: "Pasteurization Validation (पाश्चुरीकरण सत्यापन)", component: <PasteurizationCalc /> },
-    'evaporator': { title: "Evaporation & Condensing (इवेपोरेटर/कंडेंसिंग)", component: <EvaporatorCalc /> },
-    'drying': { title: "Spray Drying (स्प्रे ड्रायर)", component: <SprayDryerCalc /> },
-    'coagulant': { title: "Paneer Coagulant (पनीर कोएगुलेंट)", component: <PaneerCoagulantCalc /> },
-    'culture': { title: "Culture Dosing (स्टार्टर/कल्चर डोजिंग)", component: <CultureDosingCalc /> },
+    'pasteurization': { title: "Pasteurization Validation", component: <PasteurizationCalc /> },
+    'evaporator': { title: "Evaporation & Condensing", component: <EvaporatorCalc /> },
+    'drying': { title: "Spray Drying", component: <SprayDryerCalc /> },
+    'coagulant': { title: "Paneer Coagulant", component: <PaneerCoagulantCalc /> },
+    'culture': { title: "Culture Dosing", component: <CultureDosingCalc /> },
     'cip': { title: "CIP Chemical Dosing (CIP केमिकल डोजिंग)", component: <CIPChemicalCalc /> },
-    'tank': { title: "Tank Volume & Dipstick (टैंक वॉल्यूम / धारिता)", component: <TankVolumeCalc /> },
-    'pipeline': { title: "Pipeline Loss & Volume (पाइपलाइन वॉल्यूम और नुकसान)", component: <PipelineLossCalc /> },
-    'packaging': { title: "Packaging Film/Foil (पैकेजिंग फिल्म / फॉयल)", component: <PackagingFilmCalc /> },
-    'storage': { title: "Storage & Inventory (भंडारण और इन्वेंट्री)", component: <StorageCalc /> },
-    'dispatch': { title: "Milk Dispatch / Tanker (दूध डिस्पैच / टैंकर)", component: <DispatchCalc /> },
+    'tank': { title: "Tank Volume & Dipstick", component: <TankVolumeCalc /> },
+    'pipeline': { title: "Pipeline Loss & Volume", component: <PipelineLossCalc /> },
+    'packaging': { title: "Packaging Film/Foil", component: <PackagingFilmCalc /> },
+    'storage': { title: "Storage & Inventory", component: <StorageCalc /> },
+    'dispatch': { title: "Milk Dispatch / Tanker", component: <DispatchCalc /> },
   };
 
   const renderCalculator = () => {
@@ -429,11 +430,11 @@ function ProductionProcessCalc() {
   return (
     <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden p-3 sm:p-5">
       <div className="border-b border-slate-100 pb-3 mb-4 bg-slate-50/50 -mx-3 -mt-3 p-3 sm:-mx-5 sm:-mt-5 sm:p-5">
-        <h2 className="text-xs sm:text-sm font-bold text-slate-700 uppercase tracking-wider">Production Process Calculators (उत्पादन प्रक्रिया कैलकुलेटर)</h2>
+        <h2 className="text-xs sm:text-sm font-bold text-slate-700 uppercase tracking-wider">Production Process Calculators</h2>
       </div>
       <div>
         <div className="mb-4">
-          <Label className="text-xs font-semibold mb-2 block">कैलकुलेटर चुनें (Select Process Calculator)</Label>
+          <Label className="text-xs font-semibold mb-2 block">Select Process Calculator</Label>
           <Select value={activeCalc} onValueChange={setActiveCalc}>
             <SelectTrigger className="w-full h-10 bg-white">
               <SelectValue />
@@ -457,8 +458,8 @@ function UtilityInfraCalc() {
   const [activeCalc, setActiveCalc] = useState('chilling');
 
   const calculators = {
-    'chilling': { title: "Chilling Load (चिलिंग लोड और रेफ्रिजरेशन)", component: <ChillingLoadCalc /> },
-    'boiler': { title: "Boiler Steam & Cost (बॉयलर स्टीम और ईंधन लागत)", component: <BoilerCostCalc /> },
+    'chilling': { title: "Chilling Load", component: <ChillingLoadCalc /> },
+    'boiler': { title: "Boiler Steam & Cost", component: <BoilerCostCalc /> },
     'ibt': { title: "Ice Build Tank (IBT क्षमता और बर्फ संचय)", component: <IbtCalc /> },
     'wmr': { title: "Water Monitoring Ratio (WMR / पानी की खपत)", component: <WmrCalc /> },
     'etp': { title: "Effluent Treatment Plant (ETP वेस्ट वाटर लोड)", component: <EtpLoadCalc /> },
@@ -471,11 +472,11 @@ function UtilityInfraCalc() {
   return (
     <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden p-3 sm:p-5">
       <div className="border-b border-slate-100 pb-3 mb-4 bg-slate-50/50 -mx-3 -mt-3 p-3 sm:-mx-5 sm:-mt-5 sm:p-5">
-        <h2 className="text-xs sm:text-sm font-bold text-slate-700 uppercase tracking-wider">Utility & Infrastructure Calculators (उपयोगिता और बुनियादी ढांचा कैलकुलेटर)</h2>
+        <h2 className="text-xs sm:text-sm font-bold text-slate-700 uppercase tracking-wider">Utility & Infrastructure Calculators</h2>
       </div>
       <div>
         <div className="mb-4">
-          <Label className="text-xs font-semibold mb-2 block">कैलकुलेटर चुनें (Select Utility Calculator)</Label>
+          <Label className="text-xs font-semibold mb-2 block">Select Utility Calculator</Label>
           <Select value={activeCalc} onValueChange={setActiveCalc}>
             <SelectTrigger className="w-full h-10 bg-white">
               <SelectValue />
@@ -697,7 +698,8 @@ export function ProductionCalculationsModal({
               </Button>
             </DialogHeader>
             <div className="flex-1 w-full max-w-full min-w-0 overflow-y-auto overflow-x-hidden mt-6 pr-2">
-              {/* ALWAYS SHOW GRID - Mobile aur Desktop dono pe */}
+              <ProductionUpgradeVisuals />
+              {/* ALWAYS SHOW GRID */}
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 p-2">
                 {Object.entries(calculatorsInfo).map(
                   ([key, { title, icon: Icon, color }]) => (
@@ -755,7 +757,7 @@ function PaneerYieldCalc() {
     fat:          "4.5",
     snf:          "8.5",
     density:      "1.032",
-    caseinInSnf:  "77",   // %
+    caseinInSnf:  "30", // casein ~30% of SNF (~78% of protein)   // %
     fatRec:       "90",
     caseinRec:    "93",
     moisture:     "55",
@@ -843,7 +845,7 @@ function PaneerYieldCalc() {
     const wheyRevenue    = wheyTotal   * wheyPr;
     const totalRevenue   = paneerRevenue + wheyRevenue;
     const grossProfit    = totalRevenue - milkCost;
-    const gpm            = milkCost > 0 ? (grossProfit / milkCost) * 100 : 0;
+    const gpm            = milkCost > 0 ? (grossProfit / totalRevenue) * 100 : 0;
     const costPerKgPaneer= milkCost / paneerTotal;
 
     // Quality Alerts
@@ -882,7 +884,7 @@ function PaneerYieldCalc() {
     const moisture       = parseFloat(actual.moisture)        / 100;
     
     // Default Process recovery settings to evaluate baseline ideal
-    const caseinRat = 0.77;
+    const caseinRat = 0.30;
     const fRec      = 0.90;
     const cRec      = 0.93;
 
@@ -1351,8 +1353,9 @@ function CIPChemicalCalc() {
 
     // C1V1 = C2V2  →  stock required = (target% × circuit volume) / stock%
     // Volume of stock to add (L)
-    const causticStockVol = (Cc * V) / Cs;          // L of stock NaOH
-    const acidStockVol    = (Ac * V) / As;           // L of stock acid
+    // Stock % is w/w: pure kg = target% x solution mass; stock L = pure/(stock% x stock density)
+    const causticStockVol = (Cc * V * 1.015) / (Cs * Cd);
+    const acidStockVol    = (Ac * V * 1.01) / (As * Ad);
     const waterForCaustic = V - causticStockVol;     // makeup water
     const waterForAcid    = V - acidStockVol;
 
@@ -1361,8 +1364,8 @@ function CIPChemicalCalc() {
     const acidMassKg      = acidStockVol    * Ad * As;   // kg pure acid
 
     // Cost per cycle
-    const causticCost = causticMassKg * Cp;
-    const acidCost    = acidMassKg    * Ap;
+    const causticCost = causticStockVol * Cd * Cp; // stock kg x Rs/kg stock
+    const acidCost    = acidStockVol * Ad * Ap;
     const rinseWater  = Rv * Rn;
     const waterCost   = (waterForCaustic + waterForAcid + rinseWater) * Wp;
     const totalCycleChemCost = causticCost + acidCost + waterCost;
@@ -1373,7 +1376,7 @@ function CIPChemicalCalc() {
     const totalWaterPerCycle = waterForCaustic + waterForAcid + rinseWater;
 
     // Titration verification
-    const causticTitreCheck = (causticStockVol * Cs * 1000) / (40.0 * V); // mol/L NaOH
+    const causticTitreCheck = (causticMassKg * 1000) / (40.0 * V); // mol/L NaOH
     const normality = causticTitreCheck;
 
     const warnings = [];
@@ -1599,7 +1602,7 @@ function EvaporatorCalc() {
 
     if (F <= 0) { toast({ variant: "destructive", title: "Error", description: "Feed quantity must be > 0" }); return; }
     if (TSc <= TSf) { toast({ variant: "destructive", title: "Error", description: "Target TS% must be higher than feed TS%" }); return; }
-    if (TSc >= 100) { toast({ variant: "destructive", title: "Error", description: "Target TS% must be less than 100%" }); return; }
+    if (TSc >= 1 || TSf <= 0 || Ps <= 0 || n < 1) { toast({ variant: "destructive", title: "Error", description: "Target TS% must be less than 100%" }); return; }
 
     // Mass balance: F × TSf = C × TSc → Concentrate C = F × TSf / TSc
     const C = F * TSf / TSc;             // kg/h concentrate
@@ -1608,7 +1611,7 @@ function EvaporatorCalc() {
 
     // Steam saturation temp at given pressure (Antoine approx)
     // Ts_sat ≈ 100 + 28.5 × log10(P/1.01325) for P in bar
-    const Ts_sat = 100 + 28.5 * Math.log10(Ps / 1.01325);
+    const Ts_sat = 1730.63 / (8.07131 - Math.log10(Ps * 750.062)) - 233.426; // Antoine, Ps = bar absolute
 
     // Latent heat of steam at Ts_sat & evaporation at Tb
     const Lv_steam = latentHeat(Ts_sat);   // kJ/kg steam
@@ -1624,7 +1627,7 @@ function EvaporatorCalc() {
     const steamSingleEffect = Q_total / Lv_steam;  // kg/h
     // Multi-effect economy: ~0.9 kg water/kg steam per effect
     const steamEconomy = n * 0.88;   // kg water evaporated per kg steam (typical: 1-eff=0.9, 2=1.7, 3=2.5)
-    const steamRequired = W / steamEconomy;   // kg/h
+    const steamRequired = (W / steamEconomy + Q_sensible / Lv_steam) * 1.05; // + sensible heat + 5% losses
 
     // Thermal energy
     const thermalEnergyKJh = steamRequired * Lv_steam;   // kJ/h
@@ -1644,7 +1647,7 @@ function EvaporatorCalc() {
     const costPerKgWater = totalCostPerH / W;
 
     const warnings = [];
-    if (TSc > 72) warnings.push("TS > 72% — product may scorch in evaporator. Consider short-time high-temp (STHT) finishing.");
+    if (TSc > 0.72) warnings.push("TS > 72% — product may scorch in evaporator. Consider short-time high-temp (STHT) finishing.");
     if (Tb > 80) warnings.push("Boiling temp > 80°C — use vacuum evaporation to prevent coagulation and browning.");
     if (n === 1) warnings.push("Single-effect evaporator — steam economy is low (~0.9). Consider multi-effect to reduce costs.");
     if (concRatio > 10) warnings.push(`High concentration ratio (${concRatio.toFixed(1)}×) — viscosity rise may affect heat transfer in later stages.`);
@@ -1874,7 +1877,7 @@ function SprayDryerCalc() {
     const thermalEfficiency = (Q_evap / Q_heat) * 100;
 
     // Fuel consumption
-    const fuelRate    = Q_heat / Cv;                  // kg/h fuel
+    const fuelRate    = Q_heat / (Cv * 0.85); // 85% heater efficiency                  // kg/h fuel
     const fuelCostPerH = fuelRate * Fc;
     const elecCostPerH = (Pal + Pfl) * Ec;
     const totalCostPerH = fuelCostPerH + elecCostPerH;
@@ -1892,6 +1895,7 @@ function SprayDryerCalc() {
     const warnings = [];
     if (To > 90) warnings.push("Outlet temp > 90°C — may cause powder browning / denaturation especially for WMP/SMP.");
     if (To < 75) warnings.push("Outlet temp < 75°C — powder moisture may be high; check final moisture.");
+    if (Ga * Cp_air * (Ti - To) < Q_evap) warnings.push(`Air-side heat balance impossible: air cooling ${Ti}->${To} C gives ${(Ga*Cp_air*(Ti-To)/3600).toFixed(1)} kW but evaporation needs ${(Q_evap/3600).toFixed(1)} kW. Increase air flow to at least ${Math.ceil(Q_evap/(Cp_air*(Ti-To)))} kg/h.`);
     if (thermalEfficiency < 40) warnings.push("Thermal efficiency < 40% — consider heat recovery on exhaust air.");
     if (outletRH_approx > 15) warnings.push(`Outlet RH ≈ ${outletRH_approx.toFixed(0)}% — above 15%, powder stickiness risk in cyclone. Check outlet temp.`);
     if (TSf < 0.40) warnings.push("Feed TS < 40% — evaporation load is high. Pre-concentrate to ≥45% for better dryer efficiency.");
@@ -2071,11 +2075,11 @@ export function PasteurizationCalc() {
 
   // FIXED: Corrected the syntax for e.coli object below
   const pathogenData: any = {
-    listeria:    { name: "Listeria monocytogenes", D72: 0.5,  z: 7.0,  target6log: true  },
-    salmonella:  { name: "Salmonella spp.",        D72: 0.14, z: 5.6,  target6log: true  },
-    "e.coli":    { name: "E. coli O157:H7",        D72: 0.12, z: 6.4,  target6log: true  },
-    tb:          { name: "M. tuberculosis (TB)",   D72: 0.5,  z: 6.5,  target6log: false },
-    coxiella:    { name: "Coxiella burnetii (Q-fever)", D72: 0.4, z: 5.5, target6log: false },
+    listeria:    { name: "Listeria monocytogenes", D72: 0.04,  z: 7.0,  target6log: true  },
+    salmonella:  { name: "Salmonella spp.",        D72: 0.02, z: 5.6,  target6log: true  },
+    "e.coli":    { name: "E. coli O157:H7",        D72: 0.015, z: 6.4,  target6log: true  },
+    tb:          { name: "M. tuberculosis (TB)",   D72: 0.03,  z: 6.5,  target6log: false },
+    coxiella:    { name: "Coxiella burnetii (Q-fever)", D72: 0.05, z: 5.5, target6log: false },
   };
 
   const setH = (k: string, v: string) => setHtst(p => ({ ...p, [k]: v }));
@@ -2108,13 +2112,13 @@ export function PasteurizationCalc() {
     const Q_m3s  = Q / 3600 / 1000;                          // m³/s
     const area   = Math.PI * Math.pow(D / 2, 2);             // m²
     const velocity = area > 0 ? Q_m3s / area : 0;            // m/s
-    const holdingTubeLength = velocity * t;                  // m needed for given holding time
+    const holdingTubeLength = velocity * t * 1.25; // fastest-particle safety factor                  // m needed for given holding time
 
     const warnings = [];
     if (!compliant) warnings.push(`⚠️ Below legal minimum: 72°C / 15 sec. Current: ${T}°C / ${t} sec.`);
     if (logRed < 5) warnings.push(`Log reduction ${logRed.toFixed(2)} < 5 — insufficient pasteurization for ${pathogen.name}.`);
     if (velocity < 0.1) warnings.push("Very low flow velocity — risk of plug flow issues and temperature stratification.");
-    if (velocity > 2.0) warnings.push("High velocity — check turbulent flow (Re > 2100) assumption is maintained.");
+    const Re = D > 0 ? (1030 * velocity * D) / 0.0015 : 0; if (Re > 0 && Re < 2100) warnings.push(`Laminar flow (Re ${Re.toFixed(0)}): fastest particle residence is about half the mean - increase flow or tube length.`);
 
     setResult({
       mode: "htst", pathogen, D_process, t_min, logRed, killedPct, PE,
@@ -2493,7 +2497,7 @@ export function GheeRecoveryCalc() {
 
     // ── 9. Milk Equivalent ──
     // L milk per kg ghee (assuming ~4% fat milk, butter at input Fat%)
-    const milkLPerKgGhee = Fat > 0 ? 1 / (0.04 * Fat * Eff) * purity : 0;
+    const milkLPerKgGhee = Eff > 0 ? purity / (1.032 * 0.04 * Eff) : 0; // 4% fat milk basis
 
     // ── 10. Warnings ──
     const warnings: string[] = [];
@@ -3214,7 +3218,7 @@ export function CheeseYieldCalc() {
     // Whey details
     const wheyKg        = M - cheeseKg;
     const wheyFatKg     = M * F * (1 - RF);                 // fat lost to whey
-    const wheyProteinKg = M * P * (1 - RC);
+    const wheyProteinKg = Math.max(0, M * P - recoveredCas);
 
     // Cheese composition estimate
     const cheeseWaterKg    = cheeseKg * W;
@@ -3233,7 +3237,7 @@ export function CheeseYieldCalc() {
     const wheyRevenue     = wheyKgTotal * (parseFloat(theo.wheyPrice) || 0);
     const totalRevenue    = cheeseRevenue + wheyRevenue;
     const grossProfit     = totalRevenue - milkCost;
-    const gpm             = milkCost > 0 ? (grossProfit / milkCost) * 100 : 0;
+    const gpm             = milkCost > 0 ? (grossProfit / totalRevenue) * 100 : 0;
 
     // Monthly projections
     const monthlyCheeseKg = cheeseKgTotal * days;
@@ -3921,11 +3925,10 @@ export function ChillingLoadCalc() {
     }
 
     const totalBaseHeat = stages.reduce((s, st) => s + st.heatKcal, 0);
-    const heatLoadHr    = totalBaseHeat / Hrs;
-    const withSeason    = heatLoadHr * sf.factor;
-
-    // Tank insulation heat gain
-    const tankGain = Mass * Cp * (sf.ambientC - T2) * tankL;
+    const compressorHeat = useMultiStage ? stages[stages.length-1].heatKcal : totalBaseHeat;
+    const heatLoadHr    = compressorHeat / Hrs;
+    const withSeason    = heatLoadHr; // season affects COP/envelope, not product sensible heat
+    const tankGain = heatLoadHr * tankL;
 
     const requiredLoadKcal = (withSeason + tankGain) * Safety;
     const TR               = requiredLoadKcal / 3024;
@@ -3948,7 +3951,7 @@ export function ChillingLoadCalc() {
       stages, totalBaseHeat, heatLoadHr, requiredLoadKcal,
       TR, kW_thermal, kW_electric, kVA,
       dailyUnits, dailyCost, monthlyCost,
-      recommendedTR: TR * 1.10,
+      recommendedTR: TR, // safety margin already included
       seasonFactor: sf.factor,
       tankGain, Mass, warnings,
     });
@@ -4361,13 +4364,18 @@ const BOILER_FUEL_PRESETS = {
   wood:   { label: "🪵 Wood / Briquettes",   price: "6",   gcv: "3400", eff: "68", unit: "kg",  co2: 0.0  },
   gas:    { label: "🔵 Natural Gas (PNG)",   price: "45",  gcv: "8500", eff: "90", unit: "SCM", co2: 2.02 },
   lpg:    { label: "🟠 LPG",                price: "90",  gcv: "10800",eff: "88", unit: "kg",  co2: 2.98 },
-  diesel: { label: "⚫ Diesel (HSD)",        price: "90",  gcv: "10200",eff: "85", unit: "kg",  co2: 2.66 },
+  diesel: { label: "⚫ Diesel (HSD)",        price: "90",  gcv: "8600", eff: "85", unit: "L",   co2: 2.68 }, // per litre basis
   furnace:{ label: "🛢️ Furnace Oil (HFO)",  price: "70",  gcv: "9800", eff: "83", unit: "kg",  co2: 3.15 },
 };
 
 // Saturated steam enthalpy table (Bar → kcal/kg) — ASHRAE approximation
 // H_sat ≈ 636 + 1.94×P − 0.008×P² for 2–20 bar range
-const steamEnthalpy = (P: number) => 636 + 1.94 * P - 0.008 * P * P;
+const steamEnthalpy = (P: number) => { // hg kcal/kg, P bar absolute, steam-table interpolation
+  const t: [number, number][] = [[1,639],[2,646],[3,650],[5,656],[10,663],[15,667],[20,668],[30,669],[50,667]];
+  const x = Math.min(50, Math.max(1, P));
+  for (let i=1;i<t.length;i++) if (x<=t[i][0]) { const [x0,y0]=t[i-1],[x1,y1]=t[i]; return y0+(y1-y0)*(x-x0)/(x1-x0); }
+  return 667;
+};
 
 // ── MAIN COMPONENT ─────────────────────────────────────────
 export function BoilerCostCalc() {
@@ -5032,11 +5040,9 @@ function TankVolumeCalc() {
         else                              volEndsCm3 = Math.PI * R * R * H;
         volCylCm3  = 0;
       } else {
-        // Full bottom + cylindrical portion
-        if (inp.endType === "cone")       volEndsCm3 = (1/3) * Math.PI * R * R * D;
-        else if (inp.endType === "dish")  volEndsCm3 = (2/3) * Math.PI * R * R * D;
-        else                              volEndsCm3 = 0;
-        volCylCm3  = Math.PI * R * R * (H - D);
+        if (inp.endType === "cone")       { volEndsCm3 = (1/3) * Math.PI * R * R * D; volCylCm3 = Math.PI * R * R * Math.min(H - D, L); }
+        else if (inp.endType === "dish")  { volEndsCm3 = (2/3) * Math.PI * R * R * D; volCylCm3 = Math.PI * R * R * Math.min(H - D, L); }
+        else                              { volEndsCm3 = 0; volCylCm3 = Math.PI * R * R * Math.min(H, L); }
       }
       volCm3      = volCylCm3 + volEndsCm3;
 
@@ -5054,7 +5060,7 @@ function TankVolumeCalc() {
     const emptyVol      = totalCapL - volLiters;
 
     // Dipstick: cm per 100L (useful for field gauging)
-    const cmPer100L     = H > 0 ? (H / volLiters) * 100 : 0;
+    const cmPer100L = inp.type !== "horizontal" ? 100000 / (Math.PI * R * R) : (volLiters > 0 ? (H / volLiters) * 100 : 0); // marginal dipstick (vertical)
 
     setResult({
       volLiters, totalCapL, percentFull, emptyVol,
@@ -5455,7 +5461,7 @@ function PackagingFilmCalc() {
 
     // ── 5. Linear metres ──────────────────────────────
     // Total repeat length in metres
-    const totalMeters     = (pouches * L) / 1000;  // metres
+    const totalMeters     = (pouches * L * layers) / 1000;  // web metres incl. layers/webs
     const grossMeters     = totalMeters * wastage;
 
     // ── 6. Roll/Reel length (if not overridden) ───────
@@ -5469,7 +5475,7 @@ function PackagingFilmCalc() {
       : (rollWt * 1000) / areaGPerM;
 
     // ── 7. Pouches per reel ───────────────────────────
-    const pouchesPerReel  = Math.floor(calcRollLenM * 1000 / L);
+    const pouchesPerReel  = Math.floor(calcRollLenM * 1000 / (L * layers));
 
     // ── 8. Reels needed ───────────────────────────────
     const reelsExact      = grossKg / rollWt;
@@ -5959,7 +5965,7 @@ function PipelineLossCalc() {
     fittings.forEach(f => {
       const n        = parseInt(f.count) || 0;
       const lEquiv   = FITTING_L_EQUIV[f.type] || 0;
-      const fvol     = refAreaM2 * lEquiv * refID * n * 1000; // litres
+      const fvol     = refAreaM2 * Math.min(lEquiv, 2) * refID * n * 1000; // physical hold-up approx (L/D is pressure-drop equiv, not volume)
       fittingVol    += fvol;
       fittingDetails.push({ type: f.type, count: n, vol: fvol });
     });
@@ -5978,7 +5984,7 @@ function PipelineLossCalc() {
 
     // Milk loss cost (approximate ₹)
     const milkRate = 35; // ₹/L typical
-    const milkLossCost = totalPipeVol * milkRate;
+    const milkLossCost = totalSystemVol * milkRate;
 
     setResult({
       segResults, totalPipeVol, fittingVol, fittingDetails,
@@ -6887,13 +6893,13 @@ const ETP_PRODUCT_DB = {
   milk_whole:  { label: "🥛 Whole Milk (3.5% fat)",   cod: 0.210, bod: 0.140, tss: 0.008, category: "milk"    },
   milk_toned:  { label: "🥛 Toned Milk (1.5% fat)",   cod: 0.120, bod: 0.080, tss: 0.006, category: "milk"    },
   milk_skim:   { label: "🥛 Skim Milk (0.1% fat)",    cod: 0.100, bod: 0.060, tss: 0.005, category: "milk"    },
-  cream_40:    { label: "🧈 Cream (40% fat)",          cod: 0.450, bod: 0.250, tss: 0.015, category: "fat"     },
+  cream_40:    { label: "🧈 Cream (40% fat)",          cod: 1.200, bod: 0.650, tss: 0.015, category: "fat"     },
   butter_milk: { label: "🫙 Butter Milk / Chach",      cod: 0.080, bod: 0.050, tss: 0.004, category: "milk"    },
   whey_sweet:  { label: "🧀 Sweet Whey (cheese)",      cod: 0.070, bod: 0.050, tss: 0.006, category: "whey"    },
   whey_acid:   { label: "🧀 Acid Whey (paneer/curd)",  cod: 0.090, bod: 0.065, tss: 0.007, category: "whey"    },
   yoghurt:     { label: "🫙 Yoghurt / Curd",           cod: 0.170, bod: 0.110, tss: 0.010, category: "ferment" },
   ice_cream:   { label: "🍦 Ice Cream Mix",            cod: 0.300, bod: 0.180, tss: 0.020, category: "frozen"  },
-  ghee:        { label: "🧈 Ghee / Clarified Butter",  cod: 0.800, bod: 0.400, tss: 0.050, category: "fat"     },
+  ghee:        { label: "🧈 Ghee / Clarified Butter",  cod: 2.870, bod: 1.400, tss: 0.050, category: "fat"     },
   condensed:   { label: "🥫 Condensed Milk",           cod: 0.380, bod: 0.220, tss: 0.025, category: "conc"    },
   khoa:        { label: "🍮 Khoa / Mawa",              cod: 0.420, bod: 0.260, tss: 0.030, category: "conc"    },
   cip_caustic: { label: "🧹 CIP Caustic Effluent",     cod: 0.005, bod: 0.002, tss: 0.001, category: "cip"     },
@@ -6980,7 +6986,7 @@ function EtpLoadCalc() {
     // Minimum dilution water needed to meet CPCB norms
     const dilutionCOD  = totalCOD_kg * 1e6 / CPCB_STANDARDS.COD / 1000; // m³
     const dilutionBOD  = totalBOD_kg * 1e6 / CPCB_STANDARDS.BOD / 1000;
-    const minDilution  = Math.max(dilutionCOD, dilutionBOD);
+    const dilutionTSS = totalTSS_kg * 1e6 / CPCB_STANDARDS.TSS / 1000; const minDilution = Math.max(dilutionCOD, dilutionBOD, dilutionTSS);
 
     // Population Equivalent (1 PE = 0.06 kg BOD/day)
     const PE = totalBOD_kg / 0.06;
@@ -6991,8 +6997,8 @@ function EtpLoadCalc() {
 
     // Biogas potential (anaerobic pre-treatment)
     // ~0.35 m³ CH4 per kg COD removed at 70% efficiency
-    const biogasM3     = totalCOD_kg * 0.35 * 0.70;
-    const biogasValue  = biogasM3 * 30; // ₹30/m³ equivalent CNG value
+    const methaneM3 = totalCOD_kg * 0.35 * 0.70; const biogasM3 = methaneM3 / 0.60; // 60% CH4 in biogas
+    const biogasValue  = methaneM3 * 30; // value on methane content // ₹30/m³ equivalent CNG value
 
     // Water-to-milk ratio (WMR) — industry benchmark ≤ 2.5 L water per L milk
     const totalMilkL   = streams
@@ -7517,11 +7523,11 @@ function StorageCalc() {
 
     // Floor loading (kg/m²)
     const roomAreaM2     = (lenMm / 1000) * (widMm / 1000);
-    const floorLoadKgM2  = (totalWeightKg * eff) / (roomAreaM2 * eff);
+    const floorLoadKgM2  = eff > 0 ? totalWeightKg / (roomAreaM2 * eff) : 0; // load on occupied floor
 
     // Refrigeration load estimate (simple)
     // Rule: 1 TR per 500 kg of product in chiller mode (~4°C)
-    const refrigTR       = totalCapL / 500;
+    const refrigTR       = (roomAreaM2 * 0.06) + (totalCapL * 0.93 * 3.9 * 10) / (12 * 3600 * 3.517); // holding: envelope approx + 10C pull-down in 12h
 
     // Utilization metrics
     const usagePercent   = eff * 100;
@@ -8066,10 +8072,10 @@ function PaneerCoagulantCalc() {
     // ── 4. Paneer yield estimate ──────────────────────
     // Base yield 16–18% (v/v), fat adjusted: +0.3% per 0.1% fat above 3%
     const baseYield  = coag.yieldFactor;
-    const fatAdj     = (fat - 3.0) * 0.003;
+    const fatAdj     = (fat - 3.0) * 0.025; // +0.25 pp yield per 0.1% fat
     const yieldFact  = Math.max(0.12, baseYield + fatAdj);
     const paneerKg   = milk * yieldFact;
-    const wheyL      = milk - paneerKg; // approximate whey volume
+    const wheyL      = Math.max(0, (milk * 1.032 + totalSolutionL - paneerKg) / 1.025); // mass balance incl. solution
     const costPerKgPaneer = coagCost / paneerKg;
 
     // ── 5. Acid addition rate warning ─────────────────
@@ -8552,7 +8558,7 @@ function IbtCalc() {
 
     // Ice slab thickness check on coil
     // Typical coil area: 0.5 m² per TR of compressor (approx)
-    const coilAreaM2  = compTR_rec * 0.5;
+    const coilAreaM2  = iceVolL / (parseFloat(inp.iceThickness) || 25); // required area: 1 L over 1 m2 = 1 mm
     const targetThkMm = parseFloat(inp.iceThickness) || 25;
     // Ice vol from thickness: V = A × t → iceVolM3 = coilAreaM2 × (targetThkMm/1000)
     const iceVolFromCoilM3 = coilAreaM2 * (targetThkMm / 1000);
@@ -10019,7 +10025,7 @@ function CreamSeparationCalc() {
     const skimRev = skim * bat * skimPrice;
     const totalRev = creamRev + skimRev;
     const grossProfit = totalRev - milkCost;
-    const gpm = milkCost > 0 ? (grossProfit / milkCost) * 100 : 0;
+    const gpm = milkCost > 0 ? (grossProfit / totalRevenue) * 100 : 0;
 
     // Projections
     const monthlyCream = cream * bat * days;
@@ -10578,9 +10584,9 @@ function ButterYieldCalc() {
     const butterSNFKg    = butterKg * (1 - Fb - Mb - Sb);
 
     // Buttermilk
-    const buttermilkKg   = C - butterKg;
+    const saltAddedKg = butterKg * Sb; const buttermilkKg = C + saltAddedKg - butterKg;
     const buttermilkFatPct = buttermilkKg > 0 ? (fatLostKg / buttermilkKg) * 100 : 0;
-    const buttermilkSNFKg  = totalSNFKg * 0.85;
+    const buttermilkSNFKg  = Math.max(0, totalSNFKg - butterSNFKg);
 
     const fatEfficiency  = (recoveredFatKg / totalFatKg) * 100;
     const creamPerKgButter = C / butterKg;
@@ -10595,7 +10601,7 @@ function ButterYieldCalc() {
     const bmlkRevenue    = buttermilkTotal * bmlkPr;
     const totalRevenue   = butterRevenue + bmlkRevenue;
     const grossProfit    = totalRevenue - creamCost;
-    const gpm            = creamCost > 0 ? (grossProfit / creamCost) * 100 : 0;
+    const gpm            = totalRevenue > 0 ? (grossProfit / totalRevenue) * 100 : 0;
 
     const monthlyButter  = butterKg  * bat * days;
     const monthlyRevenue = totalRevenue * days;
@@ -11203,7 +11209,7 @@ function KhoaYieldCalc() {
     const milkCost = M * bat * milkPrice;
     const khoaRevenue = khoaTotal * khoaPrice;
     const grossProfit = khoaRevenue - milkCost - steamCostTotal;
-    const gpm = (milkCost + steamCostTotal) > 0 ? (grossProfit / (milkCost + steamCostTotal)) * 100 : 0;
+    const gpm = khoaRevenue > 0 ? (grossProfit / khoaRevenue) * 100 : 0;
 
     const monthlyKhoa = khoaKg * bat * days;
     const monthlyRevenue = monthlyKhoa * khoaPrice;
@@ -11213,7 +11219,7 @@ function KhoaYieldCalc() {
     const warnings: string[] = [];
     if (khoaTS < 62 || khoaTS > 78) warnings.push(`खोया कुल ठोस (TS) ${khoaTS}% सामान्य सीमा (62–78%) से बाहर है। (Khoa TS is outside typical 62–78% range.)`);
     if (khoaMoisturePct > 38) warnings.push(`नमी प्रतिशत (${khoaMoisturePct.toFixed(0)}%) अधिक है। बैक्टीरिया वृद्धि रोकने के लिए तुरंत प्रशीतित (refrigerate) करें। (Moisture is high, risk of microbial growth.)`);
-    if (khoaFatPct < 20) warnings.push(`FSSAI मानक के अनुसार खोया (सूखे पदार्थ पर) में कम से कम 30% वसा होनी चाहिए। (Fat on dry matter must be min 30% per FSSAI.)`);
+    if (khoaTS > 0 && (khoaFatPct / khoaTS) * 100 < 30) warnings.push(`FSSAI मानक के अनुसार खोया (सूखे पदार्थ पर) में कम से कम 30% वसा होनी चाहिए। (Fat on dry matter must be min 30% per FSSAI.)`);
     if (processTimeHr > 4) warnings.push(`मंथन समय (${processTimeHr.toFixed(1)} घंटे) बहुत अधिक है। स्क्रैपड सरफेस हीट एक्सचेंजर (SSHE) का उपयोग करने पर विचार करें। (Process time is long. Consider SSHE.)`);
 
     setTheoResult({
@@ -11766,7 +11772,7 @@ function ShrikhandYieldCalc() {
     const shrikhandTotal = shrikhandKg * bat;
     const revenue = shrikhandTotal * shrikhandPrice;
     const grossProfit = revenue - totalInputCost;
-    const gpm = totalInputCost > 0 ? (grossProfit / totalInputCost) * 100 : 0;
+    const gpm = revenue > 0 ? (grossProfit / revenue) * 100 : 0;
 
     const monthlyShrikhand = shrikhandKg * bat * days;
     const monthlyRevenue = monthlyShrikhand * shrikhandPrice;
@@ -11774,14 +11780,16 @@ function ShrikhandYieldCalc() {
     const monthlyProfit = grossProfit * days;
 
     // FSSAI checks
-    const fssaiFatMin = 8.5; // for full fat
-    const fssaiTSMin = 60.0; // standard limit
-    const fssaiSugarMax = 42.0;
+    const fssaiFatMin = 8.5; // % on dry basis
+    const fssaiTSMin = 58.0;
+    const fssaiSugarMax = 72.5; // % sucrose on dry basis
+    const fatDryPct = totalTS_kg > 0 ? ((chakka * fatC) / totalTS_kg) * 100 : 0;
+    const sugarDryPct = totalTS_kg > 0 ? (sugarTS_kg / totalTS_kg) * 100 : 0;
 
     const warnings: string[] = [];
     if (finalTSPct < fssaiTSMin) warnings.push(`श्रीखंड कुल ठोस (TS) ${finalTSPct.toFixed(1)}% FSSAI सीमा (कम से कम 60%) से कम है। चक्का में नमी कम करें। (Total solids is below FSSAI min 60%.)`);
-    if (fatInProdPct < fssaiFatMin) warnings.push(`वसा प्रतिशत (${fatInProdPct.toFixed(1)}%) मानक (कम से कम 8.5%) से कम है। अधिक वसा वाले चक्का का उपयोग करें। (Fat is below FSSAI min 8.5%.)`);
-    if (sugarInProdPct > fssaiSugarMax) warnings.push(`चीनी की मात्रा (${sugarInProdPct.toFixed(1)}%) अनुशंसित सीमा से अधिक है, उत्पाद अधिक मीठा हो सकता है। (Sugar is high, exceeds 42%.)`);
+    if (fatDryPct < fssaiFatMin) warnings.push(`वसा प्रतिशत (${fatInProdPct.toFixed(1)}%) मानक (कम से कम 8.5%) से कम है। अधिक वसा वाले चक्का का उपयोग करें। (Fat is below FSSAI min 8.5%.)`);
+    if (sugarDryPct > fssaiSugarMax) warnings.push(`चीनी की मात्रा (${sugarInProdPct.toFixed(1)}%) अनुशंसित सीमा से अधिक है, उत्पाद अधिक मीठा हो सकता है। (Sugar is high, exceeds 42%.)`);
     if (Tc < 0.32) warnings.push(`चक्का में कुल ठोस (${(Tc*100).toFixed(0)}%) कम है। पानी निकालने (straining) का समय बढ़ाएं। (Chakka TS is low. Increase whey drainage.)`);
 
     setTheoResult({
@@ -12353,7 +12361,7 @@ function PedhaBurfiYieldCalc() {
     const totalInputCost = khoaCost + sugarCost + packCostTotal;
     const revenue = yieldTotal * sweetPr;
     const grossProfit = revenue - totalInputCost;
-    const gpm = totalInputCost > 0 ? (grossProfit / totalInputCost) * 100 : 0;
+    const gpm = revenue > 0 ? (grossProfit / revenue) * 100 : 0;
     const costPerKg = totalInputCost / yieldTotal;
     const revenuePerKgKhoa = revenue / (khoa * bat);
 
@@ -13345,7 +13353,7 @@ export const AdvancedBalancer = () => {
       totals.pac += amt * iPac;
     });
 
-    const lactosePac = totals.snf; 
+    const lactosePac = totals.snf * 0.545; // lactose ~54.5% of MSNF 
     
     setStats({
       weight: totalWeight,
@@ -14380,13 +14388,13 @@ function OverrunCalc() {
     }
 
     const overrun = ((mixW - icW) / icW) * 100;
-    const airIncorporated = mixW - icW;
+    const airIncorporated = mixW > 0 ? 1000 * (mixW - icW) / mixW : 0; // mL air per L mix
 
     setResult({ overrun, airIncorporated });
 
     let quality = "Standard";
-    if (overrun < 25) quality = "Low (Dense)";
-    else if (overrun >= 70 && overrun <= 100) quality = "Premium";
+    if (overrun < 25) quality = "Super Premium (Dense)";
+    else if (overrun >= 25 && overrun <= 50) quality = "Premium";
     else if (overrun > 100) quality = "Economy";
 
     toast({
@@ -14818,9 +14826,9 @@ function PlantEfficiencyCalc() {
     const downtimeScore  = Math.min(100, Math.max(0, availabilityPct));
 
     // ── OEE = Availability × Performance × Quality ────
-    const availability   = availabilityPct / 100;
-    const performance    = capacityUtil / 100;
-    const quality        = Math.max(0, (100 - rejectRate)) / 100;
+    const availability   = Math.min(1, Math.max(0, availabilityPct / 100));
+    const performance    = Math.min(1, Math.max(0, capacityUtil / 100));
+    const quality        = Math.min(1, Math.max(0, (100 - rejectRate) / 100));
     const oee            = availability * performance * quality * 100;
 
     // ── Overall Weighted Score ────────────────────────

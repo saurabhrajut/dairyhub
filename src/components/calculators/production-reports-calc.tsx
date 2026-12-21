@@ -306,7 +306,7 @@ export function ProductionReportsCalc() {
       totalVolumePackedLiters += volumePackedLiters;
       totalMilkWastedLiters += milkWastedLiters;
       totalFilmWastedKg += filmWastedKg;
-      totalCrates += cratesFull;
+      totalCrates += perCrate > 0 ? Math.ceil(packed / perCrate) : 0; // dispatch crates incl. loose
 
       return {
         ...row,
@@ -328,7 +328,7 @@ export function ProductionReportsCalc() {
 
     // Reconciliation Balance Status
     let balanceStatus: "balanced" | "surplus" | "discrepancy" = "balanced";
-    if (totalUnaccountedLoss !== 0) {
+    if (rowsWithCalcs.some(r => r.unaccountedLoss !== 0)) {
       balanceStatus = "discrepancy";
     } else if (totalExtra > 0) {
       balanceStatus = "surplus";
