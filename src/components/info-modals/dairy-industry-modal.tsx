@@ -12,6 +12,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { useLanguage } from "@/context/language-context";
 import { dairyIndustryContent } from "@/lib/content/dairy-industry-content";
+import { DairyIndustryHomeVisuals, DairyIndustryCurrentTopic, DairyIndustryDeepTopic, dairyIndustryNewTitles } from "./dairy-industry-upgrade-visuals";
 import { Button } from "../ui/button";
 import { ArrowLeft, BookOpen, Users, TrendingUp, Ship, CheckCircle, BarChart4, Leaf, FlaskConical, Dna, Thermometer, ShieldCheck, Globe, Landmark, ChevronRight, LayoutGrid, Milk, Building2, Factory, Microscope } from "lucide-react";
 
@@ -23,7 +24,7 @@ const LABELS = {
     backToTopics: "Topics par Wapas",
     topics: "Topics",
     modules: "Modules",
-    langPill: "Dairy Industry Hindi Content",
+    langPill: "Dairy Industry Hinglish Content",
     topicsCount: (n: number) => `${n} topics`,
   },
   en: {
@@ -284,6 +285,17 @@ const topicComponents: Record<string, React.FC<{ content: any; accent?: string; 
       <p dangerouslySetInnerHTML={{ __html: content.global_comparison.text }} />
     </Section>
   ),
+  current_data: ({ accent, lang }) => (
+    <Section title={dairyIndustryNewTitles[lang ?? "hi"].current} icon={BarChart4} accentColor={accent}>
+      <DairyIndustryHomeVisuals lang={lang ?? "hi"} />
+      <DairyIndustryCurrentTopic lang={lang ?? "hi"} />
+    </Section>
+  ),
+  deep_economics: ({ accent, lang }) => (
+    <Section title={dairyIndustryNewTitles[lang ?? "hi"].deep} icon={TrendingUp} accentColor={accent}>
+      <DairyIndustryDeepTopic lang={lang ?? "hi"} />
+    </Section>
+  ),
   conclusion: ({ content, accent }) => (
     <Section title={content.conclusion.title} icon={CheckCircle} accentColor={accent}>
       <div className="bg-emerald-50 p-4 sm:p-6 rounded-xl border border-emerald-100">
@@ -299,7 +311,7 @@ const topicComponents: Record<string, React.FC<{ content: any; accent?: string; 
 const getTopicGroups = (c: any, lang: "hi" | "en") => {
   return [
     {
-      groupLabel: lang === "hi" ? "परिचय और विज्ञान (Introduction & Sciences)" : "Introduction & Sciences",
+      groupLabel: lang === "hi" ? "Parichay aur Vigyan (Introduction & Sciences)" : "Introduction & Sciences",
       groupIcon: Microscope,
       topics: [
         { value: "intro", title: "Introduction", subtitle: "Dairy basics & foundational concepts", icon: BookOpen, accent: "blue", badge: "Foundation", badgeVariant: "secondary" as const, colorClass: "text-blue-600", bgClass: "bg-blue-50 hover:bg-blue-100", borderClass: "border-blue-200 hover:border-blue-400" },
@@ -310,17 +322,19 @@ const getTopicGroups = (c: any, lang: "hi" | "en") => {
       ],
     },
     {
-      groupLabel: lang === "hi" ? "बाजार और रुझान (Market & Trends)" : "Market & Trends",
+      groupLabel: lang === "hi" ? "Bazaar aur Rujhan (Market & Trends)" : "Market & Trends",
       groupIcon: TrendingUp,
       topics: [
         { value: "overview", title: c.overview.title, subtitle: "Market size, growth & drivers", icon: BarChart4, accent: "indigo", badge: "Market", badgeVariant: "secondary" as const, colorClass: "text-indigo-600", bgClass: "bg-indigo-50 hover:bg-indigo-100", borderClass: "border-indigo-200 hover:border-indigo-400", wide: true },
+        { value: "current_data", title: dairyIndustryNewTitles[lang].current, subtitle: "247.87 MT (2024-25), PIB/BAHS verified", icon: BarChart4, accent: "emerald", badge: "New", badgeVariant: "secondary" as const, colorClass: "text-emerald-600", bgClass: "bg-emerald-50 hover:bg-emerald-100", borderClass: "border-emerald-200 hover:border-emerald-400" },
+        { value: "deep_economics", title: dairyIndustryNewTitles[lang].deep, subtitle: "Economics, quality, climate & future", icon: TrendingUp, accent: "amber", badge: "New", badgeVariant: "secondary" as const, colorClass: "text-amber-600", bgClass: "bg-amber-50 hover:bg-amber-100", borderClass: "border-amber-200 hover:border-amber-400" },
         { value: "trends", title: c.trends.title, subtitle: "Modernization & emerging startups", icon: TrendingUp, accent: "violet", badge: "Future", badgeVariant: "secondary" as const, colorClass: "text-violet-600", bgClass: "bg-violet-50 hover:bg-violet-100", borderClass: "border-violet-200 hover:border-violet-400" },
         { value: "exports", title: c.exports.title, subtitle: "International trade & status", icon: Ship, accent: "cyan", badge: "Trade", badgeVariant: "secondary" as const, colorClass: "text-cyan-600", bgClass: "bg-cyan-50 hover:bg-cyan-100", borderClass: "border-cyan-200 hover:border-cyan-400" },
         { value: "global_comparison", title: c.global_comparison.title, subtitle: "India vs the world dairy market", icon: Globe, accent: "fuchsia", badge: "Global", badgeVariant: "secondary" as const, colorClass: "text-fuchsia-600", bgClass: "bg-fuchsia-50 hover:bg-fuchsia-100", borderClass: "border-fuchsia-200 hover:border-fuchsia-400" },
       ],
     },
     {
-      groupLabel: lang === "hi" ? "संचालन और प्रशासन (Operations & Governance)" : "Operations & Governance",
+      groupLabel: lang === "hi" ? "Sanchalan aur Prashasan (Operations & Governance)" : "Operations & Governance",
       groupIcon: Building2,
       topics: [
         { value: "cooperatives", title: c.cooperatives.title, subtitle: "Amul model & Operation Flood", icon: Users, accent: "emerald", badge: "Core Model", badgeVariant: "secondary" as const, colorClass: "text-emerald-600", bgClass: "bg-emerald-50 hover:bg-emerald-100", borderClass: "border-emerald-200 hover:border-emerald-400" },
@@ -416,7 +430,7 @@ export function DairyIndustryModal({
                 <LayoutGrid className="w-3 h-3 shrink-0" /> {totalTopics} {lbl.topics}
               </span>
               <span className="inline-flex items-center gap-1 bg-white/10 text-white text-[10px] sm:text-xs px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border border-white/20">
-                <Factory className="w-3 h-3 shrink-0" /> 3 {lbl.modules}
+                <Factory className="w-3 h-3 shrink-0" /> {TOPIC_GROUPS.length} {lbl.modules}
               </span>
               <span className="inline-flex items-center gap-1 bg-indigo-500/30 text-indigo-200 text-[10px] sm:text-xs px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border border-indigo-500/40">
                 <Milk className="w-3 h-3 shrink-0" /> {lbl.langPill}
@@ -451,7 +465,7 @@ export function DairyIndustryModal({
         {selectedTopicInfo && ActiveComponent ? (
 
           /* ── Topic Detail View ─────────────────── */
-          <div className="flex-1 min-h-0 overflow-y-auto overflow-x-auto bg-slate-50">
+          <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden bg-slate-50">
             <div className="p-2 sm:p-4 md:p-6 max-w-5xl mx-auto">
               <ActiveComponent
                 content={content}
@@ -466,7 +480,8 @@ export function DairyIndustryModal({
           /* ── Topic Grid / Home View ─────────────── */
           <div className="flex-1 min-h-0 overflow-hidden bg-slate-50/50">
             <ScrollArea className="h-full w-full" viewportRef={scrollAreaRef}>
-              <div className="p-2 sm:p-4 md:p-6 space-y-4 sm:space-y-7 max-w-6xl mx-auto">
+              <div className="p-2 sm:p-4 md:p-6 space-y-4 sm:space-y-7 max-w-6xl mx-auto min-w-0">
+                <DairyIndustryHomeVisuals lang={lang} />
                 {TOPIC_GROUPS.map((group: any) => (
                   <div key={group.groupLabel}>
 
