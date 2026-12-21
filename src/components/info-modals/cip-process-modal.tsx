@@ -14,6 +14,7 @@ import { Button } from "../ui/button";
 import { useLanguage } from "@/context/language-context";
 import { cipProcessContent } from "@/lib/content/cip-process-content";
 import { CipCycleDiagram } from "@/components/dairy-diagrams";
+import { CipAtAGlance, CipChecklistTopic, CipTroubleshootingTopic } from "./cip-upgrade-visuals";
 import {
   ArrowLeft,
   BookOpen,
@@ -44,7 +45,7 @@ const LABELS = {
     backToTopics: "Topics par Wapas",
     topics: "Topics",
     modules: "Modules",
-    langPill: "CIP Process Hindi Content",
+    langPill: "CIP Process Hinglish Content",
     topicsCount: (n: number) => `${n} topics`,
   },
   en: {
@@ -210,7 +211,7 @@ const RawHTML = ({ html }: { html: string }) => (
 // ─────────────────────────────────────────────
 // Topic Content Renderers
 // ─────────────────────────────────────────────
-const topicComponents: Record<string, React.FC<{ content: any; accent?: string }>> = {
+const topicComponents: Record<string, React.FC<{ content: any; accent?: string; lang: "hi" | "en" }>> = {
   intro: ({ content, accent }) => (
     <Section title={content.intro.title} icon={BookOpen} accentColor={accent}>
       <RawHTML html={content.intro.htmlContent} />
@@ -313,6 +314,8 @@ const topicComponents: Record<string, React.FC<{ content: any; accent?: string }
       </div>
     </Section>
   ),
+  cip_checklist: ({ lang }) => <CipChecklistTopic lang={lang} />,
+  cip_troubleshooting: ({ lang }) => <CipTroubleshootingTopic lang={lang} />,
   solution_strength: ({ content, accent }) => (
     <Section title={content.solution_strength.title} icon={TestTube} accentColor={accent}>
       <p className="mb-4 text-gray-600 strict-html-wrap">{content.solution_strength.intro}</p>
@@ -332,7 +335,7 @@ const topicComponents: Record<string, React.FC<{ content: any; accent?: string }
 const getTopicGroups = (c: any, lang: "hi" | "en") => {
   return [
     {
-      groupLabel: lang === "hi" ? "मुख्य विषय (Core Topics)" : "Core Topics",
+      groupLabel: lang === "hi" ? "Mukhya Vishay (Core Topics)" : "Core Topics",
       groupIcon: Droplets,
       topics: [
         { value: "intro", title: c.intro.title, subtitle: "Cleaning basics & definitions", icon: BookOpen, accent: "blue", badge: "Foundation", badgeVariant: "secondary" as const, colorClass: "text-blue-600", bgClass: "bg-blue-50 hover:bg-blue-100", borderClass: "border-blue-200 hover:border-blue-400" },
@@ -343,7 +346,7 @@ const getTopicGroups = (c: any, lang: "hi" | "en") => {
       ],
     },
     {
-      groupLabel: lang === "hi" ? "उन्नत विज्ञान (Advanced Science)" : "Advanced Science",
+      groupLabel: lang === "hi" ? "Advanced Vigyan (Advanced Science)" : "Advanced Science",
       groupIcon: Layers,
       topics: [
         { value: "sip", title: c.sip.title, subtitle: "Sterilization-In-Place methods", icon: Thermometer, accent: "red", badge: "Sterile", badgeVariant: "destructive" as const, colorClass: "text-red-600", bgClass: "bg-red-50 hover:bg-red-100", borderClass: "border-red-200 hover:border-red-400" },
@@ -353,12 +356,14 @@ const getTopicGroups = (c: any, lang: "hi" | "en") => {
       ],
     },
     {
-      groupLabel: lang === "hi" ? "परीक्षण और अनुपालन (Testing & Compliance)" : "Testing & Compliance",
+      groupLabel: lang === "hi" ? "Testing aur Compliance" : "Testing & Compliance",
       groupIcon: ShieldCheck,
       topics: [
         { value: "environmental_compliance", title: c.environmental_compliance.title, subtitle: "Waste management & eco-friendly", icon: Leaf, accent: "green", badge: "Eco", badgeVariant: "secondary" as const, colorClass: "text-green-600", bgClass: "bg-green-50 hover:bg-green-100", borderClass: "border-green-200 hover:border-green-400" },
         { value: "haccp_cip", title: c.haccp_cip.title, subtitle: "Food safety & critical points", icon: ShieldCheck, accent: "slate", badge: "Safety", badgeVariant: "secondary" as const, colorClass: "text-slate-600", bgClass: "bg-slate-50 hover:bg-slate-100", borderClass: "border-slate-200 hover:border-slate-400" },
         { value: "solution_strength", title: c.solution_strength.title, subtitle: "Titration & alkalinity tests", icon: TestTube, accent: "indigo", badge: "Lab", badgeVariant: "secondary" as const, colorClass: "text-indigo-600", bgClass: "bg-indigo-50 hover:bg-indigo-100", borderClass: "border-indigo-200 hover:border-indigo-400" },
+        { value: "cip_checklist", title: lang === "hi" ? "Validation Checklist aur Thresholds" : "Validation Checklist & Thresholds", subtitle: "ATP, pH, titration & records", icon: ShieldCheck, accent: "sky", badge: "New", badgeVariant: "secondary" as const, colorClass: "text-sky-600", bgClass: "bg-sky-50 hover:bg-sky-100", borderClass: "border-sky-200 hover:border-sky-400" },
+        { value: "cip_troubleshooting", title: lang === "hi" ? "Troubleshooting — Problem, Kaaran, Upaay" : "Troubleshooting — Problem, Cause, Remedy", subtitle: "Milk stone, biofilm, ATP fail & safety", icon: Settings, accent: "red", badge: "New", badgeVariant: "secondary" as const, colorClass: "text-red-600", bgClass: "bg-red-50 hover:bg-red-100", borderClass: "border-red-200 hover:border-red-400" },
       ],
     },
   ];
@@ -477,7 +482,7 @@ export function CipProcessModal({
                 <LayoutGrid className="w-3 h-3 shrink-0" /> {totalTopics} {lbl.topics}
               </span>
               <span className="inline-flex items-center gap-1 bg-white/10 text-white text-[10px] sm:text-xs px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border border-white/20">
-                <Droplet className="w-3 h-3 shrink-0" /> 3 {lbl.modules}
+                <Droplet className="w-3 h-3 shrink-0" /> {TOPIC_GROUPS.length} {lbl.modules}
               </span>
               <span className="inline-flex items-center gap-1 bg-sky-500/30 text-sky-200 text-[10px] sm:text-xs px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border border-sky-500/40">
                 <Beaker className="w-3 h-3 shrink-0" /> {lbl.langPill}
@@ -512,9 +517,9 @@ export function CipProcessModal({
         {selectedTopicInfo && ActiveComponent ? (
 
           /* ── Topic Detail View ─────────────────── */
-          <div className="flex-1 min-h-0 overflow-y-auto overflow-x-auto bg-slate-50 strict-html-wrap">
+          <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden bg-slate-50 strict-html-wrap">
             <div className="p-2 sm:p-4 md:p-6 max-w-5xl mx-auto w-full">
-              <ActiveComponent content={content} accent={selectedTopicInfo.accent} />
+              <ActiveComponent content={content} accent={selectedTopicInfo.accent} lang={lang} />
             </div>
           </div>
 
@@ -523,12 +528,13 @@ export function CipProcessModal({
           /* ── Topic Grid / Home View ─────────────── */
           <div className="flex-1 min-h-0 overflow-hidden bg-slate-50/50">
             <ScrollArea className="h-full w-full" viewportRef={scrollAreaRef}>
-              <div className="p-3 sm:p-4 md:p-6 space-y-4 sm:space-y-7 max-w-6xl mx-auto">
+              <div className="p-3 sm:p-4 md:p-6 space-y-4 sm:space-y-7 max-w-6xl mx-auto w-full min-w-0">
+                <CipAtAGlance lang={lang} />
                 {TOPIC_GROUPS.map((group) => (
                   <div key={group.groupLabel}>
 
                     {/* Group header */}
-                    <div className="flex items-center gap-2 mb-3">
+                    <div className="flex items-center gap-2 mb-3 flex-wrap min-w-0">
                       <div className="flex items-center gap-1.5">
                         <group.groupIcon className="w-4 h-4 text-sky-500" />
                         <h3 className="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-sky-600">
@@ -542,7 +548,7 @@ export function CipProcessModal({
                     </div>
 
                     {/* Cards grid */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 min-w-0">
                       {group.topics.map((topic) => (
                         <button
                           key={topic.value}
