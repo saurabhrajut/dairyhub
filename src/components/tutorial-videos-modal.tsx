@@ -211,10 +211,10 @@ export const TUTORIAL_VIDEOS: VideoTutorial[] = [
   {
     id: "std2-clr-increase",
     title: "Standardization II - CLR Increase by SMP",
-    duration: "0:00",
+    duration: "5:54",
     category: "std2",
     description: "Calculate exact SMP requirement to raise lactometer CLR reading in raw milk.",
-    youtubeId: "dyuTFg28TO0",
+    youtubeId: "WvN4Q--xKoE",
     thumbnailBg: "from-emerald-600 to-teal-700",
     bullets: [
       "Increasing lactometer CLR reading using SMP",
