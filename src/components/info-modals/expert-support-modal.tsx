@@ -33,7 +33,7 @@ import {
   collection,
   doc,
   setDoc,
-  getDocs,
+  getDoc,
   addDoc,
   onSnapshot,
   query,
@@ -51,6 +51,7 @@ import {
   SelectValue
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import { ExpertSupportAtAGlance } from "./expert-support-upgrade-visuals";
 
 interface Expert {
   id: string;
@@ -266,10 +267,15 @@ async function encryptMessage(text: string, chatId: string): Promise<string> {
     const combined = new Uint8Array(iv.length + encrypted.byteLength);
     combined.set(iv, 0);
     combined.set(new Uint8Array(encrypted), iv.length);
-    return btoa(String.fromCharCode(...combined));
+    let binary = "";
+    for (let i = 0; i < combined.length; i += 0x8000) {
+      binary += String.fromCharCode(...combined.subarray(i, i + 0x8000));
+    }
+    return btoa(binary);
   } catch (e) {
+    // Never silently store the plain message when encryption fails.
     console.error("Encryption failed:", e);
-    return text;
+    throw e;
   }
 }
 
@@ -292,7 +298,7 @@ async function decryptMessage(cipherText: string, chatId: string): Promise<strin
     const decoder = new TextDecoder();
     return decoder.decode(decrypted);
   } catch (e) {
-    return cipherText; // Fallback to plain text if decryption fails
+    return "🔒 Message could not be decrypted on this device.";
   }
 }
 
@@ -326,6 +332,28 @@ interface FirestoreMessage {
 
 type ViewState = 'list' | 'real-chat' | 'register' | 'expert-dashboard' | 'expert-chat';
 
+// Global app language: English selected -> English, Hinglish selected ->
+// Roman Hinglish. Expert names/fees/numbers stay identical in both.
+function useExpertLang(): "hi" | "en" {
+  const [lang, setLang] = useState<"hi" | "en">("hi");
+  useEffect(() => {
+    const read = () => {
+      try {
+        const v = localStorage.getItem("dairy-hub-language");
+        setLang(v === "english" || v === "en" ? "en" : "hi");
+      } catch { /* keep default */ }
+    };
+    read();
+    window.addEventListener("storage", read);
+    const t = setInterval(read, 1500);
+    return () => { window.removeEventListener("storage", read); clearInterval(t); };
+  }, []);
+  return lang;
+}
+
+const feeLabel = (fee: number, lang: "hi" | "en") =>
+  fee > 0 ? `₹${fee}/hr` : lang === "en" ? "Fee on request" : "Fee chat me confirm karo";
+
 export function ExpertSupportModal({ isOpen, setIsOpen }: { isOpen: boolean; setIsOpen: (open: boolean) => void; }) {
   const [activeView, setActiveView] = useState<ViewState>('list');
   const [selectedExpert, setSelectedExpert] = useState<Expert | null>(null);
@@ -334,6 +362,9 @@ export function ExpertSupportModal({ isOpen, setIsOpen }: { isOpen: boolean; set
   
   // Real experts from Firestore
   const [realExperts, setRealExperts] = useState<Expert[]>([]);
+  const [expertsLoading, setExpertsLoading] = useState(true);
+  const [expertsError, setExpertsError] = useState(false);
+  const lang = useExpertLang();
   const { user } = useAuth();
   const { toast } = useToast();
   
@@ -349,7 +380,7 @@ export function ExpertSupportModal({ isOpen, setIsOpen }: { isOpen: boolean; set
 
   // Listen to real experts in Firestore
   useEffect(() => {
-    if (!db) return;
+    if (!db) { setExpertsLoading(false); setExpertsError(true); return; }
     const colRef = collection(db, "experts");
     const unsub = onSnapshot(colRef, (snapshot) => {
       const list: Expert[] = [];
@@ -375,8 +406,12 @@ export function ExpertSupportModal({ isOpen, setIsOpen }: { isOpen: boolean; set
         });
       });
       setRealExperts(list);
+      setExpertsLoading(false);
+      setExpertsError(false);
     }, (error) => {
       console.error("Error reading experts:", error);
+      setExpertsLoading(false);
+      setExpertsError(true);
     });
 
     return () => unsub();
@@ -420,12 +455,13 @@ export function ExpertSupportModal({ isOpen, setIsOpen }: { isOpen: boolean; set
 
   // Check and request browser Notification permissions
   useEffect(() => {
+    if (!isOpen) return;
     if (typeof window !== "undefined" && "Notification" in window) {
       if (Notification.permission === "default") {
-        Notification.requestPermission();
+        Notification.requestPermission().catch(() => {});
       }
     }
-  }, []);
+  }, [isOpen]);
 
   // Background Chat Notifications Listener
   useEffect(() => {
@@ -553,6 +589,10 @@ export function ExpertSupportModal({ isOpen, setIsOpen }: { isOpen: boolean; set
   }, [isOpen]);
 
   const handleSelectExpert = (expert: Expert) => {
+    if (user && expert.id === user.uid) {
+      setActiveView('expert-dashboard');
+      return;
+    }
     setSelectedExpert(expert);
     setActiveView('real-chat');
   };
@@ -572,7 +612,7 @@ export function ExpertSupportModal({ isOpen, setIsOpen }: { isOpen: boolean; set
                 <h1 className="text-base sm:text-lg font-bold text-white tracking-tight flex items-center gap-2">
                   DairyHub Consultations
                 </h1>
-                <p className="text-slate-400 text-[10px] sm:text-xs font-medium">Connect with Certified Real Experts</p>
+                <p className="text-slate-400 text-[10px] sm:text-xs font-medium">{lang === "en" ? "Connect with Certified Real Experts" : "Asli Certified Experts se Baat Karo"}</p>
               </div>
             </div>
 
@@ -608,7 +648,10 @@ export function ExpertSupportModal({ isOpen, setIsOpen }: { isOpen: boolean; set
 
           <div className="flex-1 min-h-0 flex flex-col relative bg-slate-50/30">
             {activeView === 'list' && (
-              <ExpertListView 
+              <ExpertListView
+                lang={lang}
+                expertsLoading={expertsLoading}
+                expertsError={expertsError}
                 expertsList={combinedExpertsList}
                 clientChats={clientChats}
                 onSelectExpert={handleSelectExpert} 
@@ -652,28 +695,39 @@ export function ExpertSupportModal({ isOpen, setIsOpen }: { isOpen: boolean; set
 }
 
 // --- List View Component ---
-function ExpertListView({ 
-  expertsList, 
+function ExpertListView({
+  lang,
+  expertsLoading = false,
+  expertsError = false,
+  expertsList,
   clientChats = [],
-  onSelectExpert, 
+  onSelectExpert,
   onRegister,
   currentExpertProfile,
   onGoToDashboard
-}: { 
-  expertsList: Expert[], 
+}: {
+  lang: "hi" | "en",
+  expertsLoading?: boolean,
+  expertsError?: boolean,
+  expertsList: Expert[],
   clientChats?: ChatRoom[],
-  onSelectExpert: (e: Expert) => void, 
+  onSelectExpert: (e: Expert) => void,
   onRegister: () => void,
   currentExpertProfile: Expert | null,
   onGoToDashboard: () => void
 }) {
   const { user } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
+  const [specFilter, setSpecFilter] = useState("all");
+  const [onlineOnly, setOnlineOnly] = useState(false);
+  const [sortBy, setSortBy] = useState<"online" | "experience" | "fee-low">("online");
 
   const filteredExperts = useMemo(() => {
-    if (!searchQuery.trim()) return expertsList;
     const query = searchQuery.toLowerCase().trim();
-    return expertsList.filter(e => {
+    const filtered = expertsList.filter(e => {
+      if (onlineOnly && e.status !== 'online') return false;
+      if (specFilter !== "all" && !e.specialization.toLowerCase().includes(specFilter.toLowerCase())) return false;
+      if (!query) return true;
       const nameMatch = e.name.toLowerCase().includes(query);
       const specMatch = e.specialization.toLowerCase().includes(query);
       const tagsMatch = e.tags.some(tag => tag.toLowerCase().includes(query));
@@ -684,15 +738,20 @@ function ExpertListView({
       const bioMatch = e.introduceYourself?.toLowerCase().includes(query);
       return nameMatch || specMatch || tagsMatch || roleMatch || designationMatch || companyMatch || qualMatch || bioMatch;
     });
-  }, [searchQuery, expertsList]);
+    return [...filtered].sort((a, b) => {
+      if (sortBy === "experience") return b.experience - a.experience;
+      if (sortBy === "fee-low") return (a.fee || Number.MAX_SAFE_INTEGER) - (b.fee || Number.MAX_SAFE_INTEGER);
+      return Number(b.status === 'online') - Number(a.status === 'online') || b.experience - a.experience;
+    });
+  }, [searchQuery, expertsList, specFilter, onlineOnly, sortBy]);
   
   return (
     <div className="flex flex-col h-full bg-white min-h-0">
       <div className="p-4 sm:p-6 border-b bg-gradient-to-b from-slate-50 to-white shrink-0">
         <div className="text-center max-w-xl mx-auto mb-4">
-          <h2 className="text-lg sm:text-2xl font-bold text-slate-800 mb-0.5 sm:mb-1">Get Professional Guidance</h2>
+          <h2 className="text-lg sm:text-2xl font-bold text-slate-800 mb-0.5 sm:mb-1">{lang === "en" ? "Get Professional Guidance" : "Professional Guidance Lo"}</h2>
           <p className="text-slate-500 text-[11px] sm:text-sm leading-normal">
-            Consult real-time industry experts for professional support.
+            {lang === "en" ? "Consult real-time industry experts for professional support." : "Industry experts se real-time professional support lo."}
           </p>
         </div>
 
@@ -701,7 +760,7 @@ function ExpertListView({
           <Input 
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search experts by name, specialization, tags, or company..."
+            placeholder={lang === "en" ? "Search experts by name, specialization, tags, or company..." : "Expert khojo — naam, specialization, tag ya company..."}
             className="w-full pl-9 pr-8 text-xs h-9 border-slate-200 focus-visible:ring-indigo-600 bg-white shadow-sm rounded-full"
           />
           <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
@@ -718,12 +777,61 @@ function ExpertListView({
         </div>
       </div>
 
+      <div className="px-4 sm:px-6 pb-3 bg-white shrink-0">
+        <div className="max-w-5xl mx-auto flex flex-wrap items-center gap-2 min-w-0">
+          <Select value={specFilter} onValueChange={setSpecFilter}>
+            <SelectTrigger className="w-[170px] text-xs h-8 border-slate-200 bg-white">
+              <SelectValue placeholder={lang === "en" ? "All specializations" : "Saari specialization"} />
+            </SelectTrigger>
+            <SelectContent className="bg-white text-xs max-h-56">
+              <SelectItem value="all">{lang === "en" ? "All specializations" : "Saari specialization"}</SelectItem>
+              {AVAILABLE_SPECIALIZATIONS.map(spec => (
+                <SelectItem key={spec} value={spec}>{spec}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select value={sortBy} onValueChange={(v) => setSortBy(v as typeof sortBy)}>
+            <SelectTrigger className="w-[150px] text-xs h-8 border-slate-200 bg-white">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent className="bg-white text-xs">
+              <SelectItem value="online">{lang === "en" ? "Online first" : "Online pehle"}</SelectItem>
+              <SelectItem value="experience">{lang === "en" ? "Most experience" : "Zyada experience"}</SelectItem>
+              <SelectItem value="fee-low">{lang === "en" ? "Lowest fee" : "Sabse kam fee"}</SelectItem>
+            </SelectContent>
+          </Select>
+          <Button type="button" size="sm" variant={onlineOnly ? "default" : "outline"}
+            onClick={() => setOnlineOnly(v => !v)}
+            className="h-8 text-xs font-semibold">
+            <span className={cn("w-2 h-2 rounded-full mr-1.5", onlineOnly ? "bg-white" : "bg-green-500")} />
+            {lang === "en" ? "Online only" : "Sirf online"}
+          </Button>
+          <span className="text-[10px] sm:text-xs text-slate-500 font-medium">
+            {filteredExperts.length} {lang === "en" ? "expert(s)" : "expert"}
+          </span>
+        </div>
+      </div>
+
       <ScrollArea className="flex-1 bg-slate-50/50 min-h-0">
-        <div className="p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 max-w-5xl mx-auto">
-          {filteredExperts.length === 0 ? (
+        <div className="p-4 sm:p-6 max-w-5xl mx-auto min-w-0 overflow-x-hidden">
+          <ExpertSupportAtAGlance lang={lang} />
+        </div>
+        <div className="px-4 sm:px-6 pb-4 sm:pb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 max-w-5xl mx-auto min-w-0">
+          {expertsLoading ? (
+            <div className="col-span-full text-center py-16 text-slate-400 flex flex-col items-center max-w-xs mx-auto">
+              <Loader2 className="w-8 h-8 animate-spin text-slate-300 mb-2" />
+              <p className="text-xs font-semibold text-slate-700">{lang === "en" ? "Loading experts..." : "Experts load ho rahe hain..."}</p>
+            </div>
+          ) : expertsError ? (
+            <div className="col-span-full text-center py-16 text-slate-400 flex flex-col items-center max-w-xs mx-auto">
+              <AlertCircle className="w-8 h-8 text-red-300 mb-2" />
+              <p className="text-xs font-semibold text-slate-700">{lang === "en" ? "Experts could not be loaded" : "Experts load nahi ho paye"}</p>
+              <p className="text-[10px] text-slate-400 mt-1 leading-normal">{lang === "en" ? "Check your internet connection and reopen Expert Support." : "Internet check karke Expert Support dobara kholo."}</p>
+            </div>
+          ) : filteredExperts.length === 0 ? (
             <div className="col-span-full text-center py-16 text-slate-400 flex flex-col items-center max-w-xs mx-auto">
               <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-slate-300 mb-2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="m8 11 6-6"/><path d="m14 11-6-6"/></svg>
-              <p className="text-xs font-semibold text-slate-700">No experts found</p>
+              <p className="text-xs font-semibold text-slate-700">{lang === "en" ? "No experts found" : "Koi expert nahi mila"}</p>
               <p className="text-[10px] text-slate-400 mt-1 leading-normal">
                 Try searching for other terms like "Dairy Chemistry", "FSSAI", or check spelling.
               </p>
@@ -818,9 +926,9 @@ function ExpertListView({
 
                       {/* Consultation Pricing Badge */}
                       <div className="mt-3 flex items-center justify-between border-t pt-2 text-[10px] sm:text-xs">
-                        <span className="text-slate-400 font-medium">Consultation Fee:</span>
+                        <span className="text-slate-400 font-medium">{lang === "en" ? "Consultation Fee:" : "Consultation Fee:"}</span>
                         <span className="font-bold px-2 py-0.5 rounded-full border shadow-sm text-emerald-600 bg-emerald-50 border-emerald-100">
-                          {`₹${expert.fee}/hr`}
+                          {feeLabel(expert.fee, lang)}
                         </span>
                       </div>
                     </div>
@@ -833,7 +941,7 @@ function ExpertListView({
                         ? "bg-slate-100 text-slate-600 hover:bg-slate-200 border" 
                         : "bg-slate-900 text-white hover:bg-blue-600"
                     )}>
-                      {isSelf ? "My Profile" : "Chat Now"} 
+                      {isSelf ? (lang === "en" ? "My Profile" : "Meri Profile") : (lang === "en" ? "Chat Now" : "Chat Karo")} 
                       <Send className="w-3 h-3" />
                     </Button>
                   </CardFooter>
@@ -864,6 +972,7 @@ function ExpertListView({
 
 // --- REAL EXPERT CHAT (Firestore real-time room) ---
 function RealChatView({ expert, onBack }: { expert: Expert, onBack: () => void }) {
+  const lang = useExpertLang();
   const { user } = useAuth();
   const { toast } = useToast();
   const [messages, setMessages] = useState<FirestoreMessage[]>([]);
@@ -885,44 +994,7 @@ function RealChatView({ expert, onBack }: { expert: Expert, onBack: () => void }
     return `${user.uid}_${expert.id}`;
   }, [user, expert]);
 
-  // Clean up old messages in Firestore once on mount/chatId change
-  useEffect(() => {
-    if (!db || !chatId) return;
-
-    const cleanupOldMessages = async () => {
-      try {
-        const messagesCol = collection(db, "chats", chatId, "messages");
-        const snapshot = await getDocs(messagesCol);
-        const cutoff = Date.now() - 24 * 60 * 60 * 1000;
-        const deletePromises: Promise<void>[] = [];
-
-        snapshot.forEach((docSnap) => {
-          const data = docSnap.data();
-          let msgTimeMs = Date.now();
-          if (data.timestamp) {
-            try {
-              msgTimeMs = data.timestamp.toDate().getTime();
-            } catch {
-              // fallback
-            }
-            if (msgTimeMs < cutoff) {
-              const docRef = doc(db, "chats", chatId, "messages", docSnap.id);
-              deletePromises.push(deleteDoc(docRef));
-            }
-          }
-        });
-
-        if (deletePromises.length > 0) {
-          await Promise.all(deletePromises);
-          console.log(`[RealChatView] Cleaned up ${deletePromises.length} old messages.`);
-        }
-      } catch (error) {
-        console.error("[RealChatView] Error cleaning up old messages:", error);
-      }
-    };
-
-    cleanupOldMessages();
-  }, [db, chatId]);
+  // Chat history is kept — opening a chat must never delete messages.
 
   // Read message list from Firestore in real-time
   useEffect(() => {
@@ -930,8 +1002,12 @@ function RealChatView({ expert, onBack }: { expert: Expert, onBack: () => void }
     
     // Create/Initialize Chat Metadata in parent collection if it doesn't exist yet
     const chatDocRef = doc(db, "chats", chatId);
-    encryptMessage("Consultation opened", chatId).then(initEncrypted => {
-      setDoc(chatDocRef, {
+    // Create the chat record only once. Re-opening must not overwrite the
+    // real last message, its sender, or unread state.
+    getDoc(chatDocRef).then(async (snap) => {
+      if (snap.exists()) return;
+      const initEncrypted = await encryptMessage("Consultation opened", chatId);
+      await setDoc(chatDocRef, {
         id: chatId,
         userId: user.uid,
         userName: user.displayName || "Client User",
@@ -941,8 +1017,8 @@ function RealChatView({ expert, onBack }: { expert: Expert, onBack: () => void }
         lastMessageTime: serverTimestamp(),
         lastMessageSenderId: user.uid,
         lastReadTimeByUser: serverTimestamp()
-      }, { merge: true }).catch(err => console.error("Error creating chat record", err));
-    });
+      });
+    }).catch(err => console.error("Error creating chat record", err));
 
     const messagesCol = collection(db, "chats", chatId, "messages");
     const q = query(messagesCol, orderBy("timestamp", "asc"));
@@ -952,20 +1028,7 @@ function RealChatView({ expert, onBack }: { expert: Expert, onBack: () => void }
         const data = docSnap.data();
         const docId = docSnap.id;
         
-        let msgTimeMs = Date.now();
-        if (data.timestamp) {
-          try {
-            msgTimeMs = data.timestamp.toDate().getTime();
-          } catch {
-            // fallback
-          }
-        }
         
-        const cutoff = Date.now() - 24 * 60 * 60 * 1000;
-        // If message is older than 24 hours, filter it out locally
-        if (data.timestamp && msgTimeMs < cutoff) {
-          return null;
-        }
 
         const decryptedText = await decryptMessage(data.text || "", chatId);
 
@@ -1028,13 +1091,19 @@ function RealChatView({ expert, onBack }: { expert: Expert, onBack: () => void }
       });
 
       const chatDocRef = doc(db, "chats", chatId);
-      await updateDoc(chatDocRef, {
+      await setDoc(chatDocRef, {
+        id: chatId,
+        userId: user.uid,
+        userName: user.displayName || "Client User",
+        expertId: expert.id,
+        expertName: expert.name,
         lastMessage: encryptedText,
         lastMessageTime: serverTimestamp(),
         lastMessageSenderId: user.uid
-      });
+      }, { merge: true });
 
     } catch (error: any) {
+      setInput(textToSend);
       toast({
         variant: "destructive",
         title: "Message failed",
@@ -1092,7 +1161,7 @@ function RealChatView({ expert, onBack }: { expert: Expert, onBack: () => void }
                 "w-1.5 h-1.5 rounded-full animate-pulse",
                 expert.status === 'online' ? "bg-green-500" : "bg-slate-400"
               )}></span>
-              {expert.status === 'online' ? 'Online' : 'Offline'} • ₹{expert.fee}/hr
+              {expert.status === 'online' ? 'Online' : 'Offline'} • {feeLabel(expert.fee, lang)}
             </p>
           </div>
         </div>
@@ -1104,7 +1173,7 @@ function RealChatView({ expert, onBack }: { expert: Expert, onBack: () => void }
               size="icon" 
               variant="outline" 
               className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg hover:border-emerald-300 hover:text-emerald-600"
-              onClick={() => window.open(`https://wa.me/${expert.phone ? expert.phone.replace('+', '') : ''}?text=Hello%20Dr.%20${expert.name},%20I%20need%20a%20consultation%20about%20dairy%20processing.`)}
+              onClick={() => window.open(`https://wa.me/${(expert.phone || '').replace(/\D/g, '')}?text=${encodeURIComponent(`Hello ${expert.name}, I need a consultation about dairy processing.`)}`)}
               title="Connect via WhatsApp"
             >
               <MessageCircle className="w-3.5 h-3.5 fill-current" />
@@ -1161,7 +1230,7 @@ function RealChatView({ expert, onBack }: { expert: Expert, onBack: () => void }
                     ? "bg-slate-900 text-white rounded-tr-none" 
                     : "bg-white text-slate-800 border border-slate-100 rounded-tl-none"
                 )}>
-                  <p>{msg.text}</p>
+                  <p className="whitespace-pre-wrap break-words">{msg.text}</p>
                   <span className={cn(
                     "text-[8px] sm:text-[9px] block text-right mt-1 opacity-70",
                     isMe ? "text-slate-300" : "text-slate-400"
@@ -1265,17 +1334,27 @@ function RegisterView({ onBack }: { onBack: () => void }) {
       return;
     }
 
+    const cleanName = name.trim();
+    const expNum = Number(experience);
+    const feeNum = Number(fee);
+    const phoneDigits = localPhone.replace(/\D/g, '');
+    if (!cleanName || !Number.isFinite(expNum) || expNum < 1 || expNum > 60 ||
+        !Number.isFinite(feeNum) || feeNum < 0 || phoneDigits.length < 7 || phoneDigits.length > 15) {
+      toast({ variant: "destructive", title: "Check details",
+        description: "Name, experience (1-60 yrs), fee (0 or more) and a valid phone number are required." });
+      return;
+    }
     setIsLoading(true);
 
     try {
       const expertDocRef = doc(db, "experts", user.uid);
       await setDoc(expertDocRef, {
-        name: name,
-        experience: Number(experience),
-        fee: Number(fee),
+        name: cleanName,
+        experience: expNum,
+        fee: feeNum,
         specialization: selectedSpecs.join(', '),
         role: "Certified Consultant",
-        photo: user.photoURL || `https://placehold.co/150x150/E2E8F0/1e293b?text=${name.charAt(0)}`,
+        photo: user.photoURL || `https://placehold.co/150x150/E2E8F0/1e293b?text=${encodeURIComponent(cleanName.charAt(0))}`,
         status: 'online',
         tags: selectedTags.length > 0 ? selectedTags : selectedSpecs,
         phone: countryCode + localPhone.trim().replace(/\D/g, ''),
@@ -1445,7 +1524,7 @@ function RegisterView({ onBack }: { onBack: () => void }) {
                   type="tel" 
                   value={localPhone} 
                   onChange={e => setLocalPhone(e.target.value.replace(/\D/g, ''))} 
-                  placeholder="9999999999" 
+                  placeholder="9999999999" inputMode="tel" maxLength={15} 
                   className="text-xs h-9 border-slate-200 flex-1" 
                 />
               </div>
@@ -1567,9 +1646,12 @@ function ExpertDashboardView({
     }
   }, []);
 
-  // Sync status state when profile loads
+  // Sync form once per expert profile. Syncing on every Firestore snapshot
+  // reset whatever the expert was typing.
+  const syncedExpertIdRef = useRef<string | null>(null);
   useEffect(() => {
-    if (currentExpert) {
+    if (currentExpert && syncedExpertIdRef.current !== currentExpert.id) {
+      syncedExpertIdRef.current = currentExpert.id;
       setStatus(currentExpert.status === 'online');
       setFee(currentExpert.fee.toString());
       const parsed = parsePhoneNumber(currentExpert.phone || "");
@@ -1638,6 +1720,7 @@ function ExpertDashboardView({
         duration: 1500
       });
     } catch (e: any) {
+      setStatus(!checked);
       toast({
         variant: "destructive",
         title: "Update failed",
@@ -1688,13 +1771,21 @@ function ExpertDashboardView({
   const handleUpdateProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!db || !currentExpert) return;
+    const expNum = Number(experience);
+    const feeNum = Number(fee);
+    if (!name.trim() || !Number.isFinite(expNum) || expNum < 1 || expNum > 60 ||
+        !Number.isFinite(feeNum) || feeNum < 0) {
+      toast({ variant: "destructive", title: "Check details",
+        description: "Name, experience (1-60 yrs) and fee (0 or more) are required." });
+      return;
+    }
     setIsUpdating(true);
     try {
       const docRef = doc(db, "experts", currentExpert.id);
       await updateDoc(docRef, {
-        name: name,
-        experience: Number(experience),
-        fee: Number(fee),
+        name: name.trim(),
+        experience: expNum,
+        fee: feeNum,
         phone: countryCode + localPhone.trim().replace(/\D/g, ''),
         specialization: selectedSpecs.join(', '),
         tags: selectedTags.length > 0 ? selectedTags : selectedSpecs,
@@ -1859,7 +1950,7 @@ function ExpertDashboardView({
                 type="tel" 
                 value={localPhone} 
                 onChange={e => setLocalPhone(e.target.value.replace(/\D/g, ''))} 
-                placeholder="9999999999"
+                placeholder="9999999999" inputMode="tel" maxLength={15}
                 className="text-xs h-9 border-slate-200 bg-slate-50 flex-1"
               />
             </div>
@@ -2140,44 +2231,7 @@ function ExpertChatView({ chat, onBack }: { chat: ChatRoom, onBack: () => void }
     }
   }, []);
 
-  // Clean up old messages in Firestore once on mount/chat.id change
-  useEffect(() => {
-    if (!db || !chat.id) return;
-
-    const cleanupOldMessages = async () => {
-      try {
-        const messagesCol = collection(db, "chats", chat.id, "messages");
-        const snapshot = await getDocs(messagesCol);
-        const cutoff = Date.now() - 24 * 60 * 60 * 1000;
-        const deletePromises: Promise<void>[] = [];
-
-        snapshot.forEach((docSnap) => {
-          const data = docSnap.data();
-          let msgTimeMs = Date.now();
-          if (data.timestamp) {
-            try {
-              msgTimeMs = data.timestamp.toDate().getTime();
-            } catch {
-              // fallback
-            }
-            if (msgTimeMs < cutoff) {
-              const docRef = doc(db, "chats", chat.id, "messages", docSnap.id);
-              deletePromises.push(deleteDoc(docRef));
-            }
-          }
-        });
-
-        if (deletePromises.length > 0) {
-          await Promise.all(deletePromises);
-          console.log(`[ExpertChatView] Cleaned up ${deletePromises.length} old messages.`);
-        }
-      } catch (error) {
-        console.error("[ExpertChatView] Error cleaning up old messages:", error);
-      }
-    };
-
-    cleanupOldMessages();
-  }, [db, chat.id]);
+  // Chat history is kept — opening a chat must never delete messages.
 
   // Listen to messages of the chat in real-time
   useEffect(() => {
@@ -2190,20 +2244,7 @@ function ExpertChatView({ chat, onBack }: { chat: ChatRoom, onBack: () => void }
         const data = docSnap.data();
         const docId = docSnap.id;
         
-        let msgTimeMs = Date.now();
-        if (data.timestamp) {
-          try {
-            msgTimeMs = data.timestamp.toDate().getTime();
-          } catch {
-            // fallback
-          }
-        }
         
-        const cutoff = Date.now() - 24 * 60 * 60 * 1000; // 24 hours ago
-        // If message is older than 24 hours, filter it out locally
-        if (data.timestamp && msgTimeMs < cutoff) {
-          return null;
-        }
 
         const decryptedText = await decryptMessage(data.text || "", chat.id);
 
@@ -2266,13 +2307,14 @@ function ExpertChatView({ chat, onBack }: { chat: ChatRoom, onBack: () => void }
       });
 
       const chatDocRef = doc(db, "chats", chat.id);
-      await updateDoc(chatDocRef, {
+      await setDoc(chatDocRef, {
         lastMessage: encryptedText,
         lastMessageTime: serverTimestamp(),
         lastMessageSenderId: user.uid
-      });
+      }, { merge: true });
 
     } catch (error: any) {
+      setInput(textToSend);
       toast({
         variant: "destructive",
         title: "Message failed",
@@ -2345,7 +2387,7 @@ function ExpertChatView({ chat, onBack }: { chat: ChatRoom, onBack: () => void }
                     ? "bg-slate-900 text-white rounded-tr-none" 
                     : "bg-white text-slate-800 border border-slate-100 rounded-tl-none"
                 )}>
-                  <p>{msg.text}</p>
+                  <p className="whitespace-pre-wrap break-words">{msg.text}</p>
                   <span className={cn(
                     "text-[8px] sm:text-[9px] block text-right mt-1 opacity-70",
                     isMe ? "text-slate-300" : "text-slate-400"
