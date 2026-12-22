@@ -154,3 +154,5 @@ export default function RootLayout({
 // calculator-stale-result-fix rollout trigger (Firebase filter src/app/*) 2026-12-21
 
 // expert-support-upgrade rollout trigger (Firebase filter src/app/*) 2026-12-22
+
+// rollout: attach std2-clr-increase video WvN4Q--xKoE (Firebase filter src/app/*) 2026-12-22
