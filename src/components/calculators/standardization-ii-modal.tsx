@@ -4871,7 +4871,7 @@ function ClrCorrectionCalc() {
                                                 <p className="text-2xl md:text-3xl font-bold text-purple-700">
                                                     {(result.temp - result.standardTemp) > 0 ? '+' : ''}{(result.temp - result.standardTemp).toFixed(1)}°C
                                                 </p>
-                                                <p className="text-[10px] md:text-xs text-purple-600 mt-1">From standard 27°C</p>
+                                                <p className="text-[10px] md:text-xs text-purple-600 mt-1">From standard {result.standardTemp}°C</p>
                                             </div>
                                             <div className="bg-green-50 p-3 md:p-4 rounded-lg border-2 border-green-300 text-center">
                                                 <p className="text-[10px] md:text-xs font-semibold text-muted-foreground mb-1">Corrected (CLR)</p>
@@ -4883,7 +4883,7 @@ function ClrCorrectionCalc() {
                                         <Alert className="bg-blue-100 border-2 border-blue-300 p-2 md:p-4">
                                             <Info className="h-4 w-4 text-blue-700" />
                                             <AlertDescription className="text-xs md:text-sm font-semibold text-blue-900 ml-2">
-                                                <strong>Note:</strong> Correction factor is 0.2 CLR per 1°C difference from 27°C.
+                                                <strong>Note:</strong> Correction factor is 0.2 CLR per 1°C difference from {result.standardTemp}°C.
                                             </AlertDescription>
                                         </Alert>
                                     </div>

@@ -156,3 +156,5 @@ export default function RootLayout({
 // expert-support-upgrade rollout trigger (Firebase filter src/app/*) 2026-12-22
 
 // rollout: attach std2-clr-increase video WvN4Q--xKoE (Firebase filter src/app/*) 2026-12-22
+
+// rollout: attach std2-clr-correction video QhWYW1JHfxc (Firebase filter src/app/*) 2026-12-23
