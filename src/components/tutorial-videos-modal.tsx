@@ -225,10 +225,10 @@ export const TUTORIAL_VIDEOS: VideoTutorial[] = [
   {
     id: "std2-clr-correction",
     title: "Standardization II - CLR Temperature Correction",
-    duration: "0:00",
+    duration: "4:55",
     category: "std2",
     description: "Correct lactometer reading (CLR) based on sample temperature (15°C / 20°C / 27°C / 29°C).",
-    youtubeId: "dyuTFg28TO0",
+    youtubeId: "QhWYW1JHfxc",
     thumbnailBg: "from-red-600 to-rose-700",
     bullets: [
       "Lactometer temperature correction table",
