@@ -239,10 +239,10 @@ export const TUTORIAL_VIDEOS: VideoTutorial[] = [
   {
     id: "std2-auto-std",
     title: "Standardization II - Automated Two-Component Standardization",
-    duration: "0:00",
+    duration: "4:49",
     category: "std2",
     description: "Automated calculation for simultaneous Fat and SNF adjustment using cream and skim milk.",
-    youtubeId: "dyuTFg28TO0",
+    youtubeId: "CMvAoq0NV2s",
     thumbnailBg: "from-teal-600 to-emerald-700",
     bullets: [
       "Automated simultaneous Fat & SNF adjustment",
