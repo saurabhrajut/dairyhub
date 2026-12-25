@@ -155,10 +155,10 @@ export const TUTORIAL_VIDEOS: VideoTutorial[] = [
   {
     id: "std2-fat-snf-clr",
     title: "Standardization II - Fat, SNF, CLR & Total Solids",
-    duration: "2:50",
+    duration: "4:38",
     category: "std2",
     description: "Calculate Total Solids (TS) and SNF from Fat and CLR reading using ISI/Richmond formulas.",
-    youtubeId: "kuJe4AiSpqU",
+    youtubeId: "5x8egMVNAfQ",
     thumbnailBg: "from-blue-600 to-cyan-600",
     bullets: [
       "ISI & Richmond formula SNF calculation",
