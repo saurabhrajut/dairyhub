@@ -255,10 +255,10 @@ export const TUTORIAL_VIDEOS: VideoTutorial[] = [
   {
     id: "shift-report",
     title: "Shift Report & Production Reconciliation",
-    duration: "0:00",
+    duration: "5:53",
     category: "production",
     description: "Step-by-step guide on shift milk intake, processing reconciliation, losses tracking & shift handover report.",
-    youtubeId: "dyuTFg28TO0",
+    youtubeId: "L1NFjnHOggA",
     thumbnailBg: "from-teal-600 to-emerald-700",
     bullets: [
       "Shift milk reception & transfer accounting",

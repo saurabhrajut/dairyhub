@@ -602,7 +602,7 @@ const prodVideoMap: Record<string, string> = {
   'mass-balance': 'prod-cream-sep',
   'plant-formats': 'prod-cip-dosing',
   'running-reports': 'prod-packaging-film',
-  'shift-report': 'prod-tank-volume',
+  'shift-report': 'shift-report',
 };
 
 export function ProductionCalculationsModal({
