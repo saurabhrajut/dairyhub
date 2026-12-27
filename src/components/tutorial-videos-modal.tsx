@@ -269,10 +269,10 @@ export const TUTORIAL_VIDEOS: VideoTutorial[] = [
   {
     id: "prod-cream-sep",
     title: "Cream Separation & Skim Milk Output",
-    duration: "0:00",
+    duration: "4:25",
     category: "production",
     description: "Calculate cream yield, skim milk yield, and fat separation efficiency in cream separator.",
-    youtubeId: "dyuTFg28TO0",
+    youtubeId: "uvz3ZChk8os",
     thumbnailBg: "from-amber-600 to-orange-700",
     bullets: [
       "Cream yield and skim milk volume ratio",
