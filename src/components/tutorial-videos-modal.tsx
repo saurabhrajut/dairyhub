@@ -283,10 +283,10 @@ export const TUTORIAL_VIDEOS: VideoTutorial[] = [
   {
     id: "prod-butter-yield",
     title: "Butter Yield & Churning Fat Loss",
-    duration: "0:00",
+    duration: "4:29",
     category: "production",
     description: "Calculate butter yield from cream, overrun %, and fat loss in buttermilk.",
-    youtubeId: "dyuTFg28TO0",
+    youtubeId: "GTgOa-5DlLw",
     thumbnailBg: "from-yellow-600 to-amber-700",
     bullets: [
       "Butter yield per 100 kg cream",
