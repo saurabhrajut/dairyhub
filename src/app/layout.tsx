@@ -1,3 +1,4 @@
+// rollout: attach prod-khoa-yield video hfc12196B_0
 // rollout: attach prod-butter-yield video GTgOa-5DlLw
 // rollout: attach prod-cream-sep video uvz3ZChk8os
 // rollout: attach shift-report video L1NFjnHOggA
