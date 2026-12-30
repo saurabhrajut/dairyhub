@@ -297,10 +297,10 @@ export const TUTORIAL_VIDEOS: VideoTutorial[] = [
   {
     id: "prod-khoa-yield",
     title: "Khoa / Mawa Yield Calculation",
-    duration: "0:00",
+    duration: "4:26",
     category: "production",
     description: "Calculate Khoa yield %, moisture evaporation, and fat-SNF recovery from whole milk.",
-    youtubeId: "dyuTFg28TO0",
+    youtubeId: "hfc12196B_0",
     thumbnailBg: "from-orange-600 to-amber-800",
     bullets: [
       "Khoa yield % from buffalo & cow milk",
