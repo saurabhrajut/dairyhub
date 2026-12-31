@@ -314,7 +314,7 @@ export const TUTORIAL_VIDEOS: VideoTutorial[] = [
     duration: "4:36",
     category: "production",
     description: "Calculate Chakka yield from curd, whey drainage loss %, and sugar dosing for Shrikhand.",
-    youtubeId: "czNWnWJZMMk",
+    youtubeId: "PeMfNbx2eH8",
     thumbnailBg: "from-amber-500 to-yellow-600",
     bullets: [
       "Chakka yield from curd / dahi",
