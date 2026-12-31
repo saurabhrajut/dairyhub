@@ -1,3 +1,4 @@
+// rollout: attach 9 tutorial videos how-to-login prod-shrikhand prod-pedha-burfi prod-cheese prod-ghee-recovery prod-pasteurization prod-evaporator prod-drying prod-paneer-coagulant
 // rollout: attach prod-khoa-yield video hfc12196B_0
 // rollout: attach prod-butter-yield video GTgOa-5DlLw
 // rollout: attach prod-cream-sep video uvz3ZChk8os

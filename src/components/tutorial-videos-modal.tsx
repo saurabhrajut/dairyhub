@@ -53,10 +53,10 @@ export const TUTORIAL_VIDEOS: VideoTutorial[] = [
   {
     id: "how-to-login",
     title: "How to Login & Sign Up in Dairy Hub App",
-    duration: "2:15",
+    duration: "3:43",
     category: "general",
     description: "Complete walkthrough on creating an account, logging in with Google or Email, and managing profile settings.",
-    youtubeId: "5qap5aO4i9A",
+    youtubeId: "RbdSxoXLZ4A",
     thumbnailBg: "from-blue-600 to-indigo-800",
     bullets: [
       "Creating a new Dairy Hub account in seconds",
@@ -311,10 +311,10 @@ export const TUTORIAL_VIDEOS: VideoTutorial[] = [
   {
     id: "prod-shrikhand",
     title: "Shrikhand & Chakka Yield Calculation",
-    duration: "0:00",
+    duration: "4:36",
     category: "production",
     description: "Calculate Chakka yield from curd, whey drainage loss %, and sugar dosing for Shrikhand.",
-    youtubeId: "dyuTFg28TO0",
+    youtubeId: "czNWnWJZMMk",
     thumbnailBg: "from-amber-500 to-yellow-600",
     bullets: [
       "Chakka yield from curd / dahi",
@@ -325,10 +325,10 @@ export const TUTORIAL_VIDEOS: VideoTutorial[] = [
   {
     id: "prod-pedha-burfi",
     title: "Pedha & Burfi Production Yield",
-    duration: "0:00",
+    duration: "4:38",
     category: "production",
     description: "Calculate Pedha and Burfi batch yield, sugar ratio, and moisture control.",
-    youtubeId: "dyuTFg28TO0",
+    youtubeId: "WYphxls54mg",
     thumbnailBg: "from-amber-600 to-yellow-700",
     bullets: [
       "Pedha and Burfi batch yield calculation",
@@ -339,10 +339,10 @@ export const TUTORIAL_VIDEOS: VideoTutorial[] = [
   {
     id: "prod-cheese",
     title: "Cheese & Paneer Yield Calculation",
-    duration: "0:00",
+    duration: "4:31",
     category: "production",
     description: "Calculate Paneer and Cheese yield based on Fat & Casein using Van Slyke formula.",
-    youtubeId: "dyuTFg28TO0",
+    youtubeId: "CQ71b5ji-to",
     thumbnailBg: "from-emerald-600 to-teal-700",
     bullets: [
       "Paneer and Cheese yield based on Fat & Casein",
@@ -353,10 +353,10 @@ export const TUTORIAL_VIDEOS: VideoTutorial[] = [
   {
     id: "prod-ghee-recovery",
     title: "Ghee Production & Fat Recovery %",
-    duration: "0:00",
+    duration: "4:33",
     category: "production",
     description: "Calculate Ghee yield from butter/cream, ghee residue loss %, and net fat recovery.",
-    youtubeId: "dyuTFg28TO0",
+    youtubeId: "E7JTcH1dJyc",
     thumbnailBg: "from-yellow-600 to-orange-600",
     bullets: [
       "Ghee yield from white butter & cream",
@@ -367,10 +367,10 @@ export const TUTORIAL_VIDEOS: VideoTutorial[] = [
   {
     id: "prod-pasteurization",
     title: "Pasteurization Hold Time & HTST Flow Rate",
-    duration: "0:00",
+    duration: "4:09",
     category: "production",
     description: "Calculate pasteurizer holding tube volume, flow rate (LPH), and log lethality (F0).",
-    youtubeId: "dyuTFg28TO0",
+    youtubeId: "wryH-HceA1Q",
     thumbnailBg: "from-red-600 to-rose-700",
     bullets: [
       "Pasteurizer holding tube volume & time (15 sec)",
@@ -381,10 +381,10 @@ export const TUTORIAL_VIDEOS: VideoTutorial[] = [
   {
     id: "prod-evaporator",
     title: "Evaporator Water Removal & Condensing",
-    duration: "0:00",
+    duration: "4:22",
     category: "production",
     description: "Calculate water evaporation rate (kg/h), steam economy, and condensed milk yield.",
-    youtubeId: "dyuTFg28TO0",
+    youtubeId: "rl0IDFXn7dk",
     thumbnailBg: "from-cyan-600 to-blue-700",
     bullets: [
       "Water evaporation rate (kg/h)",
@@ -395,10 +395,10 @@ export const TUTORIAL_VIDEOS: VideoTutorial[] = [
   {
     id: "prod-drying",
     title: "Spray Dryer Milk Powder Yield",
-    duration: "0:00",
+    duration: "4:29",
     category: "production",
     description: "Calculate WMP / SMP powder yield, inlet & outlet air temp efficiency, and powder moisture.",
-    youtubeId: "dyuTFg28TO0",
+    youtubeId: "bbvF0RkhO1o",
     thumbnailBg: "from-blue-600 to-indigo-700",
     bullets: [
       "WMP / SMP powder yield per hour",
@@ -409,10 +409,10 @@ export const TUTORIAL_VIDEOS: VideoTutorial[] = [
   {
     id: "prod-paneer-coagulant",
     title: "Paneer Coagulant Acid Dosing",
-    duration: "0:00",
+    duration: "4:23",
     category: "production",
     description: "Calculate Citric Acid / Lactic Acid solution volume and temperature for paneer coagulation.",
-    youtubeId: "dyuTFg28TO0",
+    youtubeId: "cyRkpgDuHGk",
     thumbnailBg: "from-lime-600 to-green-700",
     bullets: [
       "Citric acid & lactic acid solution dosing",
