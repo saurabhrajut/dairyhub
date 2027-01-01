@@ -53,6 +53,8 @@ import {
 import { IceCreamIcon, PaneerIcon } from "../icons";
 import { useLanguage } from "@/context/language-context";
 import { fssaiStandardsContent } from "@/lib/content/fssai-standards-content";
+import { fssaiUpgradeContent } from "@/lib/content/fssai-upgrade-content";
+import { LicenceTierFlow, SamplingFlow } from "./fssai-upgrade-visuals";
 
 // ─────────────────────────────────────────────
 // Language-aware UI label helpers
@@ -703,6 +705,35 @@ const topicComponents: { [key: string]: React.FC<{ content: any }> } = {
   },
 };
 
+
+const UpgradeTopic = ({ topicKey, lang }: { topicKey: string; lang: "hi" | "en" }) => {
+  const topic = fssaiUpgradeContent[lang][topicKey];
+  if (!topic) return null;
+  return (
+    <ProductCard title={topic.title}>
+      <RichText html={topic.intro} />
+      {topicKey === "licensing" && (
+        <LicenceTierFlow labels={lang === "hi"
+          ? ["Basic Registration — Rs. 1.5 Cr tak", "State Licence — Rs. 50 Cr tak", "Central Licence — Rs. 50 Cr se zyada"]
+          : ["Basic Registration — Up to Rs. 1.5 Cr", "State Licence — Up to Rs. 50 Cr", "Central Licence — Above Rs. 50 Cr"]} />
+      )}
+      {topicKey === "sampling" && (
+        <SamplingFlow labels={lang === "hi"
+          ? ["FSO sample leta hai", "Parts seal hote hain", "Food Analyst test", "Report / appeal"]
+          : ["FSO takes sample", "Parts are sealed", "Food Analyst test", "Report / appeal"]} />
+      )}
+      {topic.sections.map((sec, i) => (
+        <div key={i}>
+          <SectionTitle icon={ShieldCheck}>{sec.title}</SectionTitle>
+          {sec.p && <RichText html={sec.p} />}
+          {sec.table && renderTable(sec.table)}
+          {sec.list && <BulletList items={sec.list} />}
+        </div>
+      ))}
+    </ProductCard>
+  );
+};
+
 // =============================================================================
 // PREMIUM TOPIC REGISTRY — single source of truth for grid rendering
 // =============================================================================
@@ -732,6 +763,12 @@ const topics = [
   { value: "dairyPermeatePowders", icon: Wind, color: "from-stone-400 to-gray-500", bgLight: "bg-stone-50 hover:bg-stone-100", borderClass: "border-stone-200", badge: null },
   { value: "contaminants", icon: AlertTriangle, color: "from-red-600 to-rose-700", bgLight: "bg-red-50 hover:bg-red-100", borderClass: "border-red-200", badge: "New" },
   { value: "testingMethods", icon: TestTube2, color: "from-blue-600 to-indigo-600", bgLight: "bg-blue-50 hover:bg-blue-100", borderClass: "border-blue-200", badge: "New" },
+  { value: "licensing", icon: FileText, color: "from-emerald-600 to-teal-600", bgLight: "bg-emerald-50 hover:bg-emerald-100", borderClass: "border-emerald-200", badge: "New" },
+  { value: "schedule4", icon: ShieldCheck, color: "from-teal-600 to-cyan-600", bgLight: "bg-teal-50 hover:bg-teal-100", borderClass: "border-teal-200", badge: "New" },
+  { value: "sampling", icon: Microscope, color: "from-indigo-600 to-violet-600", bgLight: "bg-indigo-50 hover:bg-indigo-100", borderClass: "border-indigo-200", badge: "New" },
+  { value: "labelling", icon: Tag, color: "from-orange-600 to-amber-600", bgLight: "bg-orange-50 hover:bg-orange-100", borderClass: "border-orange-200", badge: "New" },
+  { value: "penalties", icon: AlertTriangle, color: "from-red-700 to-rose-700", bgLight: "bg-red-50 hover:bg-red-100", borderClass: "border-red-200", badge: "New" },
+  { value: "complianceChecklist", icon: PackageCheck, color: "from-green-600 to-emerald-600", bgLight: "bg-green-50 hover:bg-green-100", borderClass: "border-green-200", badge: "New" },
 ];
 
 // =============================================================================
@@ -791,6 +828,7 @@ export function FssaiStandardsModal({
   const getTopicTitle = (topicValue: string): string => {
     if (!content) return topicValue;
     if (topicValue === "contaminants") return content.contaminants?.title || topicValue;
+    if (fssaiUpgradeContent[lang][topicValue]) return fssaiUpgradeContent[lang][topicValue].title;
     const topicData = (content.topics as any)[topicValue];
     return topicData?.title || topicValue;
   };
@@ -801,7 +839,12 @@ export function FssaiStandardsModal({
     : topics;
 
   const selectedTopic = activeTopic ? topics.find(t => t.value === activeTopic) : null;
-  const ActiveComponent = selectedTopic ? topicComponents[selectedTopic.value] : null;
+  const ActiveComponent = selectedTopic
+    ? topicComponents[selectedTopic.value] ||
+      (fssaiUpgradeContent[lang][selectedTopic.value]
+        ? () => <UpgradeTopic topicKey={selectedTopic.value} lang={lang} />
+        : null)
+    : null;
 
   if (!content) {
     return (
@@ -849,7 +892,7 @@ export function FssaiStandardsModal({
             <a href="https://fssai.gov.in" target="_blank" rel="noreferrer" className="font-semibold underline">
               fssai.gov.in
             </a>{" "}
-            before compliance use. Last reviewed: 17 December 2026.
+            before compliance use. Last reviewed: 1 January 2027.
           </p>
 
           {/* Stats pills — hidden on mobile to save vertical space */}

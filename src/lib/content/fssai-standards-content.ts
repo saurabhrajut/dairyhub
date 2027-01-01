@@ -67,7 +67,7 @@ export const fssaiStandardsContent = {
                         "<b>Mixed Milk:</b> Do ya zyada species identified milk ka combination. Ismein labelling mein species ka mention mandatory hai.",
                         "<b>Standardized Milk:</b> Fat (4.5% m/m) aur Solids-Not-Fat (8.5% m/m) ke specific percentage tak standardize ki gayi milk. Cream addition ya skimming se achieve kiya jaata hai.",
                         "<b>Toned Milk:</b> Buffalo milk mein skim milk powder ya reconstituted skim milk milane se fat content reduce kiya jaata hai (3.0% fat, 8.5% SNF). Economically affordable option hai.",
-                        "<b>Double Toned Milk:</b> Buffalo ya cow milk ka further toning — 1.3% fat, 9.0% SNF. School feeding programmes mein popular.",
+                        "<b>Double Toned Milk:</b> Buffalo ya cow milk ka further toning — 1.5% fat, 9.0% SNF. School feeding programmes mein popular.",
                         "<b>Low Lactose ya Lactose Free Milk:</b> Lactose content ko hydrolysis (β-galactosidase enzyme) ke through substantially reduce kiya gaya milk. <0.1% lactose = lactose-free. Ye milk slightly sweeter hoti hai kyunki glucose aur galactose lactose se meethe hote hain.",
                         "<b>Fortified Milk:</b> Vitamins (A, D) ya minerals milake nutritional value enhance ki gayi milk. Vitamin A: 1500 IU/litre, Vitamin D: 400 IU/litre (FSSAI guidelines ke anusaar)."
                     ]
@@ -84,7 +84,7 @@ export const fssaiStandardsContent = {
                         ["Mixed Milk", "4.5", "8.5"],
                         ["Standardized Milk", "4.5", "8.5"],
                         ["Toned Milk", "3.0", "8.5"],
-                        ["Double Toned Milk", "1.3", "9.0"],
+                        ["Double Toned Milk", "1.5", "9.0"],
                         ["Skimmed Milk", "0.5 se zyada nahi", "8.7"],
                         ["Full Cream Milk", "6.0", "9.0"]
                     ]
@@ -707,7 +707,7 @@ export const fssaiStandardsContent = {
                         "<b>Mixed Milk:</b> A combination of two or more species-identified milks. Species must be mentioned in labelling.",
                         "<b>Standardized Milk:</b> Milk standardized to specific fat (4.5% m/m) and Solids-Not-Fat (8.5% m/m) by adding or removing cream.",
                         "<b>Toned Milk:</b> Achieved by adding skim milk powder or reconstituted skim milk to buffalo milk to reduce fat content (3.0% fat, 8.5% SNF). Economically affordable option.",
-                        "<b>Double Toned Milk:</b> Further toning of buffalo or cow milk — 1.3% fat, 9.0% SNF. Popular in school feeding programmes.",
+                        "<b>Double Toned Milk:</b> Further toning of buffalo or cow milk — 1.5% fat, 9.0% SNF. Popular in school feeding programmes.",
                         "<b>Low Lactose or Lactose Free Milk:</b> Lactose content substantially reduced through hydrolysis (β-galactosidase). <0.1% lactose = lactose-free. Slightly sweeter due to glucose and galactose being sweeter than lactose.",
                         "<b>Fortified Milk:</b> Milk with enhanced nutritional value through addition of vitamins (A, D) or minerals. Vitamin A: 1500 IU/litre, Vitamin D: 400 IU/litre (per FSSAI guidelines)."
                     ]
@@ -724,7 +724,7 @@ export const fssaiStandardsContent = {
                         ["Mixed Milk", "4.5", "8.5"],
                         ["Standardized Milk", "4.5", "8.5"],
                         ["Toned Milk", "3.0", "8.5"],
-                        ["Double Toned Milk", "1.3", "9.0"],
+                        ["Double Toned Milk", "1.5", "9.0"],
                         ["Skimmed Milk", "Not more than 0.5", "8.7"],
                         ["Full Cream Milk", "6.0", "9.0"]
                     ]
