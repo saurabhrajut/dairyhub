@@ -1,3 +1,4 @@
+// rollout: FSSAI upgrade licensing schedule4 sampling labelling penalties checklist both languages
 // rollout: attach prod-shrikhand video PeMfNbx2eH8 (Food&Dairy Knowledge)
 // rollout: attach 9 tutorial videos how-to-login prod-shrikhand prod-pedha-burfi prod-cheese prod-ghee-recovery prod-pasteurization prod-evaporator prod-drying prod-paneer-coagulant
 // rollout: attach prod-khoa-yield video hfc12196B_0
